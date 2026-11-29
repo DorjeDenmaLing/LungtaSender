@@ -356,6 +356,10 @@ fieldset {
         opacity: 0.5;
     }
 
+    .denma-stat-grid:has(> .denma-stat:not(.denma-stat-ph)) > .denma-stat-ph {
+        display: none;
+    }
+
     .denma-stat-label {
         display: inline-block;
         font-size: var(--text-7);
@@ -422,6 +426,26 @@ fieldset {
 
         table {
             font-size: var(--text-7);
+        }
+
+        /* Loading, none in the period, or an error: a plain line. */
+        &.is-empty {
+            border-color: transparent;
+
+            > summary {
+                padding-inline: 0;
+                color: var(--muted-foreground);
+                font-weight: normal;
+                pointer-events: none;
+
+                &::after {
+                    display: none;
+                }
+            }
+
+            > :not(summary) {
+                display: none;
+            }
         }
     }
 

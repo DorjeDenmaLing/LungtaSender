@@ -51,7 +51,6 @@ function component() {
     ...s.loadRange(),
     ...centerPicker([{ slug: '', name: 'All centers' }]),
     ...centerTable(),
-    ranges: s.RANGES,
     center: saved,
     centers: [],
     total: null,

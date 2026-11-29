@@ -63,7 +63,6 @@ function component() {
   return {
     ...s.loadRange(),
     ...centerPicker([{ slug: '', name: 'All centers' }]),
-    ranges: s.RANGES,
     center: savedCenter(),
     centers: [],
     perf: { cells: placeholders(METRICS) },

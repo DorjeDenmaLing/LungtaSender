@@ -6,10 +6,10 @@
 		{{- if $logo }}
 		{{- $icon := DenmaAdminIcon }}
 		<span class="logo denma-logo-custom"><img src="{{ $logo }}" alt="" /></span>
-		<img class="favicon" src="{{ or $icon $logo }}" alt="" />
+		<img class="favicon" src="{{ or $icon $logo }}" alt="" width="24" height="24" />
 		{{- else }}
 		<span class="logo">{{ template "denma-logo" . }}</span>
-		<img class="favicon" src="{{ URI "/admin/static/favicon.png" }}?v={{ .AssetVersion }}" alt="listmonk" />
+		<img class="favicon" src="{{ URI "/admin/static/favicon.png" }}?v={{ .AssetVersion }}" alt="listmonk" width="24" height="24" />
 		{{- end }}
 		<span class="denma-brand-place" data-testid="topnav-place">{{ .SiteName }}</span>
 	</a>

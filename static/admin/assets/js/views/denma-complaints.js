@@ -96,7 +96,6 @@ function chart(days, width) {
 function component() {
   return {
     ...s.loadRange(),
-    ranges: s.RANGES,
     summary: { cells: CELLS.map((m) => ({ key: m[0], label: m[1], help: m[3], value: '…', change: null, health: null })) },
     rows: [],
     days: [],

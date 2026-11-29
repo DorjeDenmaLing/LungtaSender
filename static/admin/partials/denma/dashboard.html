@@ -13,8 +13,9 @@
 		</header>
 		<div class="denma-stat-grid denma-cols-6" :class="{ 'is-busy': perf.busy }">
 			{{ template "denma-stat-cells" "perf" }}
+			{{ template "denma-stat-placeholders" (list "Total sends" "Delivery rate" "Open rate" "Click rate" "Clicks per unique opens" "Unsubscribed rate") }}
 		</div>
-		<p class="denma-stat-note" x-text="perf.note"></p>
+		<p class="denma-stat-note" x-text="perf.note">Loading…</p>
 	</article>
 	{{- end }}
 
@@ -29,10 +30,11 @@
 		</header>
 		<div class="denma-stat-grid denma-cols-6" :class="{ 'is-busy': bounce.busy }">
 			{{ template "denma-stat-cells" "bounce" }}
+			{{ template "denma-stat-placeholders" (list "Hard bounces" "Hard bounce rate" "Soft bounces" "Complaints" "Complaint rate" "Gmail complaint rate") }}
 		</div>
 
-		<details class="denma-recent" x-show="bounce.recent.length" :class="{ 'is-busy': bounce.busy }">
-			<summary x-text="bounce.summary"></summary>
+		<details class="denma-recent" :class="{ 'is-busy': bounce.busy, 'is-empty': !bounce.recent.length }">
+			<summary x-text="bounce.summary">Loading…</summary>
 			<div class="table-wrapper">
 			<table>
 				<thead>
@@ -55,8 +57,6 @@
 			</div>
 			<p class="denma-stat-note" x-text="bounce.more"></p>
 		</details>
-		<p class="text-light" x-show="!bounce.busy && !bounce.recent.length">No bounces or complaints in this period.</p>
-		<p class="denma-stat-note" x-text="bounce.note"></p>
 	</article>
 	{{- end }}
 </div>
@@ -68,9 +68,12 @@
 {{ define "denma-range-controls" }}
 <div class="hstack denma-range">
 	<select aria-label="Date range" x-model="range" @change="onRange()">
-		<template x-for="r in ranges" :key="r[0]">
-			<option :value="r[0]" x-text="r[1]" :selected="r[0] === range"></option>
-		</template>
+		<option value="7">Last 7 days</option>
+		<option value="30">Last 30 days</option>
+		<option value="90">Last 90 days</option>
+		<option value="365">Last 12 months</option>
+		<option value="ytd">Year to date</option>
+		<option value="custom">Custom range</option>
 	</select>
 	<template x-if="range === 'custom'">
 		<div class="hstack denma-range-custom">
@@ -81,6 +84,17 @@
 		</div>
 	</template>
 </div>
+{{ end }}
+
+{{/* The cells as they are before the figures load, labelled as in the section's metrics; hidden once Alpine draws its own. */}}
+{{ define "denma-stat-placeholders" }}
+{{- range . }}
+<div class="denma-stat denma-stat-ph" aria-hidden="true">
+	<div class="denma-stat-label">{{ . }}</div>
+	<div class="denma-stat-value">…</div>
+	<div class="denma-stat-change"></div>
+</div>
+{{- end }}
 {{ end }}
 
 {{/* Figure cells for the section named by the argument ("perf" or "bounce"). */}}

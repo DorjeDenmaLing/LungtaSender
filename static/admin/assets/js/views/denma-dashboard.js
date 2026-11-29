@@ -37,12 +37,12 @@ function bounceCounts(rows, p) {
 function component(opts) {
   return {
     ...s.loadRange(),
-    ranges: s.RANGES,
     showPerf: opts.performance,
     showBounces: opts.bounces,
 
-    perf: { cells: placeholders(METRICS), note: '', busy: true },
-    bounce: { cells: placeholders(BOUNCE_METRICS), recent: [], summary: '', more: '', note: '', busy: true },
+    // The note and summary start as the page's own text, so they're never empty.
+    perf: { cells: placeholders(METRICS), note: 'Loading…', busy: true },
+    bounce: { cells: placeholders(BOUNCE_METRICS), recent: [], summary: 'Loading…', more: '', busy: true },
     seq: 0,
 
     init() {
@@ -105,7 +105,9 @@ function component(opts) {
           })
           .catch((err) => {
             if (seq !== this.seq) return;
-            this.bounce.note = `Couldn't load bounces (${err.message}).`;
+            this.bounce.recent = [];
+            this.bounce.more = '';
+            this.bounce.summary = `Couldn't load bounces (${err.message}).`;
           })
           .finally(() => {
             if (seq === this.seq) this.bounce.busy = false;
@@ -154,10 +156,12 @@ function component(opts) {
         };
       });
       const n = cur.list.length;
-      this.bounce.summary = n > 10 ? `Latest bounces and complaints (10 of ${n} in this period)`
-        : `Bounces and complaints in this period (${n})`;
+      if (n > 10) {
+        this.bounce.summary = `Latest bounces and complaints (10 of ${n} in this period)`;
+      } else {
+        this.bounce.summary = n ? `Bounces and complaints in this period (${n})` : 'No bounces or complaints in this period.';
+      }
       this.bounce.more = n > 10 ? 'Showing the latest 10. View all bounces for the rest.' : '';
-      this.bounce.note = '';
     },
   };
 }

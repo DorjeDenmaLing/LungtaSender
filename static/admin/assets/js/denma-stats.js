@@ -1,16 +1,6 @@
 // denma: shared figures for the dashboard and Analytics sections, from listmonk's API (cmd/denma_stats.go).
 import { urls } from './main.js';
 
-
-export const RANGES = [
-  ['7', 'Last 7 days'],
-  ['30', 'Last 30 days'],
-  ['90', 'Last 90 days'],
-  ['365', 'Last 12 months'],
-  ['ytd', 'Year to date'],
-  ['custom', 'Custom range'],
-];
-
 // ---- Date range, shared by the dashboard and Analytics (kept per browser) ----
 const RANGE_KEY = 'denma-stats-range';
 

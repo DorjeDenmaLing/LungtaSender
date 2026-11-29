@@ -14,7 +14,6 @@ function component() {
   return {
     ...s.loadRange(),
     ...table,
-    ranges: s.RANGES,
     changing: '', // the center being enabled or disabled
     centers: [],
     rows: [],

@@ -58,7 +58,6 @@ function providerWarning(rows, key) {
 function component(opts) {
   return {
     ...s.loadRange(),
-    ranges: s.RANGES,
     show: opts,
 
     reports: { rows: [], total: null, note: '', busy: true },
