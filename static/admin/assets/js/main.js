@@ -6,6 +6,7 @@ import { register as registerTable } from './table.js';
 import * as u from './utils.js';
 import './denma-place.js'; // denma: API requests say the page's center
 import './denma-media-pick.js'; // denma: $denmaPickMedia, Media for any field
+import './denma-back.js'; // denma: back arrows return to the list as it was
 
 // ==============================
 // Private constants.
