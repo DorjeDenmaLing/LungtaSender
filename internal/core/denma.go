@@ -64,3 +64,11 @@ func (c *Core) DenmaDB() *sqlx.DB {
 func denmaSearchTimeout(tx *sqlx.Tx) {
 	_, _ = tx.Exec(`SET LOCAL statement_timeout = '30s'`)
 }
+
+// denmaSubOrder orders contacts by the field (last updated by default), then by ID.
+func denmaSubOrder(orderBy, order string) string {
+	if orderBy == "subscribers.id" {
+		orderBy = "updated_at"
+	}
+	return "subscribers." + orderBy + " " + order + ", subscribers.id " + order
+}

@@ -290,6 +290,7 @@ func (a *App) getSubscribers(c echo.Context, listID int) ([]models.Subscriber, m
 	}
 
 	q := makeQuery(params, subscribersQueryDefaults)
+	denmaSubSort(q) // denma: cmd/denma_subsort.go
 
 	// Get the authenticated user.
 	user := auth.GetUser(c)
