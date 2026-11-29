@@ -11,7 +11,7 @@
 				<template x-for="l in denmaDripLists()" :key="l.id"><option :value="l.id" x-text="l.name" :selected="l.id === form.drip_list"></option></template>
 			</select>
 		</span>
-		<small data-hint>Subscribed people from another list who aren't on its lists, picked when it starts.</small>
+		<small data-hint>This sends the campaign to a sample from another subscriber list.</small>
 	</label>
 	<template x-if="form.drip_list > 0 && form.drip_count > 0">
 		<label data-field>
