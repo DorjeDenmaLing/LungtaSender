@@ -33,6 +33,9 @@ const NORM = {
     preview_text: text(p.preview_text),
     lists: ids(p.lists),
     subscriber_tags: (p.subscriber_tags || []).map(String),
+    drip_list: num(p.drip_list),
+    drip_count: Number(p.drip_count) || 0,
+    drip_random: !!p.drip_random,
     from_email: text(p.from_email),
     from_as_contact: !!p.from_as_contact,
     reply_to: text(p.reply_to),
@@ -87,7 +90,7 @@ const NORM = {
 const GROUPS = {
   campaign: [
     ['Name', ['name']], ['Subject', ['subject']], ['Preview text', ['preview_text']], ['Lists', ['lists']],
-    ['Tags it goes to', ['subscriber_tags']], ['From', ['from_email', 'from_as_contact']], ['Reply-to', ['reply_to']], ['Messenger', ['messenger']],
+    ['Tags it goes to', ['subscriber_tags']], ['From another list', ['drip_list', 'drip_count', 'drip_random']], ['From', ['from_email', 'from_as_contact']], ['Reply-to', ['reply_to']], ['Messenger', ['messenger']],
     ['Tags', ['tags']], ['When to send', ['send_at']], ['Attributes', ['attribs']], ['Template', ['template_id']],
     ['Content', ['content_type', 'body', 'body_source']], ['Plain text', ['altbody']], ['Attachments', ['media']],
     ['Archive', ['archive', 'archive_slug', 'archive_template_id', 'archive_meta']],
@@ -598,7 +601,8 @@ export function denmaHistory({ kind, id, canRestore = () => true }) {
       }
       const item = id.call(this);
       const [one, now] = await Promise.all([api('versions', `/denma/versions/${kind}/${item}/${v.id}`), this._denmaNow()]);
-      const save = NORM[kind]({ ...now.data, ...one.data });
+      const none = kind === 'campaign' ? { drip_list: null, drip_count: 0, drip_random: false } : {}; // a version from before this had none
+      const save = NORM[kind]({ ...now.data, ...none, ...one.data });
       if (kind === 'campaign') {
         save.type = 'regular';
       }

@@ -43,6 +43,7 @@
 
 		{{ template "list-selector" dict "Root" $root "Model" "form.lists" "ListID" "campaign-lists" "Label" "globals.terms.lists" "Placeholder" "campaigns.sendToLists" "Disabled" "!canEdit" }}
 		{{ template "denma-tag-picker" dict "Model" "form.subscriber_tags" "ID" "campaign-sub-tags" "Label" "Subscriber tags" "Disabled" "!canEdit" "Hint" "Also send to subscribed contacts with any of these tags, once each." }}{{/* denma: cmd/denma_tags.go */}}
+		{{ template "denma-drip-picker" . }}{{/* denma: cmd/denma_drip.go */}}
 
 		<label data-field for="messenger"{{ if le (len $root.ConfigJS.Messengers) 1 }} hidden{{ end }}>{{/* denma: not when there's only one */}}
 			{{ $root.L.Tc "globals.terms.messenger" 1 }}

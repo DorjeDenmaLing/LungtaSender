@@ -20,6 +20,9 @@
 						<span x-text="startConfirm.lists.length ? startConfirm.lists.join(', ') : 'No lists'"></span>
 						<template x-if="startConfirm.tags.length"><span class="text-light" x-text="'; and anyone tagged ' + startConfirm.tags.join(', ')"></span></template>
 					</dd>
+					<template x-if="denmaStartDrip()">
+						<div><dt>From another list</dt><dd x-text="denmaStartDrip()" data-testid="start-drip"></dd></div>
+					</template>
 					<dt>Recipients</dt>
 					<dd data-testid="start-recipients">
 						<template x-if="startConfirm.loading"><span class="text-light">Counting…</span></template>

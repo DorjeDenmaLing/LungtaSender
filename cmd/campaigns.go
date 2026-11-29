@@ -917,7 +917,7 @@ func (a *App) validateCampaignFields(c campReq) (campReq, error) {
 		}
 	}
 
-	if len(c.ListIDs) == 0 && len(c.SubscriberTags) == 0 && c.denmaNeedsRecipients() { // denma: or tags (cmd/denma_tags.go); cmd/denma_drafts.go
+	if len(c.ListIDs) == 0 && len(c.SubscriberTags) == 0 && !c.denmaHasDrip() && c.denmaNeedsRecipients() { // denma: or tags (cmd/denma_tags.go), or a slice (cmd/denma_drip.go); cmd/denma_drafts.go
 		return c, errors.New(a.i18n.T("campaigns.fieldInvalidListIDs"))
 	}
 

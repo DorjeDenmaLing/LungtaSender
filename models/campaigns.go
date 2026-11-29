@@ -116,6 +116,13 @@ type Campaign struct {
 	// denma: its version, which a save must give (cmd/denma_versions.go).
 	DenmaVersion int `db:"denma_version" json:"version"`
 
+	// denma: its slice: DripCount more people from list DripList, picked when it starts (cmd/denma_drip.go).
+	DripList     null.Int  `db:"denma_drip_list" json:"drip_list"`
+	DripCount    int       `db:"denma_drip_count" json:"drip_count"`
+	DripRandom   bool      `db:"denma_drip_random" json:"drip_random"`
+	DripPickedAt null.Time `db:"denma_drip_picked_at" json:"drip_picked_at"`
+	DripNote     string    `db:"denma_drip_note" json:"drip_note"`
+
 	// denma: how many opened and clicked, nil if not counted (cmd/denma_campaign_people.go).
 	DenmaPeople *DenmaCampaignPeople `db:"-" json:"-"`
 

@@ -39,7 +39,14 @@ func newManagerStore(q *models.Queries, c *core.Core, m media.Store) *store {
 // denma: and their resume checkpoints, lastSubIDs.
 func (s *store) NextCampaigns(currentIDs []int64, sentCounts []int64, lastSubIDs []int64) ([]*models.Campaign, error) {
 	var out []*models.Campaign
-	err := s.queries.NextCampaigns.Select(&out, pq.Int64Array(currentIDs), pq.Int64Array(sentCounts), pq.Int64Array(lastSubIDs))
+	failed, err := denmaDripPickDue(s.core.DenmaDB()) // denma: slices picked first; one that failed waits (cmd/denma_drip.go)
+	if err != nil {
+		return nil, err
+	}
+	for _, id := range failed {
+		currentIDs, sentCounts, lastSubIDs = append(currentIDs, id), append(sentCounts, 0), append(lastSubIDs, 0)
+	}
+	err = s.queries.NextCampaigns.Select(&out, pq.Int64Array(currentIDs), pq.Int64Array(sentCounts), pq.Int64Array(lastSubIDs))
 	return out, err
 }
 

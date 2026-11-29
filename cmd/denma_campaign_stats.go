@@ -23,13 +23,16 @@ CREATE TABLE IF NOT EXISTS denma_campaign_unsubs (
     created_at  TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS denma_campaign_unsubs_campaign ON denma_campaign_unsubs (campaign_id);
+ALTER TABLE denma_campaign_unsubs ADD COLUMN IF NOT EXISTS drip BOOLEAN NOT NULL DEFAULT false;
 INSERT INTO denma_stat_starts (stat) VALUES ('campaign_unsubs') ON CONFLICT (stat) DO NOTHING;
 CREATE INDEX IF NOT EXISTS denma_views_camp_sub ON campaign_views (campaign_id, subscriber_id, created_at);
 `
 
-// denmaCampaignUnsub counts an opt-out for the campaign whose e-mail it came from.
-const denmaCampaignUnsubSQL = `INSERT INTO denma_campaign_unsubs (campaign_id)
-	SELECT id FROM campaigns WHERE uuid::TEXT = $1`
+// denmaCampaignUnsubSQL counts subscriber $2's opt-out for campaign $1, marked if they were in its slice.
+const denmaCampaignUnsubSQL = `INSERT INTO denma_campaign_unsubs (campaign_id, drip)
+	SELECT c.id, EXISTS (SELECT 1 FROM denma_drip_picks p JOIN subscribers s ON s.id = p.subscriber_id
+		WHERE p.campaign_id = c.id AND s.uuid::TEXT = $2)
+	FROM campaigns c WHERE c.uuid::TEXT = $1`
 
 type denmaCampaignOutcome struct {
 	CampaignID   int `db:"campaign_id" json:"campaign_id"`

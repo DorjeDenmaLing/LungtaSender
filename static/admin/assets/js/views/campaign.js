@@ -12,6 +12,7 @@ import { denmaPlainText } from '../denma-campaign.js'; // denma: automatic plain
 import { denmaTagAutocomplete } from '../denma-tags-ui.js'; // denma: subscriber tags
 import { denmaFailures } from '../denma-failures.js'; // denma: failed sends
 import { denmaStartConfirm } from '../denma-start.js'; // denma: the start confirmation
+import { denmaDrip, denmaDripFields } from '../denma-drip.js'; // denma: a slice from another list
 import { denmaTestSend } from '../denma-test-send.js'; // denma: a test to a list
 import { denmaUnsaved } from '../denma-unsaved.js'; // denma: asks before leaving unsaved
 import { denmaEditing, denmaHistory, denmaVersions } from '../denma-versions.js'; // denma: saves over the version it started from; its history; who else is editing
@@ -53,6 +54,7 @@ function component(camp, sel) {
     denmaTagAutocomplete, // denma
     ...denmaFailures(), // denma
     ...denmaStartConfirm(), // denma
+    ...denmaDrip(c), // denma
     ...denmaTestSend(), // denma
     ...denmaUnsaved({ skip: ['testEmails', 'status', 'uuid'], save() { return this.isNew ? this.onCreate() : (this.canEdit ? this.onSave() : this.onSaveArchive()); } }), // denma
     ...denmaVersions({ kind: 'campaign', version: c.version, id() { return this.form.id; }, base() { const f = this.denmaSavedForm(); return f && this._payload.call({ form: f }); } }), // denma
@@ -86,6 +88,7 @@ function component(camp, sel) {
       tags: Array.isArray(c.tags) ? c.tags : [],
       lists: lists.map((l) => new ListTag(l)),
       subscriber_tags: Array.isArray(c.subscriber_tags) ? c.subscriber_tags : [], // denma
+      drip_list: c.drip_list || 0, drip_count: c.drip_count || 0, drip_random: !!c.drip_random, // denma: cmd/denma_drip.go
       template_id: c.template_id || null,
       body: c.body || '',
       body_source: c.body_source || null,
@@ -141,6 +144,7 @@ function component(camp, sel) {
       });
       this.denmaUnsavedInit(); // denma: denma-unsaved.js
       this.denmaEditingStart(); // denma: denma-versions.js
+      this.denmaDripLoad(); // denma: denma-drip.js
     },
 
     // ===============
@@ -264,6 +268,7 @@ function component(camp, sel) {
         preview_text: this.form.preview_text, // denma
         lists: this.form.lists.map((l) => l.id),
         subscriber_tags: this.form.subscriber_tags.map(String), // denma
+        ...denmaDripFields(this.form), // denma
         from_email: this.form.from_email,
         reply_to: this.form.reply_to, // denma
         from_as_contact: this.form.from_as_contact, // denma
@@ -297,6 +302,7 @@ function component(camp, sel) {
         preview_text: p.preview_text, // denma
         lists: p.lists,
         subscriber_tags: p.subscriber_tags, // denma
+        drip_list: p.drip_list, drip_count: p.drip_count, drip_random: p.drip_random, // denma
         from_email: p.from_email,
         reply_to: p.reply_to, // denma
         from_as_contact: p.from_as_contact, // denma

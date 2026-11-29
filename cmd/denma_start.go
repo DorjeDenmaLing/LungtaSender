@@ -11,6 +11,7 @@ import (
 	"github.com/knadh/listmonk/internal/auth"
 	"github.com/labstack/echo/v4"
 	"github.com/lib/pq"
+	null "gopkg.in/volatiletech/null.v6"
 )
 
 func initDenmaStartHandlers(g *echo.Group, a *App) {
@@ -67,6 +68,19 @@ func (a *App) DenmaStartCheck(c echo.Context) error {
 	if err != nil {
 		return err
 	}
+	// The slice given (drip_list, drip_count, drip_random), on a list the user manages (cmd/denma_drip.go).
+	dripList, _ := strconv.Atoi(c.QueryParam("drip_list"))
+	dripCount, _ := strconv.Atoi(c.QueryParam("drip_count"))
+	if dripList > 0 && len(u.FilterListsByPerm(auth.PermTypeManage, []int{dripList})) == 0 {
+		dripList = 0
+	}
+	drip, err := a.denmaDripFigures(id, dripList, min(dripCount, denmaDripMax), c.QueryParam("drip_random") == "true", listIDs, tags)
+	if err != nil {
+		return err
+	}
+	if drip != nil {
+		count += drip.Adds
+	}
 
 	// When it goes: now, or the time it's scheduled for (at, RFC 3339).
 	at := time.Now()
@@ -75,11 +89,12 @@ func (a *App) DenmaStartCheck(c echo.Context) error {
 	}
 
 	return c.JSON(http.StatusOK, okResp{struct {
-		Recipients int            `json:"recipients"`
-		ReplyTo    string         `json:"reply_to"` // the center's default
-		Sending    denmaCapStatus `json:"sending"`
-		Hours      denmaHoursNote `json:"hours"` // the sending hours, and when it goes if outside them
-	}{count, a.denmaReplyTo(), a.denmaCapStatus(), a.denmaHoursAt(at)}})
+		Recipients int             `json:"recipients"`
+		ReplyTo    string          `json:"reply_to"` // the center's default
+		Sending    denmaCapStatus  `json:"sending"`
+		Hours      denmaHoursNote  `json:"hours"` // the sending hours, and when it goes if outside them
+		Drip       *denmaDripCheck `json:"drip"`  // what the slice adds, in recipients
+	}{count, a.denmaReplyTo(), a.denmaCapStatus(), a.denmaHoursAt(at), drip}})
 }
 
 // denmaRecipients counts campaign id's recipients with the lists and tags given.
@@ -105,17 +120,20 @@ func (a *App) denmaCheckCompiles(id int) error {
 }
 
 // errDenmaNoRecipients refuses to start a campaign that would go to no one.
-var errDenmaNoRecipients = errors.New("No one would get this campaign: no one subscribed is on its lists or has its tags. Add a list with subscribers first.")
+var errDenmaNoRecipients = errors.New("No one would get this campaign: no one subscribed is on its lists, has its tags or is left to pick from its other list. Add a list with subscribers first.")
 
 // denmaCheckRecipients refuses to start or schedule a draft that would go to no one.
 func (a *App) denmaCheckRecipients(id int) error {
 	var c struct {
-		Status string         `db:"status"`
-		Type   string         `db:"type"`
-		Tags   pq.StringArray `db:"denma_tags"`
-		Lists  pq.Int64Array  `db:"lists"`
+		Status     string         `db:"status"`
+		Type       string         `db:"type"`
+		Tags       pq.StringArray `db:"denma_tags"`
+		Lists      pq.Int64Array  `db:"lists"`
+		DripList   null.Int       `db:"denma_drip_list"`
+		DripCount  int            `db:"denma_drip_count"`
+		DripRandom bool           `db:"denma_drip_random"`
 	}
-	if err := a.db.Get(&c, `SELECT status, type, denma_tags,
+	if err := a.db.Get(&c, `SELECT status, type, denma_tags, denma_drip_list, denma_drip_count, denma_drip_random,
 		ARRAY(SELECT list_id FROM campaign_lists WHERE campaign_id = $1 AND list_id IS NOT NULL) AS lists
 		FROM campaigns WHERE id = $1`, id); err != nil {
 		a.log.Printf("denma: error reading campaign %d's lists: %v", id, err)
@@ -131,6 +149,18 @@ func (a *App) denmaCheckRecipients(id int) error {
 	count, err := a.denmaRecipients(id, listIDs, c.Tags, c.Type)
 	if err != nil {
 		return err
+	}
+	if count == 0 && c.DripList.Valid { // or its slice (cmd/denma_drip.go)
+		drip, err := a.denmaDripFigures(id, c.DripList.Int, c.DripCount, c.DripRandom, listIDs, c.Tags)
+		if err != nil {
+			return err
+		}
+		if drip != nil && drip.Held != "" {
+			return echo.NewHTTPError(http.StatusBadRequest, "No one would get this campaign now: "+drip.Held+", so no one is picked from its other list.")
+		}
+		if drip != nil {
+			count = drip.Adds
+		}
 	}
 	if count == 0 {
 		return denmaBadRequest(errDenmaNoRecipients)

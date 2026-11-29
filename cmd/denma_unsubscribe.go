@@ -36,7 +36,7 @@ func (a *App) denmaUnsubscribe(subUUID, campUUID string, _ bool) error {
 	}
 	// A new opt-out counts for its campaign or automation (cmd/denma_campaign_stats.go).
 	if n, _ := res.RowsAffected(); n > 0 && campUUID != "" {
-		if _, err := tx.Exec(denmaCampaignUnsubSQL, campUUID); err != nil {
+		if _, err := tx.Exec(denmaCampaignUnsubSQL, campUUID, subUUID); err != nil {
 			return fail(err)
 		}
 		if denmaAutomationsOn(a) {

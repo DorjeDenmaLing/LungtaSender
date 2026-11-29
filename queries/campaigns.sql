@@ -224,6 +224,13 @@ counts AS (
         AND s.attribs->'tags' ?| camps.denma_tags AND s.status != 'blocklisted' AND EXISTS (
             SELECT 1 FROM subscriber_lists dsl JOIN lists dl ON dl.id = dsl.list_id WHERE dsl.subscriber_id = s.id
             AND NOT ('api-send' = ANY(COALESCE(dl.tags, '{}'))) AND (CASE WHEN dl.optin = 'double' THEN dsl.status = 'confirmed' ELSE dsl.status != 'unsubscribed' END))
+    UNION
+    -- denma. And its slice's picks still on their list (cmd/denma_drip.go).
+    SELECT camps.id, p.subscriber_id FROM camps JOIN denma_drip_picks p ON p.campaign_id = camps.id
+        WHERE camps.type != 'optin' AND EXISTS (SELECT 1 FROM subscriber_lists dsl JOIN lists dl ON dl.id = dsl.list_id
+            JOIN subscribers ds ON ds.id = dsl.subscriber_id AND ds.status != 'blocklisted'
+            WHERE dsl.subscriber_id = p.subscriber_id AND dsl.list_id = camps.denma_drip_list
+            AND (CASE WHEN dl.optin = 'double' THEN dsl.status = 'confirmed' ELSE dsl.status != 'unsubscribed' END))
     ) x
     GROUP BY campaign_id
 ),
@@ -389,6 +396,14 @@ subs AS (
             AND s.status != 'blocklisted' AND EXISTS (
             SELECT 1 FROM subscriber_lists dsl JOIN lists dl ON dl.id = dsl.list_id WHERE dsl.subscriber_id = s.id
             AND NOT ('api-send' = ANY(COALESCE(dl.tags, '{}'))) AND (CASE WHEN dl.optin = 'double' THEN dsl.status = 'confirmed' ELSE dsl.status != 'unsubscribed' END))
+        ORDER BY s.id LIMIT $6)
+        UNION
+        -- denma. And its slice's picks still on their list (cmd/denma_drip.go).
+        (SELECT s.id FROM denma_drip_picks p JOIN subscribers s ON s.id = p.subscriber_id
+        WHERE $2 != 'optin' AND p.campaign_id = $1 AND s.id > $3 AND s.id <= $4 AND s.status != 'blocklisted' AND EXISTS (
+            SELECT 1 FROM subscriber_lists dsl JOIN lists dl ON dl.id = dsl.list_id
+            WHERE dsl.subscriber_id = s.id AND dsl.list_id = (SELECT denma_drip_list FROM campaigns WHERE id = $1)
+            AND (CASE WHEN dl.optin = 'double' THEN dsl.status = 'confirmed' ELSE dsl.status != 'unsubscribed' END))
         ORDER BY s.id LIMIT $6)
         ORDER BY id LIMIT $6
     ) subIDs JOIN subscribers s ON (s.id = subIDs.id) ORDER BY s.id

@@ -3347,3 +3347,22 @@ p.denma-editing-notice {
         }
     }
 }
+
+/* A campaign's slice from another list (cmd/denma_drip.go). */
+.denma-drip-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+.denma-drip-row input[type="number"] {
+	width: 7rem;
+}
+.denma-drip-row select {
+	flex: 1 1 12rem;
+	min-width: 0;
+}
+.denma-drip-outcome {
+	font-size: 0.875rem;
+	color: var(--muted-foreground);
+}

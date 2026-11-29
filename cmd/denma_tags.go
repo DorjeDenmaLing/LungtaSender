@@ -44,7 +44,7 @@ func denmaNormTags(in []string) []string {
 
 // denmaCampaignColumnsSQL adds the columns listmonk's campaign and export queries read.
 const denmaCampaignColumnsSQL = `ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS denma_tags TEXT[] NOT NULL DEFAULT '{}';` +
-	denmaPreviewTextSQL + denmaReplyToSQL + denmaFromContactSQL + denmaRetriesSQL + denmaNamesColumnsSQL
+	denmaPreviewTextSQL + denmaReplyToSQL + denmaFromContactSQL + denmaRetriesSQL + denmaDripSQL + denmaNamesColumnsSQL
 
 // denmaPreviewTextSQL adds the campaign's preview text (models.Campaign PreviewText).
 const denmaPreviewTextSQL = `ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS denma_preview_text TEXT NOT NULL DEFAULT '';`
@@ -469,6 +469,9 @@ func (a *App) denmaCheckCampaign(o *campReq, c echo.Context) error {
 	if err := a.denmaCheckAttachments(o.MediaIDs); err != nil { // cmd/denma_attachlimit.go
 		return err
 	}
+	if err := a.denmaCheckDrip(o, c); err != nil { // cmd/denma_drip.go
+		return err
+	}
 
 	o.SubscriberTags = denmaNormTags(o.SubscriberTags)
 	if len(o.SubscriberTags) == 0 {
@@ -487,8 +490,9 @@ func (a *App) denmaSaveCampaign(id int, o *campReq, out *models.Campaign) error 
 		tags = []string{}
 	}
 	err := denmaInFirstVersion(a.db, "campaign", id, func(tx *sqlx.Tx) error {
-		_, err := tx.Exec(`UPDATE campaigns SET denma_tags = $2, denma_preview_text = $3, denma_reply_to = $4, denma_from_as_contact = $5 WHERE id = $1`,
-			id, pq.Array(tags), o.PreviewText, o.ReplyTo, o.FromAsContact)
+		_, err := tx.Exec(`UPDATE campaigns SET denma_tags = $2, denma_preview_text = $3, denma_reply_to = $4, denma_from_as_contact = $5,
+			denma_drip_list = $6, denma_drip_count = $7, denma_drip_random = $8 WHERE id = $1`,
+			id, pq.Array(tags), o.PreviewText, o.ReplyTo, o.FromAsContact, denmaDripArgs(o), o.DripCount, o.DripRandom)
 		return err
 	})
 	if err != nil {
@@ -499,5 +503,6 @@ func (a *App) denmaSaveCampaign(id int, o *campReq, out *models.Campaign) error 
 	out.PreviewText = o.PreviewText
 	out.ReplyTo = o.ReplyTo
 	out.FromAsContact = o.FromAsContact
+	out.DripList, out.DripCount, out.DripRandom = o.DripList, o.DripCount, o.DripRandom
 	return nil
 }

@@ -25,6 +25,7 @@ export function denmaStartConfirm() {
         replyTo: (c.reply_to || '').trim(),
         lists: lists.map((l) => l.name || `#${l.id}`),
         tags,
+        drip: null, // the other list's, from the check
         when: schedule && c.send_at
           ? new Date(c.send_at).toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'short' })
           : 'Now',
@@ -38,6 +39,11 @@ export function denmaStartConfirm() {
       const q = new URLSearchParams();
       lists.forEach((l) => q.append('list_id', l.id));
       tags.forEach((t) => q.append('tag', t));
+      if (c.drip_list && c.drip_count > 0) {
+        q.append('drip_list', c.drip_list);
+        q.append('drip_count', c.drip_count);
+        q.append('drip_random', String(!!c.drip_random));
+      }
       if (schedule && c.send_at) {
         q.append('at', new Date(c.send_at).toISOString());
       }
@@ -56,8 +62,8 @@ export function denmaStartConfirm() {
       if (!(p.subject || '').trim()) {
         missing.push('a subject');
       }
-      if (!p.lists.length && !p.subscriber_tags.length) {
-        missing.push('lists or subscriber tags');
+      if (!p.lists.length && !p.subscriber_tags.length && !p.drip_list) {
+        missing.push('lists, subscriber tags or people from another list');
       }
       if (!missing.length) {
         return true;
@@ -65,6 +71,33 @@ export function denmaStartConfirm() {
       document.getElementById('campaign')?.click();
       toast(`Add ${missing.join(' and ')} before sending.`, 'danger');
       return false;
+    },
+
+    // What the other list adds, as the dialog says it.
+    denmaStartDrip() {
+      const d = this.startConfirm?.check?.drip;
+      if (!d) {
+        return '';
+      }
+      if (d.held) {
+        return `None now: ${d.held}.`;
+      }
+      let how = 'at random';
+      if (d.picked_at) {
+        how = 'picked already';
+      } else if (!d.random) {
+        how = 'in turn: never picked before';
+        if (d.never === 0) {
+          how = 'in turn: those picked longest ago';
+        } else if (d.never < d.adds) {
+          how = `in turn: ${d.never.toLocaleString()} never picked, then those picked longest ago`;
+        }
+      }
+      let out = `${d.adds.toLocaleString()} from ${d.list_name || 'its list'} (${how})`;
+      if (!d.picked_at && d.adds < d.count) {
+        out += `; only ${d.available.toLocaleString()} left to pick`;
+      }
+      return out;
     },
 
     // The center's reply-to when the campaign has none, or the From.

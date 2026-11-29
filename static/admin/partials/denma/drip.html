@@ -1,0 +1,26 @@
+{{/* denma: a campaign also sent to people from another list (cmd/denma_drip.go). */}}
+{{ define "denma-drip-picker" -}}
+<div class="denma-drip" data-testid="campaign-drip">
+	<label data-field>
+		Also send to
+		<span class="denma-drip-row">
+			<input type="number" min="0" max="100000" step="1" inputmode="numeric" x-model.number="form.drip_count" :disabled="!canEdit" aria-label="How many people" data-testid="campaign-drip-count" />
+			<span>people from</span>
+			<select x-model.number="form.drip_list" :disabled="!canEdit" aria-label="The list" data-testid="campaign-drip-list">
+				<option value="0">No list</option>
+				<template x-for="l in denmaDripLists()" :key="l.id"><option :value="l.id" x-text="l.name" :selected="l.id === form.drip_list"></option></template>
+			</select>
+		</span>
+		<small data-hint>Subscribed people from another list who aren't on its lists, picked when it starts.</small>
+	</label>
+	<template x-if="form.drip_list > 0 && form.drip_count > 0">
+		<label data-field>
+			<input type="checkbox" role="switch" x-model="form.drip_random" :disabled="!canEdit" data-testid="campaign-drip-random" /> Pick at random
+			<small data-hint>Off, they're picked in turn: those never picked from the list first, then those picked longest ago.</small>
+		</label>
+	</template>
+	<template x-if="dripOutcome">
+		<p class="denma-drip-outcome" data-testid="campaign-drip-outcome" x-text="denmaDripSummary()"></p>
+	</template>
+</div>
+{{- end }}
