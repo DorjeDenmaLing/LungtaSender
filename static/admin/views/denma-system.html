@@ -15,7 +15,7 @@
 	<div class="row">
 		<div class="col-6 vstack gap-6">
 			<article class="card">
-				<header class="mb-4"><h5>{{ Icon "activity" }} Resources</h5></header>
+				<header class="mb-4"><h5 aria-level="2">{{ Icon "activity" }} Resources</h5></header>
 				<dl class="vstack gap-4">
 					<div class="hstack justify-between"><dt>Uptime</dt><dd class="text-light">{{ $s.Uptime }}</dd></div>
 					<div class="hstack justify-between"><dt>App memory</dt><dd class="text-light">{{ FormatNumber (int $s.AppMemMB) }} MB</dd></div>
@@ -35,7 +35,7 @@
 				</dl>
 			</article>
 			<article class="card">
-				<header class="mb-4"><h5>{{ Icon "inbox" }} Database</h5></header>
+				<header class="mb-4"><h5 aria-level="2">{{ Icon "inbox" }} Database</h5></header>
 				<dl class="vstack gap-4">
 					{{- with $d.DB.Version }}
 					<div class="hstack justify-between">
@@ -64,7 +64,7 @@
 			</article>
 			{{- with $h }}
 			<article class="card" data-testid="system-uploads">
-				<header class="mb-4"><h5>{{ Icon "upload" }} Uploads</h5></header>
+				<header class="mb-4"><h5 aria-level="2">{{ Icon "upload" }} Uploads</h5></header>
 				<dl class="vstack gap-4">
 					{{- with .Uploads }}
 					{{- if eq .Provider "s3" }}
@@ -93,7 +93,7 @@
 
 		<div class="col-6 vstack gap-6">
 			<article class="card">
-				<header class="mb-4"><h5>{{ Icon "info" }} listmonk</h5></header>
+				<header class="mb-4"><h5 aria-level="2">{{ Icon "info" }} listmonk</h5></header>
 				<dl class="vstack gap-4">
 					<div class="hstack justify-between"><dt>Version</dt><dd class="text-light">{{ $a.Version }}</dd></div>
 					<div class="hstack justify-between"><dt>Build</dt><dd class="text-light denma-break">{{ $a.Build }}</dd></div>
@@ -107,7 +107,7 @@
 				</dl>
 			</article>
 			<article class="card">
-				<header class="mb-4"><h5>{{ Icon "monitor" }} Host</h5></header>
+				<header class="mb-4"><h5 aria-level="2">{{ Icon "monitor" }} Host</h5></header>
 				<dl class="vstack gap-4">
 					<div class="hstack justify-between"><dt>Hostname</dt><dd class="text-light denma-break">{{ $a.Host.Hostname }}</dd></div>
 					<div class="hstack justify-between"><dt>Platform</dt><dd class="text-light">{{ $a.Host.OS }} / {{ $a.Host.Machine }}</dd></div>
@@ -115,7 +115,7 @@
 			</article>
 			{{- with $h }}
 			<article class="card" data-testid="system-jobs">
-				<header class="mb-4"><h5>{{ Icon "clock" }} Background jobs</h5></header>
+				<header class="mb-4"><h5 aria-level="2">{{ Icon "clock" }} Background jobs</h5></header>
 				<dl class="vstack gap-4">
 					{{- range .Jobs }}
 					<div class="hstack justify-between"><dt>{{ .Name }}</dt><dd class="text-light">
@@ -129,7 +129,7 @@
 				<p class="text-light text-8 mt-4">Each center checks new contacts' e-mail domains and sends due automations every minute. Bounces arrive from the mail provider for all centers at the hub; if none have come in a long while, check its bounce notifications.</p>
 			</article>
 			<article class="card" x-data="denmaSharedUnblock">
-				<header class="mb-4"><h5>{{ Icon "user-check" }} Take an address off the shared blocklist</h5></header>
+				<header class="mb-4"><h5 aria-level="2">{{ Icon "user-check" }} Take an address off the shared blocklist</h5></header>
 				<form class="hstack gap-3" @submit.prevent="onSubmit">
 					<input type="email" x-model="email" required aria-label="E-mail address" placeholder="name@example.org" data-testid="shared-unblock-email" />
 					<button type="submit" data-testid="shared-unblock">Take off</button>

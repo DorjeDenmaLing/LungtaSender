@@ -11,7 +11,7 @@
 {{ define "denma-updates" }}
 <article class="card denma-updates" id="updates" x-data="denmaUpdates" x-cloak data-testid="updates">
 	<header class="mb-4 hstack justify-between">
-		<h5>{{ Icon "download-cloud" }} Updates</h5>
+		<h5 aria-level="2">{{ Icon "download-cloud" }} Updates</h5>
 		<button type="button" class="outline small" @click="load(true)" :disabled="checking" :aria-busy="checking" data-testid="updates-check">Check now</button>
 	</header>
 	<p class="text-light" x-show="info?.error" x-text="info?.error" data-testid="updates-error"></p>

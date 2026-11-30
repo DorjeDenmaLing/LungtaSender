@@ -97,6 +97,18 @@
 {{- end }}
 {{ end }}
 
+{{/* As denma-stat-placeholders, for figures that get a badge (their rating). */}}
+{{ define "denma-stat-placeholders-rated" }}
+{{- range . }}
+<div class="denma-stat denma-stat-ph" aria-hidden="true">
+	<div class="denma-stat-label">{{ . }}</div>
+	<div class="denma-stat-value">…</div>
+	<div class="denma-stat-change"></div>
+	<span class="badge small denma-health is-pending">…</span>
+</div>
+{{- end }}
+{{ end }}
+
 {{/* Figure cells for the section named by the argument ("perf" or "bounce"). */}}
 {{ define "denma-stat-cells" }}
 <template x-for="m in {{ . }}.cells" :key="m.key">
@@ -110,6 +122,9 @@
 		</div>
 		<template x-if="m.health">
 			<span class="badge small denma-health" :data-variant="m.health.variant" x-text="m.health.label"></span>
+		</template>
+		<template x-if="!m.health && m.bands">
+			<span class="badge small denma-health is-pending" aria-hidden="true">…</span>
 		</template>
 	</div>
 </template>

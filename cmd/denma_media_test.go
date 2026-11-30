@@ -146,3 +146,36 @@ func TestDenmaJPEGProgressive(t *testing.T) {
 		t.Error("a JPEG whose frame header wasn't read isn't taken as progressive")
 	}
 }
+
+// A .jpg's thumbnail is stored as a JPEG; a .png's stays the PNG it was made as.
+func TestDenmaThumb(t *testing.T) {
+	img := image.NewNRGBA(image.Rect(0, 0, 250, 160))
+	r := rand.New(rand.NewPCG(3, 4))
+	for i := range img.Pix {
+		img.Pix[i] = byte(r.IntN(256))
+		if i%4 == 3 {
+			img.Pix[i] = 255
+		}
+	}
+	var b bytes.Buffer
+	if err := png.Encode(&b, img); err != nil {
+		t.Fatal(err)
+	}
+	read := func(rs interface{ Read([]byte) (int, error) }) []byte {
+		var out bytes.Buffer
+		if _, err := out.ReadFrom(rs); err != nil {
+			t.Fatal(err)
+		}
+		return out.Bytes()
+	}
+	for name, want := range map[string]string{"a1b2.jpg": "jpeg", "a1b2.JPEG": "jpeg", "a1b2.png": "png", "a1b2.gif": "png"} {
+		got := read(denmaThumb(bytes.NewReader(b.Bytes()), name))
+		_, format, err := image.DecodeConfig(bytes.NewReader(got))
+		if err != nil || format != want {
+			t.Errorf("%s: format %q (%v), want %q", name, format, err, want)
+		}
+		if want == "jpeg" && len(got) >= b.Len() {
+			t.Errorf("%s: %d bytes, not smaller than the PNG's %d", name, len(got), b.Len())
+		}
+	}
+}

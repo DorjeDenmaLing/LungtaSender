@@ -78,14 +78,14 @@
 						<th width="28%">{{ $d.Page.SortLink $base "name" (.L.T "globals.fields.name") }}</th>
 						<th>{{ $d.Page.SortLink $base "created_at" (.L.T "globals.fields.createdAt") }}</th>
 						<th>{{ $d.Page.SortLink $base "updated_at" (.L.T "globals.fields.updatedAt") }}</th>
-						<th class="align-right"></th>
+						<th class="align-right"><span class="denma-sr-only">{{ .L.T "denma.actions" }}</span></th>{{/* denma: the column's name for screen readers */}}
 					</tr>
 				</thead>
 				<tbody>
 					{{- range $d.Subscribers }}
 						{{- $sub := . }}
 						<tr data-testid="sub-row" data-id="{{ .ID }}" {{ if eq .Status "blocklisted" }}class="blocklisted"{{ end }}>
-							<td><input name="id" type="checkbox" value="{{ .ID }}"></td>
+							<td><input name="id" type="checkbox" value="{{ .ID }}" aria-label="{{ .Email }}"></td>{{/* denma: the checkbox's label */}}
 							<td  class="email">
 								<div class="name-stack">
 									{{ template "avatar" dict "Seed" (printf "%d" .ID) "Name" (or .Name .Email) }}

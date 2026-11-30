@@ -44,7 +44,8 @@ class CodeEditor extends HTMLElement {
     // Apply styles to the <code-editor> tag.
     this.classList.add('code-editor');
 
-    const langFn = LANGS[this.getAttribute('lang')] || html;
+    if (this.hasAttribute('lang')) { this.dataset.lang = this.getAttribute('lang'); this.removeAttribute('lang'); } // denma: lang is the page's language attribute
+    const langFn = LANGS[this.dataset.lang] || html; // denma: data-lang
     const disabled = this.hasAttribute('disabled');
 
     const onUpdate = EditorView.updateListener.of((update) => {
@@ -84,6 +85,7 @@ class CodeEditor extends HTMLElement {
           editorExtensions,
 
           search({ top: true }),
+          EditorView.contentAttributes.of({ 'aria-label': this.getAttribute('aria-label') || this.closest('fieldset')?.querySelector('legend')?.textContent.trim() || `${({ html: 'HTML', css: 'CSS', javascript: 'JavaScript', markdown: 'Markdown' })[this.dataset.lang] || 'HTML'} source` }), // denma: the editor's name
 
           onUpdate,
         ],

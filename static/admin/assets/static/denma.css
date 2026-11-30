@@ -1,5 +1,23 @@
 /* denma: Dorje Denma Ling admin styles, on the admin's theme tokens (assets/css/style.css, Oat). */
 
+/* Text for screen readers only. */
+.denma-sr-only {
+  display: inline-block;
+  margin: -1px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A table header row for screen readers only. */
+.denma-sr-head th {
+  padding-block: 0;
+  border: 0;
+  line-height: 0;
+}
+
 /* ---- Fields that can't be edited don't look editable ---- */
 /* A fixed value, shown as text under its label. */
 .denma-static-label {
@@ -377,7 +395,7 @@ fieldset {
     }
 
     .denma-stat-change {
-        min-height: 1.2em;
+        min-height: 1lh;
         font-size: var(--text-8);
         font-weight: 600;
         color: var(--muted-foreground);
@@ -398,6 +416,11 @@ fieldset {
     .denma-health {
         display: inline-block;
         margin-top: var(--space-2);
+    }
+
+    /* Keeps a badge's place until the figure comes. */
+    .denma-health.is-pending {
+        visibility: hidden;
     }
 
     .denma-stat-note {
@@ -759,6 +782,26 @@ section.analytics {
     .denma-chart-wrap {
         margin-top: var(--space-5);
         transition: opacity 0.15s;
+        container-type: inline-size;
+    }
+
+    /* The chart's height before it's drawn: denma-stats.js growthChart, denma-complaints.js chart. */
+    .denma-chart-box {
+        min-height: 180px;
+
+        &.is-complaints {
+            min-height: 200px;
+        }
+    }
+
+    @container (min-width: 500px) {
+        .denma-chart-box {
+            min-height: 220px;
+
+            &.is-complaints {
+                min-height: 240px;
+            }
+        }
     }
 
     .denma-chart {
@@ -2524,6 +2567,11 @@ section.analytics {
   }
 }
 
+/* A visual template's builder keeps its place until it's drawn (views/template.html). */
+section.templates .editor-body[data-denma-editor="visual"]:not(:has(visual-editor)) {
+  min-height: 100dvh;
+}
+
 /* A visual template or design (views/template.html): the builder as large as the campaign editor's. */
 section.templates .editor-body:has(> visual-editor) {
   margin-inline: calc(-1 * var(--space-6));
@@ -3011,6 +3059,27 @@ small[data-hint]:empty {
 /* Overrides of upstream's style.css. */
 * {
     --muted-foreground: light-dark(#6b6b6b, #8a8f98);
+    --cm-gutter-fg: var(--muted-foreground);
+}
+
+.code-editor .cm-lineNumbers .cm-gutterElement {
+    color: var(--muted-foreground);
+}
+
+.text-lighter {
+    color: var(--muted-foreground);
+}
+
+/* A status icon's link is a 24px target, in the same place. */
+a.status-icon {
+    display: inline-block;
+    padding: 4px;
+    margin: -4px;
+}
+
+/* Links in a sentence are underlined. */
+:is(p, small) a:not([class]) {
+    text-decoration: underline;
 }
 
 .preview-modal {

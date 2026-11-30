@@ -60,14 +60,14 @@
 		<section class="row">
 			<div class="col-6">
 				<article class="card">
-					<header class="mb-4"><h5><a href="{{ URI "/admin/campaigns/analytics" }}" class="unstyled">{{ .L.T "dashboard.campaignViews" }}</a></h5></header>
+					<header class="mb-4"><h5 aria-level="3"><a href="{{ URI "/admin/campaigns/analytics" }}" class="unstyled">{{ .L.T "dashboard.campaignViews" }}</a></h5></header>{{/* denma: headings in order */}}
 					<div class="chart-box"><canvas id="chart-views"></canvas></div>
 				</article>
 			</div>
 
 			<div class="col-6">
 				<article class="card">
-					<header class="mb-4"><h5><a href="{{ URI "/admin/campaigns/analytics" }}" class="unstyled">{{ .L.T "dashboard.linkClicks" }}</a></h5></header>
+					<header class="mb-4"><h5 aria-level="3"><a href="{{ URI "/admin/campaigns/analytics" }}" class="unstyled">{{ .L.T "dashboard.linkClicks" }}</a></h5></header>{{/* denma: headings in order */}}
 					<div class="chart-box"><canvas id="chart-clicks"></canvas></div>
 				</article>
 			</div>
@@ -77,10 +77,11 @@
 			<div class="col-12">{{/* denma: full width */}}
 				<article class="card page-content has-table">
 					<header class="mt-6">
-						<h5>{{ .L.Ts "globals.terms.recent" "name" ((.L.T "globals.terms.campaigns") | lower) }}</h5>
+						<h5 aria-level="3">{{ .L.Ts "globals.terms.recent" "name" ((.L.T "globals.terms.campaigns") | lower) }}</h5>{{/* denma: headings in order */}}
 					</header>
 					<div class="table-wrapper">
 						<table>
+							<thead class="denma-sr-head"><tr><th><span class="denma-sr-only">{{ .L.Tc "globals.terms.campaign" 1 }}</span></th><th><span class="denma-sr-only">{{ .L.T "globals.fields.status" }}</span></th><th><span class="denma-sr-only">{{ .L.T "globals.fields.createdAt" }}</span></th><th><span class="denma-sr-only">{{ .L.T "denma.actions" }}</span></th></tr></thead>{{/* denma: column names for screen readers */}}
 							<tbody>
 								{{- range $d.Campaigns }}
 									<tr>

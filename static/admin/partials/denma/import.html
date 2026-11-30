@@ -2,7 +2,7 @@
 
 {{ define "denma-import-preview" -}}
 <section class="denma-import-preview" x-show="form.file" x-cloak data-testid="import-preview">
-	<h4 class="hstack gap-3">Preview <span x-show="denmaPrevBusy" aria-busy="true" data-spinner="small"></span></h4>
+	<h4 class="hstack gap-3" aria-level="2">Preview <span x-show="denmaPrevBusy" aria-busy="true" data-spinner="small"></span></h4>
 	<p class="text-danger" role="alert" x-show="denmaPrevError" x-text="denmaPrevError" data-testid="preview-error"></p>
 
 	<template x-if="denmaPrev">
@@ -50,7 +50,7 @@
 					<summary>The first rows, as they'd be imported</summary>
 					<div class="table-wrapper">
 						<table class="denma-import-sample" data-testid="preview-sample">
-							<thead><tr><th>Line</th><th>E-mail</th><th>First name</th><th>Last name</th><th>Tags</th><th>Attributes</th><th></th></tr></thead>
+							<thead><tr><th>Line</th><th>E-mail</th><th>First name</th><th>Last name</th><th>Tags</th><th>Attributes</th><th><span class="denma-sr-only">Status</span></th></tr></thead>
 							<tbody>
 								<template x-for="r in denmaPrev.sample" :key="r.line">
 									<tr>
@@ -89,7 +89,7 @@
 			{{/* The people. */}}
 			<template x-if="denmaPrev.addresses">
 				<div data-testid="preview-people">
-					<h5>People</h5>
+					<h5 aria-level="3">People</h5>
 					<ul>
 						<li><span data-testid="preview-new" x-text="denmaN(denmaPrev.new)"></span> new to the center</li>
 						<li><span data-testid="preview-existing" x-text="denmaN(denmaPrev.existing)"></span> already in the center</li>
@@ -119,7 +119,7 @@
 			{{/* The consent records kept (cmd/denma_imports.go). */}}
 			<template x-if="denmaPrev.consent">
 				<div data-testid="preview-consent">
-					<h5>Consent records</h5>
+					<h5 aria-level="3">Consent records</h5>
 					<p><span data-testid="preview-consent-kept" x-text="denmaN(denmaPrev.consent.kept)"></span> keep their consent record from the file.</p>
 					<template x-if="denmaPrev.consent.left_out.length">
 						<div>
@@ -137,7 +137,7 @@
 			{{/* The tags. */}}
 			<template x-if="denmaPrev.tags.length">
 				<div data-testid="preview-tags">
-					<h5 class="hstack justify-between">
+					<h5 class="hstack justify-between" aria-level="3">
 						<span>Tags</span>
 						<span class="hstack gap-3" x-show="denmaPrev.can_add_tags && denmaNewTags().length">
 							<button type="button" class="ghost small" @click="denmaAddAllTags(true)" data-testid="btn-add-all-tags">Add all new</button>
@@ -217,10 +217,10 @@
 
 {{/* The instructions' note on tags. */}}
 {{ define "denma-import-help" -}}
-<h6>Names</h6>
+<h6 aria-level="3">Names</h6>
 <p class="text-light">Instead of <code>name</code>, a file can have <code>first_name</code> and <code>last_name</code> columns. A name alone is split at its first space.</p>
-<h6>Tags</h6>
+<h6 aria-level="3">Tags</h6>
 <p class="text-light">Give tags in the attributes, as a list: <code>"{""tags"": [""volunteer"", ""donor""]}"</code>. A tag the center doesn't have is left out, unless you choose to add it in the preview.</p>
-<h6>Consent records</h6>
+<h6 aria-level="3">Consent records</h6>
 <p class="text-light">With "Keep the consent dates in the file", give when and how each person agreed in the attributes: <code>"{""consent_at"": ""2019-03-04 15:22:10"", ""consent_source"": ""Mailchimp sign-up form""}"</code>. A date without a time zone is read as UTC. Other columns, like Mailchimp's <code>OPTIN_TIME</code>, aren't read.</p>
 {{- end }}

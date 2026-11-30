@@ -15,7 +15,7 @@
 	<div class="card page-content content">
 		<form method="post" @submit.prevent="onSubmit">
 			<section class="dialog-body">
-				<h4 class="mb-6">@{{ $u.Username }}</h4>
+				<h4 class="mb-6" aria-level="2">@{{ $u.Username }}</h4>{{/* denma: headings in order */}}
 				{{- if ne $u.Type "api" }}
 				<label data-field>
 					{{ .L.T "subscribers.email" }}

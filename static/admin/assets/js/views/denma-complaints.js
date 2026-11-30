@@ -96,10 +96,10 @@ function chart(days, width) {
 function component() {
   return {
     ...s.loadRange(),
-    summary: { cells: CELLS.map((m) => ({ key: m[0], label: m[1], help: m[3], value: '…', change: null, health: null })) },
+    summary: { cells: CELLS.map((m) => ({ key: m[0], label: m[1], help: m[3], value: '…', change: null, health: null, bands: !!m[4] })) },
     rows: [],
     days: [],
-    note: '',
+    note: 'Loading…',
     busy: true,
     seq: 0,
 
@@ -165,6 +165,7 @@ function component() {
         value: s.fmt(f[m[0]], m[2]),
         change: m[0] === 'gmailWorst' && worst ? { cls: '', arrow: '', text: s.fmtDate(dayDate(worst.day)), title: '' } : null,
         health: s.health(f[m[0]], m[4]),
+        bands: !!m[4],
       }));
 
       this.rows = days.filter((d) => d.sent || d.complaints || d.ses_deliveries || d.gmail_spam_rate != null)

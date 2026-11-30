@@ -12,7 +12,7 @@
 		{{ template "denma-maintenance-centers" $d }}{{/* denma: one center or all (cmd/denma_maintenance.go) */}}
 		<!-- Subscribers -->
 		<div class="card">
-			<h4 class="text-4">{{ .L.T "globals.terms.subscribers" }}</h4>
+			<h4 class="text-4" aria-level="2">{{ .L.T "globals.terms.subscribers" }}</h4>{{/* denma: headings in order */}}
 			<div class="row">
 				<div class="col-4">
 					<label data-field>
@@ -38,7 +38,7 @@
 
 		<!-- Subscriptions -->
 		<div class="card">
-			<h4 class="text-4">{{ .L.Tc "globals.terms.subscriptions" 2 }}</h4>
+			<h4 class="text-4" aria-level="2">{{ .L.Tc "globals.terms.subscriptions" 2 }}</h4>{{/* denma: headings in order */}}
 			<div class="row">
 				<div class="col-4">
 					<label data-field>
@@ -66,7 +66,7 @@
 
 		<!-- Analytics -->
 		<div class="card">
-			<h4 class="text-4">{{ .L.T "globals.terms.analytics" }}</h4>
+			<h4 class="text-4" aria-level="2">{{ .L.T "globals.terms.analytics" }}</h4>{{/* denma: headings in order */}}
 			<div class="row">
 				<div class="col-4">{{/* denma: views and clicks are deleted together (cmd/denma_maintenance.go) */}}
 					<p class="text-light" data-testid="analytics-note">Campaign and automation views and clicks go together. Campaigns sent before the date show no open or click rates afterwards.</p>
@@ -87,7 +87,7 @@
 			</div>
 
 			<hr />
-			<h5 class="text-5">{{ .L.T "subscribers.export" }}</h5>
+			<h5 class="text-5" aria-level="3">{{ .L.T "subscribers.export" }}</h5>{{/* denma: headings in order */}}
 			<div class="row">
 				<div class="col-4">
 					<label data-field>
@@ -116,8 +116,8 @@
 		{{- if $d.Can "settings:manage" }}
 		<!-- Database -->
 		<form class="card" @submit.prevent="onUpdateDBSettings">
-			<h4 class="text-4">{{ .L.T "maintenance.database.title" }}</h4>
-			<h5 class="text-5">Vacuum</h5>
+			<h4 class="text-4" aria-level="2">{{ .L.T "maintenance.database.title" }}</h4>{{/* denma: headings in order */}}
+			<h5 class="text-5" aria-level="3">Vacuum</h5>{{/* denma: headings in order */}}
 			<p class="text-light">{{ .L.T "maintenance.database.vacuumHelp" }}</p>
 			<div class="row">
 				<div class="col-3">

@@ -2,7 +2,7 @@
 {{ define "denma-topnav" }}
 {{- $logo := DenmaAdminLogo }}
 <nav data-topnav class="denma-topnav">
-	<a href="{{ URI "/admin" }}" class="denma-brand" aria-label="{{ .L.T "menu.dashboard" }}">
+	<a href="{{ URI "/admin" }}" class="denma-brand" aria-label="{{ .SiteName }}: {{ .L.T "menu.dashboard" }}">
 		{{- if $logo }}
 		{{- $icon := DenmaAdminIcon }}
 		<span class="logo denma-logo-custom"><img src="{{ $logo }}" alt="" /></span>

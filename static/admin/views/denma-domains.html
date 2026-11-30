@@ -88,7 +88,7 @@
 		</div>
 
 		<div class="card vstack gap-3" data-testid="gmail-card">
-			<h3>Gmail Postmaster Tools</h3>
+			<h3 aria-level="2">Gmail Postmaster Tools</h3>
 			<p class="text-light">Gmail's own complaint rate for each domain, by day: Gmail users who reported its mail as spam, as a share of its mail in their inboxes. Gmail asks senders to stay under 0.1% and never reach 0.3%. Centers see their own domain's on their dashboard. The hub reads them from a Google account that has the domains verified in Postmaster Tools.</p>
 			<template x-if="gmail.notice"><p class="denma-note" role="status" data-testid="gmail-notice" x-text="gmail.notice"></p></template>
 			<template x-if="gmail.connected">

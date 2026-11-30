@@ -23,7 +23,7 @@
 			<template x-if="hooks.length">
 				<div class="table-wrapper">
 					<table>
-						<thead><tr><th>Name</th><th>Secret</th><th>Centers</th><th>Notices</th><th></th></tr></thead>
+						<thead><tr><th>Name</th><th>Secret</th><th>Centers</th><th>Notices</th><th><span class="denma-sr-only">{{ .L.T "denma.actions" }}</span></th></tr></thead>
 						<tbody>
 							<template x-for="h in hooks" :key="h.id">
 								<tr data-testid="hub-hook-row" :data-id="h.id">

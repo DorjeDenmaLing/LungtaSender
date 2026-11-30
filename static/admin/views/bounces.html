@@ -53,13 +53,13 @@
 						<th>{{ $d.Page.SortLink $base "source" (.L.T "bounces.source") }}</th>
 						<th>{{ $d.Page.SortLink $base "type" (.L.T "globals.fields.type") }}</th>
 						<th>{{ $d.Page.SortLink $base "created_at" (.L.T "globals.fields.createdAt") }}</th>
-						<th class="align-right"></th>
+						<th class="align-right"><span class="denma-sr-only">{{ .L.T "denma.actions" }}</span></th>{{/* denma: the column's name for screen readers */}}
 					</tr>
 				</thead>
 				<tbody>
 					{{- range $d.Bounces }}
 						<tr data-testid="bounce-row" data-id="{{ .ID }}">
-							<td><input name="id" type="checkbox" value="{{ .ID }}" data-subscriber-id="{{ .SubscriberID }}"></td>
+							<td><input name="id" type="checkbox" value="{{ .ID }}" aria-label="{{ .Email }}" data-subscriber-id="{{ .SubscriberID }}"></td>{{/* denma: the checkbox's label */}}
 							<td>
 								<a href="{{ URI "/admin/subscribers" }}/{{ .SubscriberID }}" class="unstyled{{ if eq .SubscriberStatus "blocklisted" }} blocklisted{{ end }}">{{ .Email }}</a>
 								{{ if ne .SubscriberStatus "enabled" }}{{ Badge (list (Dot) ($.L.T (printf "subscribers.status.%s" .SubscriberStatus))) (printf "status-%s" .SubscriberStatus) }}{{ end }}

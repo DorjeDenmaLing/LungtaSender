@@ -135,13 +135,13 @@
 		{{ if $show }}
 			<div class="import-help mt-6">
 				<hr />
-				<h6>{{ .L.T "import.instructions" }}</h6>
+				<h6 aria-level="2">{{ .L.T "import.instructions" }}</h6>{{/* denma: headings in order */}}
 				<p class="text-light">{{ .L.T "import.instructionsHelp" }}</p>
 				<blockquote class="csv-example">
 					<code class="csv-headers"><span>email,</span> <span>name,</span> <span>attributes</span></code>
 				</blockquote>
 
-				<h6>{{ .L.T "import.csvExample" }}</h6>
+				<h6 aria-level="2">{{ .L.T "import.csvExample" }}</h6>{{/* denma: headings in order */}}
 				<pre class="csv-example">email,name,attributes
 user1@mail.com,"User One","{""age"": 42, ""planet"": ""Mars""}"
 user2@mail.com,"User Two","{""age"": 24, ""job"": ""Time Traveller""}"</pre>

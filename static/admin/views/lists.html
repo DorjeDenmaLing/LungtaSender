@@ -68,15 +68,15 @@
 						<th width="27%">{{ $d.Page.SortLink (URI "/admin/lists") "name" (.L.T "globals.fields.name") }}</th>
 						<th width="22%">{{ $d.Page.SortLink (URI "/admin/lists") "type" (.L.T "globals.fields.type") }}</th>
 						<th width="10%" class="subscribers">{{ $d.Page.SortLink (URI "/admin/lists") "subscriber_count" (.L.T "denma.contacts") }}</th>{{/* denma: counts are contacts */}}
-						<th width="18%"></th>
+						<th width="18%"><span class="denma-sr-only">{{ .L.T "campaigns.stats" }}</span></th>{{/* denma: the column's name for screen readers */}}
 						<th width="12%">{{ $d.Page.SortLink (URI "/admin/lists") "created_at" (.L.T "globals.fields.createdAt") }}</th>
-						<th width="5%" class="align-right"></th>
+						<th width="5%" class="align-right"><span class="denma-sr-only">{{ .L.T "denma.actions" }}</span></th>{{/* denma: the column's name for screen readers */}}
 					</tr>
 				</thead>
 				<tbody>
 					{{- range $d.Lists }}
 						<tr class="list-main-row" data-testid="list-row" data-id="{{ .ID }}">
-							<td><input name="id" type="checkbox" value="{{ .ID }}"></td>
+							<td><input name="id" type="checkbox" value="{{ .ID }}" aria-label="{{ .Name }}"></td>{{/* denma: the checkbox's label */}}
 							<td>
 								<div class="name-stack">
 									{{ template "avatar" dict "Seed" (printf "%d" .ID) "Name" .Name }}

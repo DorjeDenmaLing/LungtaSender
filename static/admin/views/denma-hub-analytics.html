@@ -19,14 +19,14 @@
 				{{ template "denma-stat-cells" "growth" }}
 			</div>
 			<div class="denma-chart-wrap" :class="{ 'is-busy': busy }">
-				<div x-ref="growthChart"></div>
+				<div class="denma-chart-box" x-ref="growthChart"></div>
 				<div class="denma-legend">
 					<span><i class="added"></i>New</span>
 					<span><i class="unsub"></i>Unsubscribed</span>
 					<span><i class="removed"></i>Bounced or complained</span>
 				</div>
 			</div>
-			<p class="denma-stat-note" x-text="growth.note"></p>
+			<p class="denma-stat-note" x-text="growth.note">Loading…</p>
 		</article>
 
 		<article class="card denma-stats denma-providers">

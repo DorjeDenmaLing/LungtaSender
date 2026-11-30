@@ -10,7 +10,7 @@
 				<th>{{ $root.L.T "globals.fields.status" }}</th>
 				<th>{{ $root.L.T "globals.fields.createdAt" }}</th>
 				<th>{{ $root.L.T "globals.fields.updatedAt" }}</th>
-				{{- if $canSave }}<th></th>{{ end }}
+				{{- if $canSave }}<th><span class="denma-sr-only">{{ $root.L.T "denma.actions" }}</span></th>{{ end }}{{/* denma: the column's name for screen readers */}}
 			</tr></thead>
 			<tbody>
 				{{- range $root.Data.Subscriber.ParsedLists }}

@@ -55,7 +55,7 @@ function component() {
     centers: [],
     total: null,
     rows: [],
-    growth: { cells: s.growthPlaceholders(), note: '' },
+    growth: { cells: s.growthPlaceholders(), note: 'Loading…' },
     providers: { rows: [], all: null, note: 'Loading…' },
     busy: true,
     seq: 0,

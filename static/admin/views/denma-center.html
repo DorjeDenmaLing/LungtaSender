@@ -78,9 +78,9 @@
 			<label data-field>
 				Logo
 				<div class="hstack gap-3 denma-center-image">
-					<input name="logo_url" type="url" maxlength="2000" placeholder="https://..." x-model="form.logo_url" />
+					<input name="logo_url" type="url" aria-label="Logo" maxlength="2000" placeholder="https://..." x-model="form.logo_url" />
 					{{- if $canMedia }}
-					<button type="button" class="outline" @click="openMedia('logo_url')" data-testid="logo-media">{{ Icon "image" }} Media</button>
+					<button type="button" class="outline" @click="openMedia('logo_url')" aria-label="Logo from Media" data-testid="logo-media">{{ Icon "image" }} Media</button>
 					{{- end }}
 					<template x-if="form.logo_url"><img :src="form.logo_url" alt="Logo preview" class="denma-center-logo" /></template>
 				</div>
@@ -89,9 +89,9 @@
 			<label data-field>
 				Favicon
 				<div class="hstack gap-3 denma-center-image">
-					<input name="favicon_url" type="url" maxlength="2000" placeholder="https://..." x-model="form.favicon_url" />
+					<input name="favicon_url" type="url" aria-label="Favicon" maxlength="2000" placeholder="https://..." x-model="form.favicon_url" />
 					{{- if $canMedia }}
-					<button type="button" class="outline" @click="openMedia('favicon_url')" data-testid="favicon-media">{{ Icon "image" }} Media</button>
+					<button type="button" class="outline" @click="openMedia('favicon_url')" aria-label="Favicon from Media" data-testid="favicon-media">{{ Icon "image" }} Media</button>
 					{{- end }}
 					<template x-if="form.favicon_url"><img :src="form.favicon_url" alt="Favicon preview" class="denma-center-favicon" /></template>
 				</div>

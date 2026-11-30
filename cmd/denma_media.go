@@ -423,3 +423,19 @@ func denmaJPEGOrientation(b []byte) int {
 	})
 	return orientation
 }
+
+// denmaThumb is the thumbnail to store for name: a JPEG for a .jpg, else the PNG as made.
+func denmaThumb(thumb *bytes.Reader, name string) io.ReadSeeker {
+	if e := strings.ToLower(filepath.Ext(name)); e != ".jpg" && e != ".jpeg" {
+		return thumb
+	}
+	img, err := png.Decode(thumb)
+	if _, serr := thumb.Seek(0, io.SeekStart); err != nil || serr != nil {
+		return thumb
+	}
+	var buf bytes.Buffer
+	if err := jpeg.Encode(&buf, img, &jpeg.Options{Quality: denmaMediaQuality}); err != nil {
+		return thumb
+	}
+	return bytes.NewReader(buf.Bytes())
+}

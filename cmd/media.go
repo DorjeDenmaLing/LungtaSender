@@ -190,7 +190,7 @@ func (a *App) UploadMedia(c echo.Context) error {
 		width, height = opt.size(width, height) // denma: the stored (optimized) image's
 
 		// Upload thumbnail.
-		tf, err := a.media.Put(thumbPrefix+fName, contentType, thumbFile)
+		tf, err := a.media.Put(thumbPrefix+fName, contentType, denmaThumb(thumbFile, fName)) // denma: a .jpg's thumbnail is a JPEG
 		if err != nil {
 			cleanUp = true
 			a.log.Printf("error saving thumbnail: %v", err)

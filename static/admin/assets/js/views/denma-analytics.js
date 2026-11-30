@@ -63,7 +63,7 @@ function component(opts) {
     reports: { rows: [], total: null, note: '', busy: true },
     autos: { rows: [], total: null, note: '', busy: true },
     focused: false,
-    growth: { cells: s.growthPlaceholders(), note: '', busy: true },
+    growth: { cells: s.growthPlaceholders(), note: 'Loading…', busy: true },
     providers: { rows: [], all: null, note: 'Loading…', busy: true },
     seq: 0,
 

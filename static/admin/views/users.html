@@ -63,14 +63,14 @@
 						<th>{{ .L.T "subscribers.email" }}</th>
 						<th>{{ .L.T "globals.fields.createdAt" }}</th>
 						<th>{{ .L.T "users.lastLogin" }}</th>
-						<th class="actions align-right"></th>
+						<th class="actions align-right"><span class="denma-sr-only">{{ .L.T "denma.actions" }}</span></th>{{/* denma: the column's name for screen readers */}}
 					</tr>
 				</thead>
 				<tbody>
 					{{- range $d.Users }}
 						<tr data-testid="user-row" data-id="{{ .ID }}">
 							{{- if $d.Can "users:manage" }}
-								<td><input name="id" type="checkbox" value="{{ .ID }}"></td>
+								<td><input name="id" type="checkbox" value="{{ .ID }}" aria-label="{{ .Username }}"></td>{{/* denma: the checkbox's label */}}
 							{{- end }}
 							<td>
 								<div class="name-stack">
