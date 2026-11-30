@@ -12,7 +12,6 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/knadh/listmonk/internal/auth"
 	"github.com/knadh/listmonk/internal/notifs"
 	"github.com/knadh/listmonk/models"
 	"github.com/labstack/echo/v4"
@@ -392,58 +391,4 @@ func (a *App) denmaResubForm(sub models.Subscriber, listUUIDs []string) (bool, e
 		return false, echo.NewHTTPError(http.StatusInternalServerError, a.i18n.T("public.errorProcessingRequest"))
 	}
 	return true, nil
-}
-
-func initDenmaResubscribeHandlers(g *echo.Group, a *App) {
-	g.POST("/api/denma/subscribers/resubscribe", a.auth.Perm(a.DenmaResubscribe, "subscribers:manage"))
-}
-
-// DenmaResubscribe sends the re-subscription confirmation {email, list_ids} and says what became of it.
-func (a *App) DenmaResubscribe(c echo.Context) error {
-	var req struct {
-		Email   string `json:"email"`
-		ListIDs []int  `json:"list_ids"`
-	}
-	if err := c.Bind(&req); err != nil {
-		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
-	}
-	if len(req.ListIDs) == 0 {
-		return echo.NewHTTPError(http.StatusBadRequest, "Choose at least one list.")
-	}
-	u := auth.GetUser(c)
-	if err := u.HasListPerm(auth.PermTypeManage, req.ListIDs...); err != nil {
-		return err
-	}
-	if err := a.denmaNoAPIList(req.ListIDs); err != nil { // cmd/denma_listmove.go
-		return err
-	}
-	// Someone they may not manage is answered as someone not there.
-	sub, err := a.core.GetSubscriber(0, "", req.Email)
-	if err == nil {
-		err = a.hasSubPerm(u, auth.PermTypeManage, []int{sub.ID})
-	}
-	if err != nil {
-		var he *echo.HTTPError
-		if errors.As(err, &he) && he.Code < 500 { // listmonk's not found is a 400
-			return echo.NewHTTPError(http.StatusNotFound, "There's no contact with that address on your lists.")
-		}
-		return err
-	}
-	// Within the admins' daily cap (cmd/denma_consentcap.go), given back if nothing is sent.
-	claim, err := a.denmaConsentClaim("resubscribe")
-	if err != nil {
-		return err
-	}
-	status, err := a.denmaResubscribe(sub, req.ListIDs, nil)
-	if err != nil || status != denmaResubSent {
-		a.denmaConsentUnclaim(claim)
-	}
-	if err != nil {
-		var he *echo.HTTPError
-		if errors.As(err, &he) {
-			return he
-		}
-		return denmaInternal(err)
-	}
-	return c.JSON(http.StatusOK, okResp{map[string]string{"status": status}})
 }

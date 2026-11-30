@@ -88,7 +88,7 @@ func TestDenmaMCPAllowed(t *testing.T) {
 		"/api/denma/center/api-keys", "/api/denma/center/api-keys/3/key", "/api/denma/center/mcp-keys",
 		"/api/denma/center/signup-hooks/1/key", "/api/denma/center/api/resume", "/api/settings", "/api/settings/smtp/test",
 		"/api/admin/reload", "/api/logs", "/api/about", "/api/events", "/api/profile", "/api/logout", "/api/users/4/twofa",
-		"/api/users/4/twofa/totp", "/api/denma/audit", "/api/subscribers/12/optin", "/api/denma/subscribers/resubscribe",
+		"/api/users/4/twofa/totp", "/api/denma/audit", "/api/subscribers/12/optin",
 		"/api/users", "/api/users/4", "/api/roles/users", "/api/roles/4", "/api/maintenance/subscribers/blocklisted",
 		"/api/maintenance/analytics/views/export",
 	} {
