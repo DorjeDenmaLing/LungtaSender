@@ -452,10 +452,13 @@ func (f denmaFastAt) Next(t time.Time) time.Time {
 	return next
 }
 
-// denmaHubPath reports whether the hub serves a path (admin, API, health, static, bounces).
+// denmaHubPath reports whether the hub serves a path (admin, API, docs, health, static, bounces).
 func denmaHubPath(p string) bool {
 	if denmaCenterContent(p) && !denmaHubMediaPage(p) {
 		return false
+	}
+	if denmaDocsPath(p) {
+		return true
 	}
 	for _, pre := range []string{"/admin", "/api/", "/public/", "/health", "/webhooks/"} {
 		if p == strings.TrimSuffix(pre, "/") || strings.HasPrefix(p, pre) {

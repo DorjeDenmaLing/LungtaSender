@@ -571,6 +571,8 @@ func denmaTplFuncs(funcs template.FuncMap, u *UrlConfig) {
 	funcs["DenmaPublicForms"] = func() bool {
 		return denmaHub == nil || denmaHub.current().cfg.EnablePublicSubPage
 	}
+	// DenmaDocFor is the docs page an admin page's "?" opens (cmd/denma_docs.go).
+	funcs["DenmaDocFor"] = denmaDocFor
 	// DenmaIsHub reports whether the page is the hub's.
 	funcs["DenmaIsHub"] = func() bool {
 		return denmaHub != nil && u.RootPath == denmaHub.current().urlCfg.RootPath

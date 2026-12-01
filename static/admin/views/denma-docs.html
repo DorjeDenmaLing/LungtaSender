@@ -1,0 +1,57 @@
+{{ define "admin-denma-docs" -}}
+{{ template "admin-header" . }}
+{{- $d := .Data -}}
+
+{{/* denma: the docs, a page or the contents (cmd/denma_docs.go). */}}
+<section class="denma-docs" data-testid="docs">
+{{- with $d.Doc }}
+	<header class="row page-header">
+		<div class="col-12">
+			<p class="denma-docs-section">{{ .Section }}</p>
+			<h1 class="page-title">{{ .Title }}</h1>
+		</div>
+	</header>
+	<p class="denma-docs-meta">
+		{{ template "denma-docs-level" .Level }}
+		{{- range .Needs }}
+		<span class="denma-docs-needs" data-testid="docs-needs">Needs <code>{{ . }}</code>{{ if not ($d.Can .) }}, which your role doesn't have{{ end }}</span>
+		{{- end }}
+	</p>
+	<p class="denma-docs-summary">{{ .Summary }}</p>
+	{{- if .WhereTo }}
+	<p class="denma-docs-where">{{ Icon "corner-right-down" }} {{ if $d.InCenter }}<a class="denma-docs-go" href="{{ URI .WhereTo }}">{{ .Where }}</a>{{ else }}<span class="denma-docs-go">{{ .Where }}</span>{{ end }}</p>
+	{{- end }}
+
+	<article class="denma-docs-body" data-testid="docs-body">
+		{{- range $d.Blocks }}{{ template "denma-docs-block" . }}{{ end }}
+	</article>
+
+	<nav class="denma-docs-pager" aria-label="Previous and next pages">
+		{{- with $d.Prev }}<a href="{{ URI "/docs" }}/{{ .Slug }}" rel="prev">{{ Icon "chevron-left" }} <span>{{ .Title }}</span></a>{{ else }}<span></span>{{ end }}
+		{{- with $d.Next }}<a href="{{ URI "/docs" }}/{{ .Slug }}" rel="next"><span>{{ .Title }}</span> {{ Icon "chevron-right" }}</a>{{ end }}
+	</nav>
+{{- else }}
+	<header class="row page-header">
+		<div class="col-12">
+			<h1 class="page-title">Docs</h1>
+		</div>
+	</header>
+	<p class="denma-docs-summary">How to do things in your center, from the first steps on. Each page's <strong>?</strong> at the top opens the one about it.</p>
+	{{- range $d.Sections }}
+	<section class="denma-docs-contents">
+		<h2>{{ .Title }}</h2>
+		<ul>
+			{{- range .Docs }}
+			<li>
+				<a href="{{ URI "/docs" }}/{{ .Slug }}">{{ .Title }}</a> {{ template "denma-docs-level" .Level }}
+				<small>{{ .Summary }}</small>
+			</li>
+			{{- end }}
+		</ul>
+	</section>
+	{{- end }}
+{{- end }}
+</section>
+
+{{ template "admin-footer" . -}}
+{{ end }}

@@ -15,6 +15,7 @@
 	</a>
 	<div class="denma-topnav-end">
 		{{ template "denma-superadmin-notice" . }}
+		{{ template "denma-docs-link" . }}{{/* partials/denma/docs.html */}}
 		<a href="#" class="denma-refresh" @click.prevent="location.reload()" title="{{ .L.T "globals.buttons.refresh" }}" aria-label="{{ .L.T "globals.buttons.refresh" }}" data-cy="btn-refresh">{{ template "denma-icon" "refresh" }}</a>
 		{{- with .Data.Profile }}
 		<ot-dropdown class="denma-user">

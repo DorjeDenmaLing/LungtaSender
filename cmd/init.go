@@ -236,6 +236,7 @@ func initFS(appDir, staticDir, i18nDir string) stuffbin.FileSystem {
 			"./admin/i18n.txt:/admin/i18n.txt",
 			"./email-templates:static/email-templates",
 			"./public:/public",
+			"./denma-docs:/denma-docs", // denma: the docs (cmd/denma_docs.go)
 		}
 
 		i18nFiles = []string{

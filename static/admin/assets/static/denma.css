@@ -3439,3 +3439,172 @@ p.denma-editing-notice {
 	font-size: 0.875rem;
 	color: var(--muted-foreground);
 }
+
+/* The docs (cmd/denma_docs.go): a page, its blocks, and the contents. */
+.denma-docs {
+  max-width: 46rem;
+
+  .denma-docs-section {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-8);
+    font-weight: var(--font-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .denma-docs-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    align-items: center;
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-7);
+  }
+
+  .denma-docs-needs {
+    color: var(--muted-foreground);
+  }
+
+  .denma-docs-summary {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-5);
+  }
+
+  .denma-docs-where {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    font-size: var(--text-7);
+  }
+
+  .denma-docs-go {
+    font-weight: var(--font-semibold);
+  }
+
+  .denma-docs-ui {
+    padding: 0 0.4em;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 0.9em;
+    font-weight: var(--font-medium);
+    white-space: nowrap;
+  }
+
+  .denma-docs-body {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+
+    > * + * {
+      margin-top: var(--space-4);
+    }
+
+    h2 {
+      margin-top: var(--space-8);
+      font-size: var(--text-4);
+    }
+
+    h3 {
+      margin-top: var(--space-6);
+      font-size: var(--text-5);
+    }
+
+    :is(ol, ul) {
+      padding-left: 1.5em;
+    }
+
+    li + li {
+      margin-top: var(--space-1);
+    }
+
+    .denma-note > svg {
+      align-self: flex-start;
+      margin-top: 5px;
+    }
+
+    .denma-note > div > * {
+      margin: var(--space-2) 0 0;
+    }
+
+    .denma-note > div > :first-child {
+      margin-top: 0;
+    }
+
+    table,
+    pre {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+  }
+
+  .denma-docs-warn {
+    background: var(--tone-amber-bg);
+  }
+
+  .denma-docs-figure {
+    margin-inline: 0;
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-medium);
+    }
+
+    figcaption {
+      margin-top: var(--space-2);
+      color: var(--muted-foreground);
+      font-size: var(--text-7);
+
+      p {
+        margin: 0;
+      }
+    }
+  }
+
+  .denma-docs-pager {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+    font-size: var(--text-7);
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+  }
+
+  .denma-docs-contents {
+    margin-top: var(--space-6);
+
+    h2 {
+      font-size: var(--text-5);
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    small {
+      display: block;
+      color: var(--muted-foreground);
+    }
+  }
+}

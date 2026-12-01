@@ -13,7 +13,7 @@ stuff() {
         config.toml.sample schema.sql queries:/queries permissions.json \
         static/public:/public static/admin/views:/admin/views static/admin/partials:/admin/partials \
         static/admin/dist:/admin/static static/admin/i18n.txt:/admin/i18n.txt \
-        static/email-templates i18n:/i18n
+        static/email-templates static/denma-docs:/denma-docs i18n:/i18n
 }
 
 if [ "$1" = --stuff ]; then

@@ -34,6 +34,7 @@ STATIC := config.toml.sample \
 	static/admin/dist:/admin/static \
 	static/admin/i18n.txt:/admin/i18n.txt \
 	static/email-templates \
+	static/denma-docs:/denma-docs \
 	i18n:/i18n
 
 SQL := $(shell find . -type f -name "*.sql") $(shell find queries -type f -name "*.sql")

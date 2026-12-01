@@ -66,9 +66,9 @@ func denmaPlace(c echo.Context) string {
 	return ck.Value
 }
 
-// denmaAdminRequest reports whether a path is the admin's or its API's.
+// denmaAdminRequest reports whether a path is the admin's, its API's or the docs'.
 func denmaAdminRequest(p string) bool {
-	return p == uriAdmin || strings.HasPrefix(p, uriAdmin+"/") || p == "/api" || strings.HasPrefix(p, "/api/")
+	return p == uriAdmin || strings.HasPrefix(p, uriAdmin+"/") || p == "/api" || strings.HasPrefix(p, "/api/") || denmaDocsPath(p)
 }
 
 // denmaHubOnlyPath reports whether an admin path is the hub's alone.
@@ -138,7 +138,7 @@ func denmaPageLoad(c echo.Context, p string) bool {
 	req := c.Request()
 	return (req.Method == http.MethodGet || req.Method == http.MethodHead) &&
 		req.Header.Get("Sec-Fetch-Mode") == "navigate" &&
-		(p == uriAdmin || strings.HasPrefix(p, uriAdmin+"/")) && !strings.HasPrefix(p, uriAdmin+"/static/")
+		(p == uriAdmin || strings.HasPrefix(p, uriAdmin+"/") || denmaDocsPath(p)) && !strings.HasPrefix(p, uriAdmin+"/static/")
 }
 
 // denmaTabHeader is the center ("" for the hub) the admin page was loaded for (denma-place.js).

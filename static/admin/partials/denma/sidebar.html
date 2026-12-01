@@ -3,6 +3,7 @@
 {{- $u := .Data.Profile }}
 {{- $p := .Data.PageID }}
 <nav class="denma-menu">
+	{{- if eq $p "docs" }}{{ template "denma-docs-nav" . }}{{ else }}{{/* the docs' contents (partials/denma/docs.html) */}}
 	<ul>
 		{{- if DenmaHubURL }}{{/* the center or hub shown (cmd/denma_place.go) */}}
 		<li class="denma-menu-place" data-testid="place-name">{{ .SiteName }}</li>
@@ -194,10 +195,14 @@
 		</li>
 		{{- end }}
 	</ul>
+	{{- end }}
 
-	{{- /* Phones: Refresh and the user's items, as in 6.2.0's menu. */}}
+	{{- /* Phones: Refresh, Docs and the user's items, as in 6.2.0's menu. */}}
 	<div class="denma-menu-more">
 		<a href="#" @click.prevent="location.reload()" class="denma-menu-refresh">{{ template "denma-icon" "refresh" }}<span>{{ .L.T "globals.buttons.refresh" }}</span></a>
+		{{- if ne $p "docs" }}
+		<a href="{{ URI (DenmaDocFor $p) }}" class="denma-menu-refresh">{{ template "denma-icon" "help-circle-outline" }}<span>Docs</span></a>
+		{{- end }}
 		{{- with $u }}
 		<div class="denma-menu-user">
 			{{ template "denma-avatar" . }}

@@ -196,7 +196,7 @@ func (a *App) DenmaLogin(c echo.Context) error {
 	}
 	if hubUser {
 		// listmonk's own sign-in; they land in the hub's admin.
-		if next != uriAdmin && !strings.HasPrefix(next, uriAdmin+"/") {
+		if next != uriAdmin && !strings.HasPrefix(next, uriAdmin+"/") && !denmaDocsPath(next) {
 			c.Request().Form.Set("next", uriAdmin) // read already, by FormValue
 		}
 		return a.LoginPage(c)
@@ -274,7 +274,7 @@ func denmaLanding(ctr *denmaCenter, next string) string {
 	if !ok {
 		rest = next
 	}
-	if rest != uriAdmin && !strings.HasPrefix(rest, uriAdmin+"/") {
+	if rest != uriAdmin && !strings.HasPrefix(rest, uriAdmin+"/") && !denmaDocsPath(rest) {
 		rest = uriAdmin
 	}
 	return strings.TrimSuffix(ctr.app.urlCfg.RootPath, "/") + rest

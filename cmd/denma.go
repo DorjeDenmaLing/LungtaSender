@@ -24,6 +24,7 @@ func initDenmaAdminHandlers(g *echo.Group, a *App) {
 	initDenmaAnalyticsHandlers(g, a) // cmd/denma_analytics.go
 	initDenmaTagHandlers(g, a)
 	initDenmaTwofaHandlers(g, a) // cmd/denma_twofa_prompt.go
+	initDenmaDocsHandlers(g, a)  // cmd/denma_docs.go
 }
 
 // ViewDenmaCalendar renders the campaign calendar; the page loads campaigns from /api/campaigns.

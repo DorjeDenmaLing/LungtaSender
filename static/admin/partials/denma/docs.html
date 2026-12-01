@@ -1,0 +1,47 @@
+{{/* denma: the docs' pieces (cmd/denma_docs.go): the top bar's "?", the contents in the sidebar, and a page's blocks. */}}
+
+{{/* The top bar's "?": the docs page about this admin page, or the contents. */}}
+{{ define "denma-docs-link" }}
+<a href="{{ URI (DenmaDocFor .Data.PageID) }}" class="denma-refresh" title="Docs" aria-label="Docs" data-testid="docs-link">{{ template "denma-icon" "help-circle-outline" }}</a>
+{{ end }}
+
+{{/* The sidebar on a docs page: back to the admin, then the contents. */}}
+{{ define "denma-docs-nav" }}
+<ul class="denma-docs-nav">
+	<li class="denma-menu-place">Docs</li>
+	<li><a href="{{ URI "/admin" }}" data-testid="docs-back">{{ template "denma-icon" "arrow-left" }}<span>Back to {{ .SiteName }}</span></a></li>
+	<li><a href="{{ URI "/docs" }}"{{ if not .Data.Doc }} aria-current="page"{{ end }}>{{ template "denma-icon" "help-circle-outline" }}<span>Contents</span></a></li>
+	{{- range .Data.Sections }}
+	<li>
+		<details open>
+			<summary>{{ template "denma-icon" "format-list-bulleted-square" }}<span>{{ .Title }}</span></summary>
+			<ul>
+				{{- range .Docs }}
+				<li><a href="{{ URI "/docs" }}/{{ .Slug }}"{{ if and $.Data.Doc (eq $.Data.Doc.Slug .Slug) }} aria-current="page"{{ end }}><span>{{ .Title }}</span></a></li>
+				{{- end }}
+			</ul>
+		</details>
+	</li>
+	{{- end }}
+</ul>
+{{ end }}
+
+{{/* A page's level, as a badge. */}}
+{{ define "denma-docs-level" }}
+{{- if eq . "advanced" }}<span class="badge small" data-variant="secondary">Advanced</span>{{ else }}<span class="badge small">Basics</span>{{ end }}
+{{- end }}
+
+{{/* One block of a page: Markdown, or one of the ::: blocks. */}}
+{{ define "denma-docs-block" }}
+{{- if eq .Kind "note" }}
+<div class="denma-note" role="note">{{ Icon "info" }}<div>{{ .HTML }}</div></div>
+{{- else if eq .Kind "warn" }}
+<div class="denma-note denma-docs-warn" role="note">{{ Icon "alert-triangle" }}<div>{{ .HTML }}</div></div>
+{{- else if eq .Kind "ask-superadmins" }}
+<div class="denma-note" role="note">{{ Icon "info" }}<div><p><strong>Ask the hub's superadmins.</strong></p>{{ .HTML }}</div></div>
+{{- else if eq .Kind "figure" }}
+<figure class="denma-docs-figure"><img src="{{ URI (print "/docs/img/" .Arg) }}" alt="{{ .Alt }}" loading="lazy" /><figcaption>{{ .HTML }}</figcaption></figure>
+{{- else }}
+{{ .HTML }}
+{{- end }}
+{{ end }}
