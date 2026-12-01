@@ -226,11 +226,11 @@ func installTemplates(q *models.Queries) (int, int) {
 	}
 
 	// Sample visual campaign template.
-	visualTpl, err := fs.Get("/static/email-templates/default-visual.tpl")
+	visualTpl, err := fs.Get("/static/email-templates/denma-sample-visual.tpl") // denma: the fork's sample
 	if err != nil {
 		installFatalf("error reading default visual template: %v", err)
 	}
-	visualSrc, err := fs.Get("/static/email-templates/default-visual.json")
+	visualSrc, err := fs.Get("/static/email-templates/denma-sample-visual.json") // denma: the fork's sample
 	if err != nil {
 		installFatalf("error reading default visual template json: %v", err)
 	}

@@ -329,9 +329,9 @@ func (a *App) previewTemplate(tpl models.Template) ([]byte, error) {
 			UUID:         dummyUUID,
 			Name:         a.i18n.T("templates.dummyName"),
 			Subject:      a.i18n.T("templates.dummySubject"),
-			FromEmail:    "dummy-campaign@listmonk.app",
+			FromEmail:    "dummy-campaign@example.org", // denma: an example address
 			TemplateBody: tpl.Body,
-			Body:         dummyTpl,
+			Body:         denmaDummyTpl, // denma: cmd/denma_samples.go
 		}
 
 		if err := camp.CompileTemplate(a.manager.TemplateFuncs(&camp)); err != nil {

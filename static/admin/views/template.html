@@ -47,7 +47,7 @@
 					<template x-if="form.type === 'design'">{{/* denma: cmd/denma_design.go */}}
 						<span>Each e-mail's or page's own text goes where the HTML block says "(Page content will appear here)"; keep that block. The center's design frames its automatic e-mails and public pages.</span>
 					</template>
-					<a href="https://listmonk.app/docs/templating" target="_blank" rel="noopener noreferrer">{{ Icon "link-2" }} {{ .L.T "globals.buttons.learnMore" }}</a>
+					<a href="{{ URI "/docs/templates" }}">{{/* denma: our docs */}}{{ Icon "link-2" }} {{ .L.T "globals.buttons.learnMore" }}</a>
 				</p>
 			</section>
 			<footer class="hstack justify-between mt-6">

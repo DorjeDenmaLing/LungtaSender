@@ -78,7 +78,7 @@
 							<strong>{{ .L.T "globals.fields.id" }}</strong> <span x-text="form.id"></span>
 						</button>
 					{{- end }}
-					<a href="https://listmonk.app/docs/roles-and-permissions" target="_blank" rel="noopener noreferrer" class="text-light text-8">
+					<a href="{{ URI "/docs/roles" }}" class="text-light text-8">{{/* denma: our docs */}}
 						{{ Icon "link-2" }} {{ .L.T "globals.buttons.learnMore" }}
 					</a>
 				</div>

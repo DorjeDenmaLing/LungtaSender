@@ -46,7 +46,7 @@ func TestDenmaWithAddress(t *testing.T) {
 		t.Error("a template without the link was changed")
 	}
 
-	src, err := fs.Read("/static/email-templates/default-visual.json")
+	src, err := fs.Read("/static/email-templates/denma-sample-visual.json")
 	if err != nil {
 		t.Fatal(err)
 	}

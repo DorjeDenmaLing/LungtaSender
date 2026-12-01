@@ -175,7 +175,7 @@ func TestDenmaWithContact(t *testing.T) {
 	if _, ok := denmaWithContact("<p>No footer</p>{{ CenterAddress }}"); ok {
 		t.Error("a template without the stock footer was changed")
 	}
-	src, err := fs.Read("/static/email-templates/default-visual.json")
+	src, err := fs.Read("/static/email-templates/denma-sample-visual.json")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -19,7 +19,7 @@ import (
 )
 
 // denmaFeaturesVersion is the version of denmaFeaturesSQL.
-const denmaFeaturesVersion = 75
+const denmaFeaturesVersion = 76
 
 // denmaFeatureDefaults are the settings' values in a center that doesn't have them yet.
 var denmaFeatureDefaults = map[string]any{
@@ -268,6 +268,14 @@ func (d *denmaCenters) features(c *denmaCenter, db *sqlx.DB) error {
 			return fmt.Errorf("fixing the design's image heights: %w", err)
 		} else if ok {
 			lo.Printf("denma: center %s: its design's logo keeps its shape when narrowed", c.Slug)
+		}
+	}
+	// The stock sample visual template gets the fork's text and link (cmd/denma_samples.go).
+	if ver < 76 {
+		if n, err := denmaSampleLinksFix(tx); err != nil {
+			return fmt.Errorf("updating the sample visual template: %w", err)
+		} else if n > 0 {
+			lo.Printf("denma: center %s: %d sample visual templates updated", c.Slug, n)
 		}
 	}
 	if _, err := tx.Exec(`INSERT INTO settings (key, value) VALUES ('denma.features_version', $1::TEXT::JSONB)
@@ -867,11 +875,11 @@ func denmaAddVisualDefault(tx *sqlx.Tx) error {
 		return err
 	}
 	if id == 0 {
-		body, err := fs.Read("/static/email-templates/default-visual.tpl")
+		body, err := fs.Read("/static/email-templates/denma-sample-visual.tpl")
 		if err != nil {
 			return err
 		}
-		src, err := fs.Read("/static/email-templates/default-visual.json")
+		src, err := fs.Read("/static/email-templates/denma-sample-visual.json")
 		if err != nil {
 			return err
 		}
