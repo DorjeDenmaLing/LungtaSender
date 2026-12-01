@@ -2,7 +2,7 @@
 {{ template "admin-header" . }}
 {{- $d := .Data -}}
 
-{{/* denma: a center's Config -> MCP page: Claude's keys (cmd/denma_mcp.go). */}}
+{{/* denma: a center's Config -> MCP page: AI assistants' keys (cmd/denma_mcp.go). */}}
 <script nonce="{{ .CSPNonce }}">
 	window._denmaMCPKeys = {{ ToJSON $d.Keys }};
 	window._denmaMCPUsers = {{ ToJSON $d.Users }};
@@ -25,7 +25,7 @@
 	<div class="page-content content vstack gap-6">
 		<fieldset class="card vstack gap-4">
 			<legend>Keys</legend>
-			<p class="text-light text-8">Let Claude work in this center as one of its users, doing only what both the key and the user's role allow. What it does is in the <a href="{{ URI "/admin/activity" }}">Activity</a> log under their name. A key that only reads is the safest. If a key may have leaked, delete it or make a new one.</p>
+			<p class="text-light text-8">Let an AI assistant, such as Claude, work in this center as one of its users, doing only what both the key and the user's role allow. What it does is in the <a href="{{ URI "/admin/activity" }}">Activity</a> log under their name. A key that only reads is the safest. If a key may have leaked, delete it or make a new one.</p>
 
 			<template x-if="!keys.length">
 				<p class="text-light" data-testid="no-mcp-keys">No keys yet.</p>
@@ -83,7 +83,8 @@
 				<pre><code>claude mcp add --transport http listmonk-{{ $d.CenterSlug }} &lt;the MCP server's address&gt; \
   --header "Authorization: Bearer lmm_…"</code></pre>
 				<p><strong>claude.ai and the Claude apps:</strong> tick <em>Usable from claude.ai</em> on the user's key; they then add the listmonk connector under Customize &rarr; Connectors and sign in with Google, with the address they use here.{{ if not $d.Connector }} A superadmin has to set the connector up first.{{ end }}</p>
-				<p class="text-light text-8">At most {{ $d.PerMinute }} requests a minute per key. Keys, settings, profiles and sign-in can't be changed through Claude.</p>
+				<p><strong>Other AI apps:</strong> any app that can use an MCP server, with the server's address and the key sent as <code>Authorization: Bearer lmm_…</code>.</p>
+				<p class="text-light text-8">At most {{ $d.PerMinute }} requests a minute per key. Keys, settings, profiles and sign-in can't be changed through a key.</p>
 			</div>
 		</fieldset>
 	</div>
@@ -105,7 +106,7 @@
 								<option :value="u.id" x-text="optionText(u)" :selected="u.id === edit.user_id"></option>
 							</template>
 						</select>
-						<small data-hint>Claude works as them, and can do no more than their role allows. It's in the Activity log under their name.</small>
+						<small data-hint>The assistant works as them, and can do no more than their role allows. It's in the Activity log under their name.</small>
 					</label>
 					<fieldset data-field>
 						<legend>What it can do</legend>
@@ -126,12 +127,12 @@
 								</template>
 							</div>
 						</template>
-						<small data-hint>Only what the user wants Claude for. Sending and deleting are the riskiest.</small>
+						<small data-hint>Only what the user wants the assistant for. Sending and deleting are the riskiest.</small>
 					</fieldset>
-					<label class="hstack gap-2"><input type="checkbox" x-model="edit.personal_data" data-testid="mcp-key-personal" /> Claude may see personal data</label>
-					<small data-hint>Contacts' addresses, names and attributes. Unticked, Claude sees stand-ins instead. Used directly, outside Claude, a key gets the real data: give keys only to people who may see it.</small>
+					<label class="hstack gap-2"><input type="checkbox" x-model="edit.personal_data" data-testid="mcp-key-personal" /> The assistant may see personal data</label>
+					<small data-hint>Contacts' addresses, names and attributes. Unticked, the assistant sees stand-ins instead. Used directly, outside the MCP server, a key gets the real data: give keys only to people who may see it.</small>
 					<label class="hstack gap-2"><input type="checkbox" x-model="edit.connector" data-testid="mcp-key-connector" /> Usable from claude.ai</label>
-					<small data-hint>One per user. Their Claude uses it when they sign in to the connector: tick it only for someone who wants that.</small>
+					<small data-hint>One per user. Claude uses it when they sign in to the claude.ai connector: tick it only for someone who wants that.</small>
 					<label data-field>
 						Expires (optional)
 						<input type="date" x-model="edit.expires_on" :min="tomorrow()" data-testid="mcp-key-expires" />

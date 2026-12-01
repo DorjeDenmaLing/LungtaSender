@@ -1,6 +1,6 @@
 package main
 
-// denma: MCP keys, for Claude through the MCP server (mcp/), made on Config -> MCP (views/denma-mcp.html).
+// denma: MCP keys, for AI assistants through the MCP server (mcp/), made on Config -> MCP (views/denma-mcp.html).
 
 import (
 	"context"
@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS denma.mcp_keys (
     key_hash      TEXT NOT NULL UNIQUE, -- SHA-256 of the key, hex
     key_hint      TEXT NOT NULL,        -- its last 4 characters
     permissions   TEXT[] NOT NULL DEFAULT '{}',
-    personal_data BOOLEAN NOT NULL DEFAULT FALSE, -- Claude may see people's addresses, names and attributes
+    personal_data BOOLEAN NOT NULL DEFAULT FALSE, -- the assistant may see people's addresses, names and attributes
     connector     BOOLEAN NOT NULL DEFAULT FALSE, -- usable from claude.ai, through the connector secret
     expires_at    TIMESTAMP WITH TIME ZONE NULL,
     uses          INTEGER NOT NULL DEFAULT 0,
@@ -154,11 +154,11 @@ func denmaMCPAllowed(p, method string, personal bool) string {
 	if !personal {
 		for _, pre := range denmaMCPExports {
 			if denmaMCPMatch(p, pre) {
-				return fmt.Sprintf("%s exports people's data, which this key doesn't show Claude.", p)
+				return fmt.Sprintf("%s exports people's data, which this key doesn't show the assistant.", p)
 			}
 		}
 		if strings.HasPrefix(p, "/api/subscribers/") && strings.HasSuffix(p, "/export") {
-			return fmt.Sprintf("%s exports people's data, which this key doesn't show Claude.", p)
+			return fmt.Sprintf("%s exports people's data, which this key doesn't show the assistant.", p)
 		}
 	}
 	return ""
@@ -778,7 +778,7 @@ func (a *App) checkMCPKeyForm(c echo.Context) (denmaMCPKeyForm, error) {
 	}
 	bad := func(msg string) error { return echo.NewHTTPError(http.StatusBadRequest, msg) }
 	if f.Name = strings.TrimSpace(f.Name); !strHasLen(f.Name, 1, 200) {
-		return f, bad("Give the key a name, such as whose Claude uses it.")
+		return f, bad("Give the key a name, such as whose assistant uses it.")
 	}
 	known := map[string]bool{}
 	for _, g := range a.mcpPermGroups() {

@@ -104,7 +104,7 @@ function denmaMCPKeys() {
     },
 
     seesText(k) {
-      const s = [k.personal_data ? 'Claude sees personal data' : 'Stand-ins for personal data'];
+      const s = [k.personal_data ? 'Personal data shown' : 'Stand-ins for personal data'];
       if (k.connector) {
         s.push('usable from claude.ai');
       }
