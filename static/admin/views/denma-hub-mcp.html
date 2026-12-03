@@ -101,15 +101,15 @@
 			<template x-if="!autodraft">
 				<p class="text-light" data-testid="no-autodraft">Off: no task is started.</p>
 			</template>
-			<form class="vstack gap-2" @submit.prevent="onSaveAutodraft" data-testid="autodraft-form">
+			<form class="vstack gap-2" @submit.prevent="onSaveAutodraft" autocomplete="off" data-testid="autodraft-form">
 				<label data-field>
 					<span class="label">The task's API trigger URL</span>
-					<input type="url" x-model="autodraftForm.fire_url" placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_…/fire" required data-testid="autodraft-url" />
+					<input type="text" inputmode="url" x-model="autodraftForm.fire_url" placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_…/fire" required autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-testid="autodraft-url" />
 					<small data-hint>On claude.ai/code/routines: the task, Edit, then the API trigger.</small>
 				</label>
 				<label data-field>
 					<span class="label">Its token</span>
-					<input type="password" x-model="autodraftForm.token" autocomplete="off" placeholder="sk-ant-…" required data-testid="autodraft-token" />
+					<input type="text" x-model="autodraftForm.token" placeholder="sk-ant-…" required autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-testid="autodraft-token" />
 					<small data-hint>Shown once there, when it's made. Kept here to start the task.</small>
 				</label>
 				<div class="hstack gap-2">
