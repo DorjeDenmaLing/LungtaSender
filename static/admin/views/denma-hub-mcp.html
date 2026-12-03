@@ -6,6 +6,7 @@
 <script nonce="{{ .CSPNonce }}">
 	window._denmaMCPConnector = {{ ToJSON $d.Connector }};
 	window._denmaMCPHubKeys = {{ ToJSON $d.HubKeys }};
+	window._denmaAutodraft = {{ ToJSON $d.Autodraft }};
 </script>
 <section class="denma-signup denma-api denma-mcp" x-data="denmaMCPHub" x-cloak data-testid="hub-mcp">
 	<header class="page-header hstack justify-between">
@@ -82,6 +83,47 @@
 					<small data-hint>Empty: never.</small>
 				</label>
 				<div><button type="submit" class="outline small" :aria-busy="isLoading('hubKey')" data-testid="btn-hub-key">{{ Icon "plus" }} Make a hub key for me</button></div>
+			</form>
+		</fieldset>
+
+		<fieldset class="card vstack gap-3" data-testid="mcp-autodraft">
+			<legend>Draft automatically</legend>
+			<p class="text-light text-8">The hub starts a Claude scheduled task that drafts Support's answers with a hub key, when a request is waiting for a draft: within a few minutes of a center's message, at most every 10 minutes, and again after an hour if one still waits.</p>
+			<template x-if="autodraft">
+				<div class="vstack gap-1" data-testid="autodraft-state">
+					<span><code class="text-8" x-text="autodraftTask()"></code> <code class="text-8" x-text="`…${autodraft.token_hint}`"></code></span>
+					<span class="text-light text-8" x-text="autodraftText()"></span>
+					<template x-if="autodraft.session_url">
+						<a class="text-8" :href="autodraft.session_url" target="_blank" rel="noopener noreferrer">Its last run</a>
+					</template>
+					<template x-if="autodraft.fails">
+						<p class="text-8 text-danger" role="alert" data-testid="autodraft-error" x-text="`It didn't start (${autodraft.fails} ${autodraft.fails === 1 ? 'try' : 'tries'}): ${autodraft.last_error}. It tries again ${when(autodraft.next_at)}.`"></p>
+					</template>
+				</div>
+			</template>
+			<template x-if="!autodraft">
+				<p class="text-light" data-testid="no-autodraft">Off: no task is started.</p>
+			</template>
+			<form class="vstack gap-2" @submit.prevent="onSaveAutodraft" data-testid="autodraft-form">
+				<label data-field>
+					<span class="label">The task's API trigger URL</span>
+					<input type="url" x-model="autodraftForm.fire_url" placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_…/fire" required data-testid="autodraft-url" />
+					<small data-hint>On claude.ai/code/routines: the task, Edit, then the API trigger.</small>
+				</label>
+				<label data-field>
+					<span class="label">Its token</span>
+					<input type="password" x-model="autodraftForm.token" autocomplete="off" placeholder="sk-ant-…" required data-testid="autodraft-token" />
+					<small data-hint>Shown once there, when it's made. Kept here to start the task.</small>
+				</label>
+				<div class="hstack gap-2">
+					<button type="submit" class="outline small" :aria-busy="isLoading('autodraft')" data-testid="btn-autodraft-save">{{ Icon "check-circle" }} Save</button>
+					<template x-if="autodraft">
+						<button type="button" class="outline small" @click="onStartAutodraft" :aria-busy="isLoading('autodraftStart')" data-testid="btn-autodraft-start">{{ Icon "zap" }} Start it now</button>
+					</template>
+					<template x-if="autodraft">
+						<button type="button" class="outline small" data-variant="danger" @click="onDeleteAutodraft" data-testid="btn-autodraft-delete">{{ Icon "trash-2" }} Delete</button>
+					</template>
+				</div>
 			</form>
 		</fieldset>
 

@@ -775,6 +775,12 @@ func denmaAuditAction(method, route, target, targetName string, body []byte, sta
 		return fmt.Sprintf("Added the hub MCP key %q", str("name"))
 	case "DELETE /api/denma/mcp/hub-keys/:id":
 		return "Deleted hub MCP key " + target
+	case "PUT /api/denma/mcp/autodraft": // cmd/denma_support_autodraft.go
+		return "Set the Support drafting task's trigger"
+	case "DELETE /api/denma/mcp/autodraft":
+		return "Deleted the Support drafting task's trigger"
+	case "POST /api/denma/mcp/autodraft/start":
+		return "Started the Support drafting task"
 	case "POST /api/denma/center/api-keys": // cmd/denma_api.go
 		return fmt.Sprintf("Added the API key %q", str("name"))
 	case "PUT /api/denma/center/api-keys/:id":

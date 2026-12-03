@@ -592,6 +592,9 @@ func initDenmaMCPKeyHandlers(g *echo.Group, a *App) {
 	g.DELETE("/api/denma/mcp/connector", a.DenmaDeleteMCPConnector)
 	g.POST("/api/denma/mcp/hub-keys", a.DenmaCreateHubMCPKey) // cmd/denma_mcp_hub.go
 	g.DELETE("/api/denma/mcp/hub-keys/:id", a.DenmaDeleteHubMCPKey)
+	g.PUT("/api/denma/mcp/autodraft", a.DenmaSaveAutodraft) // cmd/denma_support_autodraft.go
+	g.DELETE("/api/denma/mcp/autodraft", a.DenmaDeleteAutodraft)
+	g.POST("/api/denma/mcp/autodraft/start", a.DenmaStartAutodraft)
 }
 
 // mcpCenterID is the center's ID in the registry.
@@ -1012,6 +1015,7 @@ type denmaHubMCPView struct {
 	Connector *denmaMCPConnector
 	Keys      []denmaMCPCenterKey
 	HubKeys   []denmaMCPHubKey // superadmins' (cmd/denma_mcp_hub.go)
+	Autodraft *denmaAutodraft  // the Support drafting task's trigger (cmd/denma_support_autodraft.go)
 	MCPURL    string
 }
 
@@ -1037,6 +1041,9 @@ func (a *App) ViewDenmaHubMCP(c echo.Context) error {
 	}
 	if view.HubKeys, err = a.hubMCPKeys(c, 0); err != nil {
 		return err
+	}
+	if view.Autodraft, err = d.autodraft(); err != nil {
+		return denmaInternal(err)
 	}
 	for i, k := range view.Keys {
 		if ctr := d.get(k.Slug); ctr != nil {

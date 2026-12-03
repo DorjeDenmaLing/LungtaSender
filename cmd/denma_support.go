@@ -107,7 +107,10 @@ func denmaInitSupport(db *sqlx.DB) error {
 	if _, err := db.Exec(denmaSupportSQL); err != nil {
 		return err
 	}
-	_, err := db.Exec(denmaSupportDraftsSQL) // cmd/denma_support_drafts.go
+	if _, err := db.Exec(denmaSupportDraftsSQL); err != nil { // cmd/denma_support_drafts.go
+		return err
+	}
+	_, err := db.Exec(denmaAutodraftSQL) // cmd/denma_support_autodraft.go
 	return err
 }
 

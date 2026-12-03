@@ -212,11 +212,12 @@ func initDenmaCenters(srv *echo.Echo, base *App) {
 		d.starting[c.Slug] = true
 	}
 	go d.loadAll(list, base.ko.Int("denma.center_load_workers"))
-	go d.watchDomains()        // cmd/denma_domains.go
-	go d.watchProviderStats()  // SES's and Gmail's figures by domain (cmd/denma_provider_stats.go)
-	go d.watchPendingBounces() // cmd/denma_bounces.go
-	go d.pruneAuditLog()       // cmd/denma_audit.go
-	go d.pruneCenters()        // expired sessions, old e-mail records (cmd/denma_prune.go)
+	go d.watchDomains()          // cmd/denma_domains.go
+	go d.watchProviderStats()    // SES's and Gmail's figures by domain (cmd/denma_provider_stats.go)
+	go d.watchPendingBounces()   // cmd/denma_bounces.go
+	go d.watchSupportAutodraft() // cmd/denma_support_autodraft.go
+	go d.pruneAuditLog()         // cmd/denma_audit.go
+	go d.pruneCenters()          // expired sessions, old e-mail records (cmd/denma_prune.go)
 
 	// The hub's settings saves rebuild it in place, signalling on a channel of their own.
 	base.chReload = make(chan os.Signal, 1)

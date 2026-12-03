@@ -274,6 +274,48 @@ function denmaMCPHub() {
       this.$refs.secretDialog.showModal();
     },
 
+    // The Support drafting task's trigger (cmd/denma_support_autodraft.go).
+    autodraft: window._denmaAutodraft || null,
+    autodraftForm: { fire_url: '', token: '' },
+
+    autodraftTask() {
+      const m = (this.autodraft.fire_url || '').match(/routines\/(trig_[A-Za-z0-9]+)\//);
+      return m ? m[1] : this.autodraft.fire_url;
+    },
+
+    autodraftText() {
+      const t = this.autodraft;
+      const parts = [`Set by ${t.created_by || 'a superadmin'}`];
+      parts.push(t.fired_at ? `started ${t.fires.toLocaleString()} ${t.fires === 1 ? 'time' : 'times'}, last ${ago(t.fired_at)}` : 'not started yet');
+      parts.push(t.waiting ? `${t.waiting} ${t.waiting === 1 ? 'request waits' : 'requests wait'} for a draft` : 'no request waits for a draft');
+      return parts.join('; ');
+    },
+
+    when(t) {
+      const m = Math.max(0, Math.round((new Date(t) - Date.now()) / 60000));
+      return m < 1 ? 'within a minute' : `in ${m} minute${m === 1 ? '' : 's'}`;
+    },
+
+    async onSaveAutodraft() {
+      this.autodraft = await api('autodraft', '/denma/mcp/autodraft', 'PUT', this.autodraftForm);
+      this.autodraftForm = { fire_url: '', token: '' };
+      u.toast('Saved: the hub starts the task when a request waits for a draft.', 'success');
+    },
+
+    async onStartAutodraft() {
+      this.autodraft = await api('autodraftStart', '/denma/mcp/autodraft/start', 'POST');
+      u.toast('Started the task.', 'success');
+    },
+
+    async onDeleteAutodraft() {
+      if (!(await u.confirm('Delete the trigger? The hub stops starting the task.'))) {
+        return;
+      }
+      await api('autodraft', '/denma/mcp/autodraft', 'DELETE');
+      this.autodraft = null;
+      u.toast('Deleted the trigger.', 'success');
+    },
+
     async onDeleteHubKey(k) {
       if (!(await u.confirm(`Delete the hub key "${k.name}"? It stops working at once.`))) {
         return;

@@ -134,6 +134,9 @@ func (d *denmaCenters) mcpHubServe(c echo.Context, who denmaMCPCaller, rest stri
 		if err != nil {
 			return err
 		}
+		if _, err := a.db.Exec(`UPDATE denma.support_requests SET assistant_read_at = NOW() WHERE id = $1`, id); err != nil {
+			return denmaMCPInternal(err)
+		}
 		r, err := a.supportRequest(s, id)
 		if err != nil {
 			return err
@@ -202,6 +205,9 @@ func (d *denmaCenters) mcpHubServe(c echo.Context, who denmaMCPCaller, rest stri
 		if err != nil {
 			return err
 		}
+		if _, err := a.db.Exec(`UPDATE denma.support_requests SET assistant_drafted_at = COALESCE(assistant_read_at, NOW()) WHERE id = $1`, id); err != nil {
+			lo.Printf("denma: error marking support request %d drafted: %v", id, err)
+		}
 		d.mcpHubLog(c, *k, u, strconv.Itoa(id), fmt.Sprintf("Saved a draft answer to support request %d", id), http.StatusOK)
 		dr.Body = ""
 		return c.JSON(http.StatusOK, okResp{dr})
@@ -232,8 +238,10 @@ func (d *denmaCenters) mcpHubList(c echo.Context, a *App) error {
 	case "", "any":
 	case "none":
 		cond += " AND NOT EXISTS (SELECT 1 FROM denma.support_drafts d WHERE d.request_id = r.id AND d.from_hub)"
+	case "wanted":
+		cond += " AND " + denmaSupportWantsDraft // cmd/denma_support_autodraft.go
 	default:
-		return echo.NewHTTPError(http.StatusBadRequest, `Give the draft filter: "none" or "any".`)
+		return echo.NewHTTPError(http.StatusBadRequest, `Give the draft filter: "none", "wanted" or "any".`)
 	}
 	page, _ := strconv.Atoi(c.QueryParam("page"))
 	page = min(max(page, 1), 100000)
