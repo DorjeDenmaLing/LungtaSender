@@ -48,16 +48,16 @@ func TestDenmaAutodraftPost(t *testing.T) {
 // TestDenmaAutodraftForm: only Anthropic's trigger addresses and its tokens are taken.
 func TestDenmaAutodraftForm(t *testing.T) {
 	for _, u := range []string{
-		"https://api.anthropic.com/v1/claude_code/routines/trig_01UXWohDHBgvqpQstyb7Ahin/fire",
+		"https://api.anthropic.com/v1/claude_code/routines/trig_01ExampleTriggerId0000/fire",
 	} {
 		if !denmaAutodraftURL.MatchString(u) {
 			t.Errorf("refused %s", u)
 		}
 	}
 	for _, u := range []string{
-		"http://api.anthropic.com/v1/claude_code/routines/trig_01UXWohDHBgvqpQstyb7Ahin/fire",
-		"https://api.anthropic.com.evil.org/v1/claude_code/routines/trig_01UXWohDHBgvqpQstyb7Ahin/fire",
-		"https://api.anthropic.com/v1/claude_code/routines/trig_01UXWohDHBgvqpQstyb7Ahin/fire?x=1",
+		"http://api.anthropic.com/v1/claude_code/routines/trig_01ExampleTriggerId0000/fire",
+		"https://api.anthropic.com.evil.org/v1/claude_code/routines/trig_01ExampleTriggerId0000/fire",
+		"https://api.anthropic.com/v1/claude_code/routines/trig_01ExampleTriggerId0000/fire?x=1",
 		"https://api.anthropic.com/v1/claude_code/routines/../fire",
 		"https://169.254.169.254/latest/meta-data",
 	} {
