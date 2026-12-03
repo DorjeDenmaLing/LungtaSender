@@ -32,14 +32,14 @@ CREATE TABLE IF NOT EXISTS denma.support_autodraft (
     created_at    TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
     fired_at      TIMESTAMP WITH TIME ZONE NULL, -- last started
     fires         INTEGER NOT NULL DEFAULT 0,
-    session_url   TEXT NOT NULL DEFAULT '',
     next_at       TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
     fails         INTEGER NOT NULL DEFAULT 0,
     last_error    TEXT NOT NULL DEFAULT '',
     last_error_at TIMESTAMP WITH TIME ZONE NULL
 );
 ALTER TABLE denma.support_autodraft ADD COLUMN IF NOT EXISTS fired_waiting INTEGER NOT NULL DEFAULT 0; -- requests waiting at the last start
-ALTER TABLE denma.support_autodraft ADD COLUMN IF NOT EXISTS stale_fires INTEGER NOT NULL DEFAULT 0;   -- hourly starts that drafted nothing`
+ALTER TABLE denma.support_autodraft ADD COLUMN IF NOT EXISTS stale_fires INTEGER NOT NULL DEFAULT 0;   -- hourly starts that drafted nothing
+ALTER TABLE denma.support_autodraft DROP COLUMN IF EXISTS session_url;`
 
 const (
 	denmaAutodraftGap   = 10 * time.Minute // between starts
@@ -71,7 +71,6 @@ type denmaAutodraft struct {
 	CreatedAt   time.Time  `db:"created_at" json:"created_at"`
 	FiredAt     *time.Time `db:"fired_at" json:"fired_at"`
 	Fires       int        `db:"fires" json:"fires"`
-	SessionURL  string     `db:"session_url" json:"session_url"`
 	NextAt      time.Time  `db:"next_at" json:"next_at"`
 	Fails       int        `db:"fails" json:"fails"`
 	LastError   string     `db:"last_error" json:"last_error"`
@@ -79,7 +78,7 @@ type denmaAutodraft struct {
 	Waiting     int        `db:"-" json:"waiting"`
 }
 
-const denmaAutodraftCols = `fire_url, token_hint, created_by, created_at, fired_at, fires, session_url, next_at, fails, last_error, last_error_at`
+const denmaAutodraftCols = `fire_url, token_hint, created_by, created_at, fired_at, fires, next_at, fails, last_error, last_error_at`
 
 // autodraft is the trigger, or nil, with how many requests wait for a draft.
 func (d *denmaCenters) autodraft() (*denmaAutodraft, error) {
@@ -161,11 +160,11 @@ func (d *denmaCenters) autodraftFire(waiting, stale int) (string, error) {
 	}
 	client := denmaWebhookClient(false)
 	client.Timeout = 30 * time.Second
-	session, wait, ferr := denmaAutodraftPost(client, t.URL, t.Token)
+	wait, ferr := denmaAutodraftPost(client, t.URL, t.Token)
 	if ferr == nil {
-		_, err := d.base.db.Exec(`UPDATE denma.support_autodraft SET fired_at = NOW(), fires = fires + 1, session_url = $1, fails = 0,
-			next_at = NOW() + $2 * INTERVAL '1 second', fired_waiting = $3, stale_fires = $4`,
-			session, int(denmaAutodraftGap.Seconds()), waiting, stale)
+		_, err := d.base.db.Exec(`UPDATE denma.support_autodraft SET fired_at = NOW(), fires = fires + 1, fails = 0,
+			next_at = NOW() + $1 * INTERVAL '1 second', fired_waiting = $2, stale_fires = $3`,
+			int(denmaAutodraftGap.Seconds()), waiting, stale)
 		return "", err
 	}
 	if errors.Is(ferr, errDenmaAutodraftUnsure) {
@@ -185,14 +184,14 @@ func (d *denmaCenters) autodraftFire(waiting, stale int) (string, error) {
 // errDenmaAutodraftUnsure is a start that may have happened.
 var errDenmaAutodraftUnsure = errors.New("Anthropic didn't answer")
 
-// denmaAutodraftPost fires the task's API trigger: its session's address, or why not and how long to wait.
-func denmaAutodraftPost(client *http.Client, fireURL, token string) (string, time.Duration, error) {
+// denmaAutodraftPost fires the task's API trigger: why not and how long to wait, if it didn't start.
+func denmaAutodraftPost(client *http.Client, fireURL, token string) (time.Duration, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	body := []byte(`{"text":"A Support request is waiting for a draft answer."}`)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, fireURL, bytes.NewReader(body))
 	if err != nil {
-		return "", 0, err
+		return 0, err
 	}
 	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("anthropic-version", "2023-06-01")
@@ -201,22 +200,18 @@ func denmaAutodraftPost(client *http.Client, fireURL, token string) (string, tim
 	req.Header.Set("User-Agent", "listmonk-support/1.0")
 	resp, err := client.Do(req)
 	if err != nil {
-		return "", 0, errDenmaAutodraftUnsure
+		return 0, errDenmaAutodraftUnsure
 	}
 	defer resp.Body.Close()
 	var out struct {
-		SessionURL string `json:"claude_code_session_url"`
-		Error      struct {
+		Error struct {
 			Type    string `json:"type"`
 			Message string `json:"message"`
 		} `json:"error"`
 	}
 	_ = json.NewDecoder(io.LimitReader(resp.Body, 1<<16)).Decode(&out)
 	if resp.StatusCode >= 200 && resp.StatusCode <= 299 {
-		if !strings.HasPrefix(out.SessionURL, "https://claude.ai/") {
-			out.SessionURL = ""
-		}
-		return out.SessionURL, 0, nil
+		return 0, nil
 	}
 	var wait time.Duration
 	if s, err := strconv.Atoi(resp.Header.Get("Retry-After")); err == nil && s > 0 {
@@ -226,7 +221,7 @@ func denmaAutodraftPost(client *http.Client, fireURL, token string) (string, tim
 	if out.Error.Message != "" {
 		msg += ": " + out.Error.Message
 	}
-	return "", wait, errors.New(msg)
+	return wait, errors.New(msg)
 }
 
 // ---- The hub's MCP page ----
@@ -256,8 +251,7 @@ func (a *App) DenmaSaveAutodraft(c echo.Context) error {
 		ON CONFLICT (id) DO UPDATE SET token = $2, token_hint = $3, created_by = $4, created_at = NOW(),
 		next_at = NOW(), fails = 0, last_error = '', last_error_at = NULL, fire_url = $1,
 		fired_at = CASE WHEN support_autodraft.fire_url = $1 THEN support_autodraft.fired_at END,
-		fires = CASE WHEN support_autodraft.fire_url = $1 THEN support_autodraft.fires ELSE 0 END,
-		session_url = CASE WHEN support_autodraft.fire_url = $1 THEN support_autodraft.session_url ELSE '' END`,
+		fires = CASE WHEN support_autodraft.fire_url = $1 THEN support_autodraft.fires ELSE 0 END`,
 		f.FireURL, f.Token, f.Token[len(f.Token)-4:], denmaAPIWho(c))
 	denmaAutodraftMu.Unlock()
 	if err != nil {

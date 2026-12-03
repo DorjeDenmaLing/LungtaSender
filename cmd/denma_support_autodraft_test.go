@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// TestDenmaAutodraftPost: the trigger is fired with its token and Anthropic's headers; its session, refusals and Retry-After are read.
+// TestDenmaAutodraftPost: the trigger is fired with its token and Anthropic's headers; refusals and Retry-After are read.
 func TestDenmaAutodraftPost(t *testing.T) {
 	var got *http.Request
 	var body string
@@ -25,9 +25,9 @@ func TestDenmaAutodraftPost(t *testing.T) {
 	answer = func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`{"type":"routine_fire","claude_code_session_id":"session_1","claude_code_session_url":"https://claude.ai/code/session_1"}`))
 	}
-	s, wait, err := denmaAutodraftPost(srv.Client(), srv.URL+"/fire", "sk-ant-oat01-abc")
-	if err != nil || s != "https://claude.ai/code/session_1" || wait != 0 {
-		t.Fatalf("fired: %q %v %v", s, wait, err)
+	wait, err := denmaAutodraftPost(srv.Client(), srv.URL+"/fire", "sk-ant-oat01-abc")
+	if err != nil || wait != 0 {
+		t.Fatalf("fired: %v %v", wait, err)
 	}
 	if got.Method != http.MethodPost || got.Header.Get("Authorization") != "Bearer sk-ant-oat01-abc" ||
 		got.Header.Get("anthropic-version") == "" || !strings.HasPrefix(body, `{"text":`) {
@@ -35,18 +35,11 @@ func TestDenmaAutodraftPost(t *testing.T) {
 	}
 
 	answer = func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte(`{"claude_code_session_url":"javascript:alert(1)"}`))
-	}
-	if s, _, err := denmaAutodraftPost(srv.Client(), srv.URL, "t"); err != nil || s != "" {
-		t.Errorf("odd session address kept: %q %v", s, err)
-	}
-
-	answer = func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Retry-After", "120")
 		w.WriteHeader(http.StatusTooManyRequests)
 		w.Write([]byte(`{"type":"error","error":{"type":"rate_limit_error","message":"Too many fires"}}`))
 	}
-	_, wait, err = denmaAutodraftPost(srv.Client(), srv.URL, "t")
+	wait, err = denmaAutodraftPost(srv.Client(), srv.URL, "t")
 	if err == nil || err.Error() != "Anthropic answered 429: Too many fires" || wait != 2*time.Minute {
 		t.Errorf("429: %v %v", wait, err)
 	}

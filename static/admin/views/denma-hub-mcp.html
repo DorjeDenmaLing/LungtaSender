@@ -93,9 +93,6 @@
 				<div class="vstack gap-1" data-testid="autodraft-state">
 					<span><code class="text-8" x-text="autodraftTask()"></code> <code class="text-8" x-text="`…${autodraft.token_hint}`"></code></span>
 					<span class="text-light text-8" x-text="autodraftText()"></span>
-					<template x-if="autodraft.session_url">
-						<a class="text-8" :href="autodraft.session_url" target="_blank" rel="noopener noreferrer">Its last run</a>
-					</template>
 					<template x-if="autodraft.fails">
 						<p class="text-8 text-danger" role="alert" data-testid="autodraft-error" x-text="`It didn't start (${autodraft.fails} ${autodraft.fails === 1 ? 'try' : 'tries'}): ${autodraft.last_error}. It tries again ${when(autodraft.next_at)}.`"></p>
 					</template>
