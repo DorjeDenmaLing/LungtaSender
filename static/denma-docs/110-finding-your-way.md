@@ -40,6 +40,10 @@ You see only what your role lets you do. If something here is missing for you, a
 
 *Contacts* are everyone your center has, whatever their status. *Subscribed* are the contacts who get your e-mails: on at least one list, and not blocklisted. [[go /admin/subscribers Contacts → All contacts]] shows them all.
 
+## Dates and times
+
+Dates and times are shown in your computer's time zone. Point at one to see the zone.
+
 ::: ask-superadmins
 Settings shared by every center, such as how fast e-mail is sent, belong to the hub.
 :::

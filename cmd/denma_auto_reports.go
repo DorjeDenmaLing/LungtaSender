@@ -283,6 +283,8 @@ type denmaExploreCount struct {
 // denmaExplore is what Explore shows of the automations chosen.
 type denmaExplore struct {
 	Can         bool                `json:"can"` // the user can pick automations
+	FromAt      string              `json:"-"`   // the range's moments, for its fields in the reader's time zone
+	ToAt        string              `json:"-"`
 	Automations []denmaExploreAuto  `json:"automations"`
 	Views       []denmaExploreCount `json:"views"`
 	Clicks      []denmaExploreCount `json:"clicks"`
@@ -312,7 +314,7 @@ func denmaExploreCountSQL(table string, distinct bool) string {
 
 // denmaExploreAutomations adds the automations chosen on Explore (?auto=) to its figures and charts.
 func (a *App) denmaExploreAutomations(c echo.Context, v *campaignAnalyticsView, from, to time.Time) error {
-	v.Denma = denmaExplore{Automations: []denmaExploreAuto{}}
+	v.Denma = denmaExplore{Automations: []denmaExploreAuto{}, FromAt: from.UTC().Format(time.RFC3339), ToAt: to.UTC().Format(time.RFC3339)}
 	if !denmaAutomationsOn(a) || !v.Can(denmaAutoGet) {
 		return nil
 	}

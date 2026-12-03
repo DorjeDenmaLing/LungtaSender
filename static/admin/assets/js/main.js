@@ -8,6 +8,7 @@ import './denma-place.js'; // denma: API requests say the page's center
 import './denma-media-pick.js'; // denma: $denmaPickMedia, Media for any field
 import './denma-back.js'; // denma: back arrows return to the list as it was
 import './denma-docs-nav.js'; // denma: the docs' sidebar keeps its place
+import './denma-localtime.js'; // denma: dates in the reader's time zone
 
 // ==============================
 // Private constants.

@@ -10,7 +10,7 @@
 {{- if DenmaIsHub }}{{ template "denma-hub" . }}{{ else }}{{/* denma: the hub's dashboard, partials/denma/hub.html */}}
 <section class="dashboard">
 	<header class="page-header">
-		<h3 class="page-title">{{ now | date "January 02, 2006" }}</h3>
+		<h3 class="page-title">{{ DenmaLongDate now }}{{/* denma: in the reader's time zone */}}</h3>
 	</header>
 
 	<div class="vstack gap-6">

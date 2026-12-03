@@ -184,6 +184,9 @@ func parseAnalyticsDate(s string, loc *time.Location) (time.Time, bool) { // den
 	if s == "" {
 		return time.Time{}, false
 	}
+	if t, err := time.Parse(time.RFC3339, s); err == nil { // denma: an exact moment, from the reader's time zone (denma-explore.js)
+		return t.In(loc), true
+	}
 
 	var layout string
 	switch len(s) {

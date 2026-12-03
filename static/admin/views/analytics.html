@@ -33,8 +33,8 @@
 					<data data-field>
 						<label>{{ .L.T "analytics.fromDate" }} &rarr; {{ .L.T "analytics.toDate" }}</label>
 						<fieldset class="group">
-							<input type="datetime-local" name="from" value="{{ $d.FromInput }}" aria-label="{{ .L.T "analytics.fromDate" }}" data-cy="from" />
-							<input type="datetime-local" name="to" value="{{ $d.ToInput }}" aria-label="{{ .L.T "analytics.toDate" }}" data-cy="to" />
+							<input type="datetime-local" name="from" value="{{ $d.FromInput }}" aria-label="{{ .L.T "analytics.fromDate" }}" data-cy="from" data-denma-at="{{ $d.Denma.FromAt }}" />{{/* denma: in the reader's time zone (denma-explore.js) */}}
+							<input type="datetime-local" name="to" value="{{ $d.ToInput }}" aria-label="{{ .L.T "analytics.toDate" }}" data-cy="to" data-denma-at="{{ $d.Denma.ToAt }}" />{{/* denma: in the reader's time zone (denma-explore.js) */}}
 							<button type="submit" data-cy="btn-search" aria-label="{{ .L.T "globals.buttons.search" }}" :disabled="campaigns.length === 0 || submitting" :aria-busy="submitting" data-spinner="small">
 								{{ .L.T "globals.buttons.view" }}
 							</button>
