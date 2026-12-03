@@ -250,6 +250,38 @@ function denmaMCPHub() {
       this.connector = null;
       u.toast('Deleted the connector secret.', 'success');
     },
+
+    // Superadmins' hub keys (cmd/denma_mcp_hub.go).
+    hubKeys: window._denmaMCPHubKeys || [],
+    hubKey: { name: '', connector: false, expires_on: '' },
+    secretIsKey: false,
+    ago,
+
+    hubKeyText(k) {
+      const parts = [`Made by ${k.created_by || 'a superadmin'}`];
+      if (k.connector) parts.push('usable from claude.ai');
+      if (k.expires_at) parts.push(`expires ${ymd(new Date(k.expires_at))}`);
+      return parts.join('; ');
+    },
+
+    async onNewHubKey() {
+      const k = await api('hubKey', '/denma/mcp/hub-keys', 'POST', this.hubKey);
+      this.secret = k.key;
+      this.secretIsKey = true;
+      delete k.key;
+      this.hubKeys = [...this.hubKeys, k];
+      this.hubKey = { name: '', connector: false, expires_on: '' };
+      this.$refs.secretDialog.showModal();
+    },
+
+    async onDeleteHubKey(k) {
+      if (!(await u.confirm(`Delete the hub key "${k.name}"? It stops working at once.`))) {
+        return;
+      }
+      await api('hubKey', `/denma/mcp/hub-keys/${k.id}`, 'DELETE');
+      this.hubKeys = this.hubKeys.filter((x) => x.id !== k.id);
+      u.toast('Deleted the key.', 'success');
+    },
   };
 }
 

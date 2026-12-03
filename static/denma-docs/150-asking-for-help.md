@@ -35,4 +35,6 @@ You can send up to [[limit support_per_day]] requests, replies, closings and reo
 
 You see your own requests. Your center's admins see all of your center's, so they know what's been asked already, and can reply to them, mark them solved and reopen them. The hub's superadmins see every center's. Other centers never see yours.
 
+The superadmins may have an AI assistant read a request, with its screenshots, and draft an answer from these docs. A superadmin reads every answer before it's sent to you.
+
 Requests are kept until the hub's superadmins delete them, or your center is removed from the hub.

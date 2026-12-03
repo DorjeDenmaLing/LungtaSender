@@ -76,7 +76,10 @@ ALTER TABLE denma.mcp_connector ADD COLUMN IF NOT EXISTS allowed_from TEXT[] NOT
 func denmaInitMCP(db interface {
 	Exec(string, ...any) (sql.Result, error)
 }) error {
-	_, err := db.Exec(denmaMCPSQL)
+	if _, err := db.Exec(denmaMCPSQL); err != nil {
+		return err
+	}
+	_, err := db.Exec(denmaMCPHubSQL) // cmd/denma_mcp_hub.go
 	return err
 }
 
@@ -293,7 +296,8 @@ func (a *App) denmaMCPTestTo(c echo.Context, emails []string) error {
 // denmaMCPCaller is who's calling: a key, or the connector with a person.
 type denmaMCPCaller struct {
 	key    *denmaMCPKey
-	person string // the connector's: the person's e-mail address, lowercase
+	hubKey *denmaMCPHubKey // a superadmin's hub key (cmd/denma_mcp_hub.go)
+	person string          // the connector's: the person's e-mail address, lowercase
 }
 
 // denmaMCPInternal is a plain answer to a failure, which is logged.
@@ -327,6 +331,16 @@ func (d *denmaCenters) mcpServe(c echo.Context, rest string) error {
 		}
 		c.Response().Header().Set("WWW-Authenticate", `Bearer realm="listmonk"`)
 		return err
+	}
+
+	if rest == "/hub" || strings.HasPrefix(rest, "/hub/") {
+		return d.mcpHubServe(c, who, strings.TrimPrefix(rest, "/hub"))
+	}
+	if who.hubKey != nil { // a hub key reaches no center
+		if rest == "/centers" || rest == "/centers/" {
+			return c.JSON(http.StatusOK, okResp{[]any{}})
+		}
+		return echo.NewHTTPError(http.StatusForbidden, "A hub key reaches no center.")
 	}
 
 	if rest == "/centers" || rest == "/centers/" {
@@ -451,7 +465,18 @@ func (d *denmaCenters) mcpCaller(c echo.Context, secret string, secretOK bool) (
 			FROM denma.mcp_keys k JOIN denma.centers c ON c.id = k.center_id AND c.status = 'enabled'
 			WHERE k.key_hash = $1`, denmaAPIHash(key))
 		if errors.Is(err, sql.ErrNoRows) {
-			return denmaMCPCaller{}, unknown
+			hk, err := d.mcpHubKeyByHash(denmaAPIHash(key))
+			if err != nil {
+				return denmaMCPCaller{}, denmaMCPInternal(err)
+			}
+			if hk == nil {
+				return denmaMCPCaller{}, unknown
+			}
+			if hk.ExpiresAt != nil && !hk.ExpiresAt.After(time.Now()) {
+				return denmaMCPCaller{}, echo.NewHTTPError(http.StatusUnauthorized, fmt.Sprintf(
+					"This key expired on %s. Make a new one on the hub's MCP page.", hk.ExpiresAt.UTC().Format("2006-01-02")))
+			}
+			return denmaMCPCaller{hubKey: hk}, nil
 		}
 		if err != nil {
 			return denmaMCPCaller{}, denmaMCPInternal(err)
@@ -565,6 +590,8 @@ func initDenmaMCPKeyHandlers(g *echo.Group, a *App) {
 	g.POST("/api/denma/mcp/connector", a.DenmaNewMCPConnector)
 	g.PUT("/api/denma/mcp/connector", a.DenmaUpdateMCPConnector)
 	g.DELETE("/api/denma/mcp/connector", a.DenmaDeleteMCPConnector)
+	g.POST("/api/denma/mcp/hub-keys", a.DenmaCreateHubMCPKey) // cmd/denma_mcp_hub.go
+	g.DELETE("/api/denma/mcp/hub-keys/:id", a.DenmaDeleteHubMCPKey)
 }
 
 // mcpCenterID is the center's ID in the registry.
@@ -952,8 +979,8 @@ func denmaNewMCPSecret(prefix string) (string, string, string, error) {
 
 // ---- The hub's MCP page: the connector secret, and every center's keys ----
 
-// denmaMCPHubKey is a key on the hub's MCP page.
-type denmaMCPHubKey struct {
+// denmaMCPCenterKey is a center's key on the hub's MCP page.
+type denmaMCPCenterKey struct {
 	Center       string         `db:"center" json:"center"`
 	Slug         string         `db:"slug" json:"slug"`
 	Name         string         `db:"name" json:"name"`
@@ -983,7 +1010,8 @@ type denmaMCPConnector struct {
 type denmaHubMCPView struct {
 	adminView
 	Connector *denmaMCPConnector
-	Keys      []denmaMCPHubKey
+	Keys      []denmaMCPCenterKey
+	HubKeys   []denmaMCPHubKey // superadmins' (cmd/denma_mcp_hub.go)
 	MCPURL    string
 }
 
@@ -993,7 +1021,7 @@ func (a *App) ViewDenmaHubMCP(c echo.Context) error {
 	if err != nil {
 		return err
 	}
-	view := denmaHubMCPView{adminView: newAdminView(c, "MCP", "", "denma.mcp"), Keys: []denmaMCPHubKey{},
+	view := denmaHubMCPView{adminView: newAdminView(c, "MCP", "", "denma.mcp"), Keys: []denmaMCPCenterKey{},
 		MCPURL: strings.TrimSuffix(a.urlCfg.RootURL, "/") + denmaMCPPath}
 	var cn denmaMCPConnector
 	switch err := d.base.db.Get(&cn, `SELECT secret_hint, created_by, created_at, uses, last_used_at, allowed_from FROM denma.mcp_connector`); {
@@ -1006,6 +1034,9 @@ func (a *App) ViewDenmaHubMCP(c echo.Context) error {
 		k.expires_at, k.uses, k.last_used_at, k.created_by
 		FROM denma.mcp_keys k JOIN denma.centers c ON c.id = k.center_id ORDER BY c.name, k.name`); err != nil {
 		return denmaInternal(err)
+	}
+	if view.HubKeys, err = a.hubMCPKeys(c, 0); err != nil {
+		return err
 	}
 	for i, k := range view.Keys {
 		if ctr := d.get(k.Slug); ctr != nil {

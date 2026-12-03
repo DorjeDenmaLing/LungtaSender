@@ -771,6 +771,10 @@ func denmaAuditAction(method, route, target, targetName string, body []byte, sta
 		return "Reopened " + label("support request")
 	case "DELETE /api/denma/hub/support/:id":
 		return "Deleted " + label("support request")
+	case "POST /api/denma/mcp/hub-keys": // cmd/denma_mcp_hub.go
+		return fmt.Sprintf("Added the hub MCP key %q", str("name"))
+	case "DELETE /api/denma/mcp/hub-keys/:id":
+		return "Deleted hub MCP key " + target
 	case "POST /api/denma/center/api-keys": // cmd/denma_api.go
 		return fmt.Sprintf("Added the API key %q", str("name"))
 	case "PUT /api/denma/center/api-keys/:id":

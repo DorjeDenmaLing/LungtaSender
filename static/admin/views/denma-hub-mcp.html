@@ -5,6 +5,7 @@
 {{/* denma: the hub's MCP page: the connector secret and every center's MCP keys (cmd/denma_mcp.go). */}}
 <script nonce="{{ .CSPNonce }}">
 	window._denmaMCPConnector = {{ ToJSON $d.Connector }};
+	window._denmaMCPHubKeys = {{ ToJSON $d.HubKeys }};
 </script>
 <section class="denma-signup denma-api denma-mcp" x-data="denmaMCPHub" x-cloak data-testid="hub-mcp">
 	<header class="page-header hstack justify-between">
@@ -12,7 +13,7 @@
 	</header>
 
 	<div class="page-content content vstack gap-6">
-		<p class="text-light">Claude works in a center through the listmonk MCP server, with a key its admins make on Config &rarr; MCP. The server reaches listmonk at <code>{{ $d.MCPURL }}</code>.</p>
+		<p class="text-light">An AI assistant works in a center through the listmonk MCP server, with a key its admins make on Config &rarr; MCP, and in the hub's Support with a hub key. The server reaches listmonk at <code>{{ $d.MCPURL }}</code>.</p>
 
 		<fieldset class="card vstack gap-3" data-testid="mcp-connector">
 			<legend>The claude.ai connector</legend>
@@ -45,6 +46,45 @@
 			</div>
 		</fieldset>
 
+		<fieldset class="card vstack gap-3" data-testid="mcp-hub-keys">
+			<legend>Hub keys</legend>
+			<p class="text-light text-8">A hub key lets an AI assistant read Support's requests, with their screenshots, and save the hub's draft answer, as you. A superadmin reads the draft and sends it. The key can't send, close or delete anything, or reach a center.</p>
+			<template x-if="hubKeys.length">
+				<div class="table-wrapper">
+					<table>
+						<thead><tr><th>Key</th><th>Superadmin</th><th>Requests</th><th></th></tr></thead>
+						<tbody>
+							<template x-for="k in hubKeys" :key="k.id">
+								<tr data-testid="hub-key-row">
+									<td data-label="Key"><span x-text="k.name"></span> <code class="text-8" x-text="`…${k.key_hint}`"></code><div class="text-light text-8" x-text="hubKeyText(k)"></div></td>
+									<td data-label="Superadmin"><span x-text="k.username || 'Not a superadmin'" :class="{ 'text-light': !k.username }"></span></td>
+									<td data-label="Requests"><span x-text="k.uses.toLocaleString()"></span><div class="text-light text-8" x-show="k.last_used_at" x-text="k.last_used_at ? `Last ${ago(k.last_used_at)}` : ''"></div></td>
+									<td><button type="button" class="outline small" data-variant="danger" @click="onDeleteHubKey(k)" :aria-label="`Delete ${k.name}`" data-testid="btn-hub-key-delete">{{ Icon "trash-2" }}</button></td>
+								</tr>
+							</template>
+						</tbody>
+					</table>
+				</div>
+			</template>
+			<form class="vstack gap-2" @submit.prevent="onNewHubKey" data-testid="hub-key-form">
+				<label data-field>
+					<span class="label">Name</span>
+					<input type="text" x-model="hubKey.name" maxlength="200" placeholder="Support drafts" required data-testid="hub-key-name" />
+					<small data-hint>Such as the assistant or scheduled task that uses it.</small>
+				</label>
+				<label class="hstack gap-2">
+					<input type="checkbox" x-model="hubKey.connector" data-testid="hub-key-connector" />
+					<span>Usable from claude.ai, when you're signed in to the connector with this account's address</span>
+				</label>
+				<label data-field>
+					<span class="label">Expires</span>
+					<input type="date" x-model="hubKey.expires_on" data-testid="hub-key-expires" />
+					<small data-hint>Empty: never.</small>
+				</label>
+				<div><button type="submit" class="outline small" :aria-busy="isLoading('hubKey')" data-testid="btn-hub-key">{{ Icon "plus" }} Make a hub key for me</button></div>
+			</form>
+		</fieldset>
+
 		<fieldset class="card vstack gap-3" data-testid="mcp-all-keys">
 			<legend>Every center's keys ({{ len $d.Keys }})</legend>
 			{{- if $d.Keys }}
@@ -70,12 +110,13 @@
 		</fieldset>
 	</div>
 
-	{{/* The new secret, shown once. */}}
-	<dialog x-ref="secretDialog" @close="secret = ''">
+	{{/* The new secret or hub key, shown once. */}}
+	<dialog x-ref="secretDialog" @close="secret = ''; secretIsKey = false">
 		<div class="dialog-card content">
-			<header class="dialog-head"><h4 class="dialog-title">The connector secret</h4></header>
+			<header class="dialog-head"><h4 class="dialog-title" x-text="secretIsKey ? 'Your hub key' : 'The connector secret'"></h4></header>
 			<section class="dialog-body vstack gap-3">
-				<p>Put it in the MCP server's settings (<code>LM_CONNECTOR_SECRET</code> in <code>/lm-mcp/settings</code>) now: it isn't shown again.</p>
+				<p x-show="!secretIsKey">Put it in the MCP server's settings (<code>LM_CONNECTOR_SECRET</code> in <code>/lm-mcp/settings</code>) now: it isn't shown again.</p>
+				<p x-show="secretIsKey">Copy it now: it isn't shown again. An assistant uses it as an MCP key (<code>Authorization: Bearer lmm_…</code>).</p>
 				<div class="hstack gap-2">
 					<input type="text" readonly class="denma-signup-url" :value="secret" @focus="$event.target.select()" aria-label="The secret" data-testid="new-mcp-connector" />
 					<button type="button" class="outline small" @click="copy(secret)" aria-label="Copy the secret">{{ Icon "copy" }}</button>
