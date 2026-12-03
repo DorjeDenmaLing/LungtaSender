@@ -52,7 +52,7 @@ func denmaInitAudit(db *sqlx.DB) error {
 }
 
 // Requests that change nothing, though they're not GETs.
-var denmaAuditSkip = regexp.MustCompile(`/preview|^POST /api/campaigns/:id/(text|content)$|^POST /admin/subscribers|^POST /api/denma/editing/`)
+var denmaAuditSkip = regexp.MustCompile(`/preview|^POST /api/campaigns/:id/(text|content)$|^POST /admin/subscribers|^POST /api/denma/editing/|^(PUT|DELETE) /api/denma(/hub)?/support/:id/draft$`)
 
 // GETs that are logged.
 var denmaAuditGets = map[string]bool{
@@ -177,6 +177,9 @@ func denmaAuditTarget(a *App, c echo.Context, route string) (string, string) {
 		return "", ""
 	}
 	target := c.Param(names[0])
+	if denmaSupportRoute(route) {
+		return target, "" // a support request by its number (cmd/denma_support.go)
+	}
 	if names[0] != "id" {
 		return target, ""
 	}
@@ -201,6 +204,11 @@ func denmaAuditTarget(a *App, c echo.Context, route string) (string, string) {
 	var name string
 	_ = a.db.Get(&name, q, id)
 	return target, name
+}
+
+// denmaSupportRoute is whether a route is a support request's, logged without its subject or text.
+func denmaSupportRoute(route string) bool {
+	return strings.HasPrefix(route, "/api/denma/support") || strings.HasPrefix(route, "/api/denma/hub/support")
 }
 
 // denmaAuditResource is the thing a route is about, such as campaigns or automations.
@@ -280,7 +288,7 @@ func (a *App) denmaAuditWrite(c echo.Context, route, target, targetName string, 
 		details["body"] = fmt.Sprintf("(over %d KB: not recorded)", denmaAuditMaxBody>>10)
 	} else if len(body) > 0 {
 		var v any
-		if json.Unmarshal(body, &v) == nil {
+		if json.Unmarshal(body, &v) == nil && (!denmaSupportRoute(route) || strings.HasSuffix(route, "/status")) {
 			details["body"] = redact(v)
 		}
 	} else if req.MultipartForm != nil {
@@ -288,16 +296,16 @@ func (a *App) denmaAuditWrite(c echo.Context, route, target, targetName string, 
 		for _, fs := range req.MultipartForm.File {
 			for _, f := range fs {
 				files = append(files, fmt.Sprintf("%s (%d KB)", f.Filename, f.Size/1024))
-				if targetName == "" && !personal {
+				if targetName == "" && !personal && !denmaSupportRoute(route) {
 					targetName = f.Filename
 				}
 			}
 		}
 		details["files"] = files
-		if len(req.MultipartForm.Value) > 0 {
+		if len(req.MultipartForm.Value) > 0 && !denmaSupportRoute(route) {
 			details["form"] = redact(req.MultipartForm.Value)
 		}
-	} else if req.PostForm != nil && len(req.PostForm) > 0 {
+	} else if req.PostForm != nil && len(req.PostForm) > 0 && !denmaSupportRoute(route) {
 		details["form"] = redact(map[string][]string(req.PostForm))
 	}
 	if loc := c.Response().Header().Get(echo.HeaderLocation); loc != "" {
@@ -308,6 +316,9 @@ func (a *App) denmaAuditWrite(c echo.Context, route, target, targetName string, 
 		dj = []byte(`{"note": "too large to record"}`)
 	}
 
+	if denmaSupportRoute(route) && req.MultipartForm != nil && req.MultipartForm.Value["close"] != nil {
+		body, _ = json.Marshal(map[string]string{"close": req.MultipartForm.Value["close"][0]}) // only whether it was closed
+	}
 	action := denmaAuditAction(req.Method, route, target, targetName, body, status, c.Response().Header().Get(echo.HeaderLocation))
 
 	center := a.ko.String("denma.center")
@@ -744,6 +755,22 @@ func denmaAuditAction(method, route, target, targetName string, body []byte, sta
 		return fmt.Sprintf("Tested shared sign-up webhook %s's notices", target)
 	case "DELETE /api/denma/hub/signup-hooks/:id":
 		return "Deleted shared sign-up webhook " + target
+	case "POST /api/denma/support": // cmd/denma_support.go
+		return "Asked the hub's superadmins for help"
+	case "POST /api/denma/support/:id/messages":
+		return "Replied to " + label("support request")
+	case "POST /api/denma/hub/support/:id/messages":
+		if str("close") == "true" {
+			return "Answered and closed " + label("support request")
+		}
+		return "Answered " + label("support request")
+	case "PUT /api/denma/support/:id/status", "PUT /api/denma/hub/support/:id/status":
+		if str("status") == "closed" {
+			return "Closed " + label("support request")
+		}
+		return "Reopened " + label("support request")
+	case "DELETE /api/denma/hub/support/:id":
+		return "Deleted " + label("support request")
 	case "POST /api/denma/center/api-keys": // cmd/denma_api.go
 		return fmt.Sprintf("Added the API key %q", str("name"))
 	case "PUT /api/denma/center/api-keys/:id":

@@ -3608,3 +3608,142 @@ p.denma-editing-notice {
     }
   }
 }
+
+/* Support requests (cmd/denma_support.go): the thread, its screenshots, and the asking form. */
+.denma-support {
+  max-width: 52rem;
+
+  [role="tablist"] {
+    flex-wrap: wrap;
+  }
+
+  .denma-support-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    align-items: center;
+    margin: 0;
+    font-size: var(--text-7);
+    color: var(--muted-foreground);
+  }
+
+  .denma-support-context {
+    font-size: var(--text-7);
+
+    dl {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: var(--space-1) var(--space-3);
+      margin: var(--space-2) 0 0;
+    }
+
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .denma-support-thread {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .denma-support-message {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-medium);
+    background: var(--card);
+
+    &.denma-support-hub {
+      border-inline-start: 3px solid var(--primary);
+    }
+  }
+
+  .denma-support-from {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    margin: 0 0 var(--space-2);
+  }
+
+  .denma-support-body {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+  }
+
+  .denma-support-event {
+    color: var(--muted-foreground);
+    font-size: var(--text-7);
+    text-align: center;
+  }
+
+  .page-title,
+  .denma-support-meta,
+  .denma-support-from strong {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .denma-support-draft {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    min-height: 1lh;
+    color: var(--muted-foreground);
+  }
+
+  .denma-support-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      position: relative;
+    }
+
+    a {
+      cursor: zoom-in;
+    }
+
+    img {
+      display: block;
+      max-width: 10rem;
+      max-height: 7rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-small);
+      object-fit: cover;
+    }
+
+    button {
+      position: absolute;
+      inset-block-start: var(--space-1);
+      inset-inline-end: var(--space-1);
+    }
+  }
+
+  .denma-support-pick {
+    flex-wrap: wrap;
+  }
+
+  .denma-support-actions {
+    flex-wrap: wrap;
+  }
+}
+
+.denma-docs .denma-docs-ask {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  color: var(--muted-foreground);
+}

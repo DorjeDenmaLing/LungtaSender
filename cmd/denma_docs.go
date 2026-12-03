@@ -103,6 +103,10 @@ var denmaDocLimits = map[string]string{
 	"test_list_max":           strconv.Itoa(denmaTestListMax),
 	"invites_per_day":         strconv.Itoa(denmaInvitesPerDay),
 	"slice_max":               strconv.Itoa(denmaDripMax),
+	"support_files":           strconv.Itoa(denmaSupportMaxFiles), // cmd/denma_support.go
+	"support_file_mb":         strconv.Itoa(denmaSupportMaxFileMB),
+	"support_per_day":         strconv.Itoa(denmaSupportPerDay),
+	"support_center_mb":       strconv.Itoa(denmaSupportCenterMB),
 }
 
 var (
@@ -383,6 +387,7 @@ type denmaDocsView struct {
 	Blocks     []denmaDocView
 	Prev, Next *denmaDoc
 	InCenter   bool
+	Writes     bool // can ask for help (cmd/denma_support.go)
 }
 
 // denmaDocView is a block made ready for the reader's center; Alt is a figure's caption as text.
@@ -402,6 +407,7 @@ func (a *App) ViewDenmaDocs(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusNotFound, "not found")
 	}
 	v := denmaDocsView{adminView: newAdminView(c, "Docs", "", "docs"), Sections: set.Sections, InCenter: a.inCenter() == nil}
+	v.Writes = v.InCenter && denmaBound(v.Profile)
 	slug := c.Param("slug")
 	if slug == "" {
 		return c.Render(http.StatusOK, "admin-denma-docs", v)

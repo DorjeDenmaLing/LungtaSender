@@ -1,0 +1,121 @@
+{{ define "admin-denma-support-request" -}}
+{{ template "admin-header" . }}
+{{- $d := .Data -}}
+{{- $r := $d.Request -}}
+{{- $base := "/admin/support" }}{{ $files := "/api/denma/support/files" }}
+{{- if $d.Scope.Hub }}{{ $base = "/admin/hub/support" }}{{ $files = "/api/denma/hub/support/files" }}{{ end }}
+
+{{/* denma: a support request and its thread (cmd/denma_support.go). */}}
+<script nonce="{{ .CSPNonce }}">
+	window._denmaSupportMax = {{ ToJSON $d.Max }};
+	window._denmaSupportDraft = {{ ToJSON $d.Draft }};
+</script>
+<section class="denma-support" x-data="denmaSupportForm({ id: {{ $r.ID }}, hub: {{ $d.Scope.Hub }} })" x-cloak data-testid="support-request" data-id="{{ $r.ID }}">
+	<header class="page-header hstack gap-1">
+		<a href="{{ URI $base }}" class="back" aria-label="Back">{{ Icon "chevron-left" }}</a>
+		<h1 class="page-title">{{ $r.Subject }}</h1>
+	</header>
+
+	<div class="page-content content vstack gap-4">
+		<p class="denma-support-meta">
+			{{ template "denma-support-status" $r }}
+			<span>{{ $r.KindLabel }}</span>
+			<span>Asked by {{ $r.Name }} ({{ $r.Username }}{{ with $r.Role }}, {{ . }}{{ end }}){{ if $d.Scope.Hub }} at {{ $r.CenterName }}{{ end }}, {{ NiceDate $r.CreatedAt true }}</span>
+		</p>
+
+		{{- if $d.Scope.Hub }}
+		<details class="denma-support-context" data-testid="support-context">
+			<summary>Where it was asked from</summary>
+			<dl>
+				<dt>Center</dt><dd>{{ $r.CenterName }} (<code>{{ $r.CenterSlug }}</code>)</dd>
+				<dt>Page</dt><dd>{{ if $r.Page }}<code>{{ $r.Page }}</code>{{ else }}Not known{{ end }}</dd>
+				<dt>Browser</dt><dd>{{ if $r.Browser }}<code>{{ $r.Browser }}</code>{{ else }}Not known{{ end }}</dd>
+				<dt>Build</dt><dd><code>{{ $r.Build }}</code></dd>
+			</dl>
+		</details>
+		{{- else if $d.HubURL }}
+		<div class="denma-note" role="note">{{ Icon "info" }}<div><p>Superadmins answer it in the hub: <a href="{{ $d.HubURL }}">open it there</a>.</p></div></div>
+		{{- end }}
+
+		<ol class="denma-support-thread" data-testid="support-thread">
+			{{- range $r.Thread }}
+			{{- if .Event }}
+			<li class="denma-support-event" data-testid="support-event">{{ .Name }} {{ if eq .Event "closed" }}closed{{ else }}reopened{{ end }} it, {{ NiceDate .CreatedAt true }}.</li>
+			{{- else }}
+			<li class="denma-support-message{{ if .FromHub }} denma-support-hub{{ end }}" data-testid="support-message">
+				<p class="denma-support-from"><strong>{{ .Name }}</strong>{{ if .FromHub }} <span class="badge small">Superadmin</span>{{ end }} <small class="text-light">{{ NiceDate .CreatedAt true }}</small></p>
+				{{- if .Body }}<div class="denma-support-body">{{ .Body }}</div>{{ end }}
+				{{- if .Files }}
+				<ul class="denma-support-thumbs">
+					{{- range .Files }}
+					<li><a href="{{ URI $files }}/{{ .ID }}" target="_blank" rel="noopener" @click.prevent="view($el)" data-testid="support-shot"><img src="{{ URI $files }}/{{ .ID }}?thumb=1" alt="{{ .Name }}" loading="lazy" data-testid="support-image" /></a></li>
+					{{- end }}
+				</ul>
+				{{- end }}
+			</li>
+			{{- end }}
+			{{- end }}
+		</ol>
+
+		{{- if or $d.Scope.Hub $d.Scope.Writes }}
+		<form class="card vstack gap-3" @submit.prevent="onSubmit" @paste="onPaste" data-testid="support-reply">
+			<label data-field>
+				{{ if $d.Scope.Hub }}Your answer{{ else }}Reply{{ end }}
+				<textarea rows="5" x-model="body" @input.debounce.1500ms="saveDraft()" @blur="saveDraft()" maxlength="{{ index $d.Max "body" }}" data-testid="support-body"></textarea>
+				<small class="denma-support-draft" data-testid="support-draft-state">
+					<span :class="{ 'text-danger': draftState === 'conflict' || draftState === 'error' }" x-text="draftNote()"></span>
+					<button type="button" class="ghost small" x-show="draftVersion &amp;&amp; draftState !== 'conflict'" @click="discardDraft()" data-testid="btn-discard-draft">Discard draft</button>
+				</small>
+				{{- if and (not $d.Scope.Hub) (eq $r.Status "closed") }}
+				<small data-hint>Replying opens it again.</small>
+				{{- end }}
+			</label>
+			{{ template "denma-support-files" . }}
+			{{- if $d.Scope.Hub }}
+			<label class="hstack gap-2"><input type="checkbox" x-model="closeIt" data-testid="support-close-too" /> Close it too</label>
+			{{- end }}
+			<div class="hstack gap-3 denma-support-actions">
+				<button type="submit" data-variant="primary" :disabled="busy || (!body.trim() &amp;&amp; !files.length)" :aria-busy="busy" data-testid="btn-send-support">{{ Icon "send" }} <span>{{ if $d.Scope.Hub }}Answer{{ else }}Send{{ end }}</span></button>
+				{{- if eq $r.Status "closed" }}
+				<button type="button" class="outline" @click="onStatus('open')" :disabled="busy" data-testid="btn-support-reopen">{{ Icon "refresh-cw" }} Reopen</button>
+				{{- else }}
+				{{- if $d.Scope.Hub }}
+				<button type="button" class="outline" @click="onStatus('closed')" :disabled="busy" data-testid="btn-support-close">{{ Icon "check-circle" }} Close</button>
+				{{- else }}
+				<button type="button" class="outline" @click="onStatus('closed')" :disabled="busy" data-testid="btn-support-close">{{ Icon "check-circle" }} Mark as solved</button>
+				{{- end }}
+				{{- end }}
+				{{- if $d.Scope.Hub }}
+				<button type="button" class="outline" data-variant="danger" @click="onDelete" :disabled="busy" data-testid="btn-support-delete">{{ Icon "trash-2" }} Delete</button>
+				{{- end }}
+			</div>
+		</form>
+		{{- end }}
+	</div>
+
+	{{/* A screenshot, full size. */}}
+	<dialog x-ref="viewer" class="denma-media-preview denma-support-viewer" @click.self="$el.close()" @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)" @close="viewing = null" data-testid="support-viewer">
+		<template x-if="viewing">
+			<div class="dialog-card content">
+				<header class="dialog-head hstack justify-between">
+					<h4 class="dialog-title denma-break" x-text="viewing.name"></h4>
+					<span class="text-light text-8" x-show="viewing.n > 1" x-text="`${viewing.i + 1} of ${viewing.n}`" data-testid="support-viewer-position"></span>
+				</header>
+				<section class="dialog-body denma-media-preview-body">
+					<button type="button" class="ghost icon denma-media-step" x-show="viewing.n > 1" aria-label="Previous" title="Previous (←)" :disabled="viewing.i === 0" @click="step(-1)">{{ Icon "chevron-left" }}</button>
+					<div class="denma-media-preview-view"><img :src="viewing.url" :alt="viewing.name" /></div>
+					<button type="button" class="ghost icon denma-media-step" x-show="viewing.n > 1" aria-label="Next" title="Next (→)" :disabled="viewing.i === viewing.n - 1" @click="step(1)" data-testid="support-viewer-next">{{ Icon "chevron-right" }}</button>
+				</section>
+				<footer class="dialog-foot hstack gap-3 justify-between">
+					<a :href="viewing.url" target="_blank" rel="noopener">Open in a new tab</a>
+					<button type="button" class="outline" @click="$refs.viewer.close()" data-testid="support-viewer-close">Close</button>
+				</footer>
+			</div>
+		</template>
+	</dialog>
+</section>
+
+<script type="module" src="{{ URI "/admin/static/js/views/denma-support.js" }}?v={{ .AssetVersion }}" defer></script>
+
+{{ template "admin-footer" . -}}
+{{ end }}

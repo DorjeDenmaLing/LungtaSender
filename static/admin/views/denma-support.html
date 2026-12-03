@@ -1,0 +1,69 @@
+{{ define "admin-denma-support" -}}
+{{ template "admin-header" . }}
+{{- $d := .Data -}}
+{{- $base := "/admin/support" }}{{ if $d.Scope.Hub }}{{ $base = "/admin/hub/support" }}{{ end }}
+
+{{/* denma: support requests, a center's or every center's in the hub (cmd/denma_support.go). */}}
+<section class="denma-support" data-testid="support">
+	<header class="page-header hstack justify-between">
+		<h1 class="page-title">Support</h1>
+		{{- if $d.Scope.Writes }}
+		<a href="{{ URI "/admin/support/new" }}" class="button" data-variant="primary" data-testid="btn-ask">{{ Icon "plus" }} Ask for help</a>
+		{{- end }}
+	</header>
+
+	<div class="page-content content vstack gap-4">
+		{{- if $d.Scope.Hub }}
+		<p class="text-light text-8">What the centers' staff asked. They're e-mailed each answer, with a link back here. Requests are kept until you delete them.</p>
+		{{- else if $d.Scope.Writes }}
+		<p class="text-light text-8">Send a request to a superadmin. You'll get an e-mail when they have answered. <a href="{{ URI "/docs" }}" data-testid="support-docs">Have you first checked the docs?</a></p>
+		{{- end }}
+
+		{{- if and $d.Scope.Hub $d.Center }}
+		<p data-testid="support-center-filter">Only {{ $d.Center }}'s. <a href="{{ URI $base }}?status={{ $d.Status }}">Show every center's</a></p>
+		{{- end }}
+
+		<div role="tablist">
+			{{- range $d.Tabs }}
+			<a role="tab" href="{{ URI $base }}?status={{ .Status }}{{ with $d.Center }}&amp;center={{ . }}{{ end }}" {{ if eq $d.Status .Status }}aria-selected="true"{{ end }} data-testid="support-tab-{{ .Status }}">{{ .Label }} ({{ .Count }})</a>
+			{{- end }}
+		</div>
+
+		{{- if not $d.Requests }}
+		<p class="text-light" data-testid="no-support">No requests here.</p>
+		{{- else }}
+		<div class="table-wrapper">
+			<table>
+				<thead><tr><th>Subject</th>{{ if $d.Scope.Hub }}<th>Center</th>{{ end }}<th>Asked by</th><th>Status</th><th>Last change</th></tr></thead>
+				<tbody>
+					{{- range $d.Requests }}
+					<tr data-testid="support-row" data-id="{{ .ID }}">
+						<td data-label="Subject">
+							<a href="{{ URI $base }}/{{ .ID }}">{{ .Subject }}</a>{{ if and $d.Scope.Hub .HasDraft }} <span class="badge small" data-variant="secondary" data-testid="support-has-draft">Draft</span>{{ end }}
+							<div class="text-light text-8">{{ .KindLabel }} · {{ .Messages }} message{{ if ne .Messages 1 }}s{{ end }}</div>
+						</td>
+						{{- if $d.Scope.Hub }}
+						<td data-label="Center"><a href="{{ URI $base }}?status={{ $d.Status }}&amp;center={{ .CenterSlug }}">{{ .CenterName }}</a></td>
+						{{- end }}
+						<td data-label="Asked by">{{ .Name }}<div class="text-light text-8">{{ .Username }}</div></td>
+						<td data-label="Status">{{ template "denma-support-status" . }}</td>
+						<td data-label="Last change">{{ NiceDate .UpdatedAt true }}</td>
+					</tr>
+					{{- end }}
+				</tbody>
+			</table>
+		</div>
+		{{- end }}
+
+		{{- if gt $d.Pages 1 }}
+		<nav class="pagination hstack gap-3" aria-label="Pages">
+			{{- if gt $d.Page 1 }}<a href="{{ URI $base }}?status={{ $d.Status }}{{ with $d.Center }}&amp;center={{ . }}{{ end }}&amp;page={{ sub $d.Page 1 }}">{{ Icon "chevron-left" }} Newer</a>{{ end }}
+			<span>Page {{ $d.Page }} of {{ $d.Pages }}</span>
+			{{- if lt $d.Page $d.Pages }}<a href="{{ URI $base }}?status={{ $d.Status }}{{ with $d.Center }}&amp;center={{ . }}{{ end }}&amp;page={{ add $d.Page 1 }}">Older {{ Icon "chevron-right" }}</a>{{ end }}
+		</nav>
+		{{- end }}
+	</div>
+</section>
+
+{{ template "admin-footer" . -}}
+{{ end }}

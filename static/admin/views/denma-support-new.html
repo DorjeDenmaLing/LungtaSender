@@ -1,0 +1,50 @@
+{{ define "admin-denma-support-new" -}}
+{{ template "admin-header" . }}
+{{- $d := .Data -}}
+
+{{/* denma: asking the hub's superadmins for help (cmd/denma_support.go). */}}
+<script nonce="{{ .CSPNonce }}">
+	window._denmaSupportMax = {{ ToJSON $d.Max }};
+</script>
+<section class="denma-support" x-data="denmaSupportForm({ create: true })" x-cloak data-testid="support-new">
+	<header class="page-header hstack gap-1">
+		<a href="{{ URI "/admin/support" }}" class="back" aria-label="Back">{{ Icon "chevron-left" }}</a>
+		<h1 class="page-title">Ask for help</h1>
+	</header>
+
+	<form class="page-content content vstack gap-4" @submit.prevent="onSubmit" @paste="onPaste">
+		<p class="text-light text-8">Send a request to a superadmin. You'll get an e-mail when they have answered. <a href="{{ URI "/docs" }}" data-testid="support-docs">Have you first checked the docs?</a></p>
+
+		<fieldset class="card vstack gap-3">
+			<legend>What's it about?</legend>
+			{{- range $d.Kinds }}
+			<label class="hstack gap-2"><input type="radio" name="kind" value="{{ .Status }}" x-model="kind" required data-testid="support-kind-{{ .Status }}" /> {{ .Label }}</label>
+			{{- end }}
+		</fieldset>
+
+		<label data-field>
+			Subject
+			<input x-model="subject" maxlength="{{ index $d.Max "subject" }}" required placeholder="The campaign's test e-mail doesn't arrive" data-testid="support-subject" />
+		</label>
+
+		<label data-field>
+			<span x-text="kind === 'problem' ? 'What happened, and what did you expect?' : (kind === 'idea' ? 'Your idea' : 'Your question')">Your message</span>
+			<textarea rows="8" x-model="body" maxlength="{{ index $d.Max "body" }}" required data-testid="support-body"></textarea>
+			<small data-hint x-show="kind === 'problem'">The steps you took help most: the page, what you clicked, and any message you saw.</small>
+		</label>
+
+		{{ template "denma-support-files" . }}
+
+		<p class="text-light text-8" data-testid="support-context">Automatically included: your username, center, <span x-text="page ? `page you came from (${page})` : 'page you came from'"></span>, and your browser.</p>
+
+		<div class="hstack gap-3">
+			<button type="submit" data-variant="primary" :disabled="busy" :aria-busy="busy" data-testid="btn-send-support">{{ Icon "send" }} Send</button>
+			<a href="{{ URI "/admin/support" }}" class="button outline">Cancel</a>
+		</div>
+	</form>
+</section>
+
+<script type="module" src="{{ URI "/admin/static/js/views/denma-support.js" }}?v={{ .AssetVersion }}" defer></script>
+
+{{ template "admin-footer" . -}}
+{{ end }}

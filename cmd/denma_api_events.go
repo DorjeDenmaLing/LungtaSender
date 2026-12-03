@@ -355,6 +355,9 @@ func (a *App) apiPause(reason string) {
 
 // denmaAddAPITpls adds the API's alert and pause e-mails to a notifier's templates.
 func denmaAddAPITpls(n *notifs.Notifs) error {
+	if err := denmaAddSupportTpls(n); err != nil { // cmd/denma_support.go
+		return err
+	}
 	if _, err := n.Tpls.New("denma-api-alert").Parse(`{{ template "header" . }}
 <h2>API key "{{ index . "Key" }}"</h2>
 <p>{{ index . "Center" }}'s API key "{{ index . "Key" }}" {{ index . "What" }}.</p>

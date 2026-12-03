@@ -38,6 +38,9 @@
 		<li>
 			<a href="{{ URI "/admin/campaigns/media" }}" {{ IsNav $p "campaigns.media" }} data-cy="media">{{ template "denma-icon" "image-outline" }}<span>{{ .L.T "menu.media" }}</span></a>
 		</li>
+		<li>
+			<a href="{{ URI "/admin/hub/support" }}" {{ IsNav $p "denma.hub-support" }} data-cy="hub-support">{{ template "denma-icon" "lifebuoy" }}<span>Support</span></a>
+		</li>
 		{{- end }}
 		{{- else }}
 		<li>
@@ -178,6 +181,11 @@
 		</li>
 		{{- end }}
 
+		{{- if and DenmaHubURL (not DenmaIsHub) }}{{/* cmd/denma_support.go */}}
+		<li>
+			<a href="{{ URI "/admin/support" }}" {{ IsNav $p "denma.support" }} data-cy="support">{{ template "denma-icon" "lifebuoy" }}<span>Support</span></a>
+		</li>
+		{{- end }}
 		{{- if and DenmaHubURL (not DenmaIsHub) (Can $u "center:manage") }}
 		<li>
 			<a href="{{ URI "/admin/activity" }}" {{ IsNav $p "denma.activity" }} data-cy="activity">{{ template "denma-icon" "history" }}<span>Activity</span></a>

@@ -1,0 +1,29 @@
+{{/* denma: support requests' shared pieces (cmd/denma_support.go). */}}
+
+{{/* A request's status, as a badge. */}}
+{{ define "denma-support-status" -}}
+{{- if eq .Status "closed" }}<span class="badge small" data-variant="secondary" data-testid="support-status">Closed</span>
+{{- else if eq .Status "answered" }}<span class="badge small" data-variant="success" data-testid="support-status">Answered</span>
+{{- else }}<span class="badge small" data-variant="warning" data-testid="support-status">Waiting for an answer</span>{{ end }}
+{{- end }}
+
+{{/* A message's screenshots: chosen or pasted. */}}
+{{ define "denma-support-files" }}
+<div class="vstack gap-2 denma-support-files">
+	<div class="hstack gap-3 denma-support-pick">
+		<button type="button" class="outline small" @click="$refs.shots.click()" :disabled="files.length >= max.files">{{ Icon "image" }} <span>Add screenshots</span></button>
+		<input type="file" accept="image/png,image/jpeg" multiple hidden x-ref="shots" @change="onFiles($event.target.files); $event.target.value = ''" data-testid="support-files" />
+		<small class="text-light" x-text="`PNG or JPEG, up to ${max.files}, ${max.file_mb} MB each. You can paste one too.`"></small>
+	</div>
+	<template x-if="files.length">
+		<ul class="denma-support-thumbs">
+			<template x-for="(f, i) in files" :key="f.url">
+				<li>
+					<img :src="f.url" :alt="f.file.name" />
+					<button type="button" class="outline small" @click="removeFile(i)" :aria-label="`Remove ${f.file.name}`">{{ Icon "x" }}</button>
+				</li>
+			</template>
+		</ul>
+	</template>
+</div>
+{{ end }}

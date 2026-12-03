@@ -61,20 +61,38 @@ func (a *App) denmaMediaLimit(next echo.HandlerFunc) echo.HandlerFunc {
 					cfg.Width, cfg.Height))
 			}
 		}
-		if denmaMediaWaiting.Add(1) > denmaMediaWaitMax {
-			denmaMediaWaiting.Add(-1)
-			return echo.NewHTTPError(http.StatusServiceUnavailable, "Other images are being uploaded. Try again in a minute.")
+		release, err := denmaMediaTakeTurn(c)
+		if err != nil {
+			return err
 		}
-		select {
-		case denmaMediaTurn <- struct{}{}:
-			denmaMediaWaiting.Add(-1)
-		case <-c.Request().Context().Done():
-			denmaMediaWaiting.Add(-1)
-			return c.Request().Context().Err()
-		}
-		defer func() { <-denmaMediaTurn }()
+		defer release()
 		return next(c)
 	}
+}
+
+// denmaMediaTakeTurn waits for the turn to process images (Media's and Support's), returning what gives it back.
+func denmaMediaTakeTurn(c echo.Context) (func(), error) {
+	if denmaMediaWaiting.Add(1) > denmaMediaWaitMax {
+		denmaMediaWaiting.Add(-1)
+		return nil, echo.NewHTTPError(http.StatusServiceUnavailable, "Other images are being uploaded. Try again in a minute.")
+	}
+	select {
+	case denmaMediaTurn <- struct{}{}:
+		denmaMediaWaiting.Add(-1)
+	case <-c.Request().Context().Done():
+		denmaMediaWaiting.Add(-1)
+		return nil, c.Request().Context().Err()
+	}
+	return func() { <-denmaMediaTurn }, nil
+}
+
+// denmaMediaTooLarge is why an image is too large to process, or "".
+func denmaMediaTooLarge(b []byte) string {
+	cfg, format, err := image.DecodeConfig(bytes.NewReader(b))
+	if err != nil || denmaDecodeSize(cfg, format == "jpeg" && denmaJPEGProgressive(b)) <= denmaMediaMaxDecode {
+		return ""
+	}
+	return fmt.Sprintf("is %d x %d pixels, too large to process. Make it smaller (say, 4000 px on its longer side)", cfg.Width, cfg.Height)
 }
 
 // denmaDecodeSize is about how much memory decoding an image takes (its pixels, imaging's RGBA copy, and a progressive JPEG's coefficients).

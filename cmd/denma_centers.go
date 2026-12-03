@@ -472,12 +472,13 @@ func denmaHubPath(p string) bool {
 func denmaCenterContent(p string) bool {
 	for _, pre := range []string{
 		"/admin/lists", "/admin/subscribers", "/admin/campaigns", "/admin/templates",
-		"/admin/calendar", "/admin/automations", "/admin/center",
+		"/admin/calendar", "/admin/automations", "/admin/center", "/admin/support",
 		"/admin/analytics/audience", "/admin/analytics/campaigns", "/admin/analytics/automations", "/admin/analytics/complaints",
 		"/api/lists", "/api/subscribers", "/api/campaigns", "/api/templates",
 		"/api/import", "/api/bounces", "/api/tx", "/api/public", "/api/dashboard",
 		"/api/denma/automations", "/api/denma/center", "/api/denma/search", "/api/denma/stats", "/api/denma/tags",
 		"/api/denma/campaigns", "/api/denma/subscribers", "/api/denma/send-hours", "/api/denma/versions", "/api/denma/editing",
+		"/api/denma/support",
 	} {
 		if p == pre || strings.HasPrefix(p, pre+"/") {
 			return true
@@ -536,6 +537,9 @@ func denmaInitRegistry(db *sqlx.DB) error {
 		return err
 	}
 	if err := denmaInitHubSignup(db); err != nil { // cmd/denma_hubsignup.go
+		return err
+	}
+	if err := denmaInitSupport(db); err != nil { // cmd/denma_support.go
 		return err
 	}
 	denmaInitTrigram(db)    // cmd/denma_trgm.go

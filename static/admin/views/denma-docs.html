@@ -30,6 +30,7 @@
 		{{- with $d.Prev }}<a href="{{ URI "/docs" }}/{{ .Slug }}" rel="prev">{{ Icon "chevron-left" }} <span>{{ .Title }}</span></a>{{ else }}<span></span>{{ end }}
 		{{- with $d.Next }}<a href="{{ URI "/docs" }}/{{ .Slug }}" rel="next"><span>{{ .Title }}</span> {{ Icon "chevron-right" }}</a>{{ end }}
 	</nav>
+	{{ template "denma-docs-ask" (dict "D" $d "From" (print "/docs/" .Slug)) }}
 {{- else }}
 	<header class="row page-header">
 		<div class="col-12">
@@ -50,6 +51,7 @@
 		</ul>
 	</section>
 	{{- end }}
+	{{ template "denma-docs-ask" (dict "D" $d "From" "/docs") }}
 {{- end }}
 </section>
 

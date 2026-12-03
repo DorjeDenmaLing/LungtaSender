@@ -11,6 +11,9 @@
 	<li class="denma-menu-place">Docs</li>
 	<li><a href="{{ URI "/admin" }}" data-testid="docs-back">{{ template "denma-icon" "arrow-left" }}<span>Back to {{ .SiteName }}</span></a></li>
 	<li><a href="{{ URI "/docs" }}"{{ if not .Data.Doc }} aria-current="page"{{ end }}>{{ template "denma-icon" "help-circle-outline" }}<span>Contents</span></a></li>
+	{{- if and .Data.InCenter .Data.Writes }}
+	<li><a href="{{ URI "/admin/support/new" }}?from=/docs{{ with .Data.Doc }}/{{ .Slug }}{{ end }}" data-testid="docs-ask">{{ template "denma-icon" "lifebuoy" }}<span>Ask for help</span></a></li>
+	{{- end }}
 	{{- range .Data.Sections }}
 	<li>
 		<details open>
@@ -24,6 +27,13 @@
 	</li>
 	{{- end }}
 </ul>
+{{ end }}
+
+{{/* At the end of a page and the contents: asking the superadmins (cmd/denma_support.go), for a center's users. */}}
+{{ define "denma-docs-ask" }}
+{{- if and .D.InCenter .D.Writes }}
+<p class="denma-docs-ask" data-testid="docs-ask-end">{{ Icon "help-circle" }} Still stuck? <a href="{{ URI "/admin/support/new" }}?from={{ .From }}">Ask for help</a> from the hub's superadmins.</p>
+{{- end }}
 {{ end }}
 
 {{/* A page's level, as a badge. */}}
