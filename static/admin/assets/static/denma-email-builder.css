@@ -83,6 +83,12 @@
   .sidebar .MuiDrawer-paper > .MuiBox-root {
     width: 100% !important;
   }
+
+  /* A chosen block's buttons, inside its left edge, over the blocks below it. */
+  .denma-tune-menu {
+    left: 4px !important;
+    z-index: 1;
+  }
 }
 
 /* Rich text typed in a Text or Heading block: as the e-mail shows it. */

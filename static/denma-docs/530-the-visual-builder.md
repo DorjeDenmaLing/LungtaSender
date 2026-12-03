@@ -26,8 +26,10 @@ Hover between two blocks and choose **+** to add one:
 
 Choose a block to change it. Its settings open beside the e-mail: colours, font, alignment, spacing, and what's particular to it, such as a button's link. Each block has buttons to move it up or down, copy it or delete it.
 
+To move a block further, drag it by its top button, with the mouse or a finger. A blue line shows where it will go. Press Escape to stop without moving it. A block moves within the box or column it's in.
+
 ::: note
-On a phone, a block's settings open over the e-mail when you tap it. The button at the top right closes them.
+On a phone, a block's settings open over the e-mail when you tap it. The button at the top right closes them, and shows the block's buttons.
 :::
 
 ## Writing text
