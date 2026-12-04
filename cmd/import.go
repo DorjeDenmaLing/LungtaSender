@@ -139,6 +139,9 @@ func (a *App) ImportSubscribers(c echo.Context) error {
 
 	// Start the importer session.
 	opt.Filename = file.Filename
+	if ok, err := a.denmaImportMailchimp(c, opt, upload); ok { // denma: a Mailchimp export, file by file (cmd/denma_mailchimp.go)
+		return err
+	}
 	if err := a.denmaImportStart(c, &opt); err != nil { // denma: its own options, recorded (cmd/denma_imports.go)
 		return err
 	}

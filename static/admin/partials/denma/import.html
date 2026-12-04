@@ -19,7 +19,37 @@
 				<p x-show="denmaPrev.encoding" data-testid="preview-encoding">
 					The file isn't UTF-8. It's read as <span x-text="denmaPrev.encoding"></span><span x-show="denmaPrev.encoding === 'Windows-1252'"> (what Excel on Windows saves as CSV)</span>: check that the names below look right.
 				</p>
-				<p>
+				<template x-if="denmaPrev.mailchimp">
+					<div data-testid="preview-mailchimp">
+						<p>A Mailchimp export: each of its files is imported as what it holds, those blocklisted first.</p>
+						<div class="table-wrapper">
+							<table>
+								<thead><tr><th>File</th><th>Imported as</th><th class="align-right">To import</th><th class="align-right">New</th><th class="align-right">Already in the center</th></tr></thead>
+								<tbody>
+									<template x-for="f in denmaPrev.mailchimp.files" :key="f.file">
+										<tr data-testid="preview-mailchimp-file" :data-kind="f.kind">
+											<td data-label="File">
+												<span x-text="f.file"></span>
+												<template x-if="f.error"><small class="text-danger"> <span x-text="f.error"></span></small></template>
+												<template x-if="f.stops_at"><small class="text-danger"> Line <span x-text="f.stops_at"></span> can't be read, so this file's import stops there.</small></template>
+												<template x-if="f.problem_count && !f.stops_at"><small class="text-light"> <span x-text="denmaN(f.problem_count)"></span> lines skipped.</small></template>
+											</td>
+											<td data-label="Imported as" x-text="denmaMCKind(f)"></td>
+											<td class="align-right" data-label="To import" x-text="denmaN(f.valid)"></td>
+											<td class="align-right" data-label="New" x-text="denmaN(f.new)"></td>
+											<td class="align-right" data-label="Already in the center" x-text="denmaN(f.existing)"></td>
+										</tr>
+									</template>
+								</tbody>
+							</table>
+						</div>
+						<template x-if="denmaPrev.mailchimp.skipped.length">
+							<p class="text-light" data-testid="preview-mailchimp-skipped">Not imported, as they hold archived contacts: <span x-text="denmaPrev.mailchimp.skipped.join(', ')"></span>.</p>
+						</template>
+						<p class="text-light">Mailchimp's own columns are kept in each contact's attributes, named <code>mailchimp_…</code>. The rest of this preview is about <strong x-text="denmaPrev.file"></strong>.</p>
+					</div>
+				</template>
+				<p x-show="!denmaPrev.mailchimp">
 					Columns used:
 					<template x-for="c in denmaPrev.columns" :key="c"><code class="denma-tag" x-text="c"></code></template>
 					<template x-if="!denmaPrev.columns.length"><em>none</em></template>
@@ -188,6 +218,12 @@
 
 {{/* The import's own options (cmd/denma_imports.go), after its lists. */}}
 {{ define "denma-import-options" -}}
+<div class="denma-import-options">
+	<label data-field>
+		<input type="checkbox" role="switch" x-model="form.denmaNamesFromAddress" data-testid="import-names-from-address" /> <span>Name contacts without a name from their address</span>
+		<small data-hint>jane.doe@… becomes Jane Doe. Off: they're added without a name.</small>
+	</label>
+</div>
 <template x-if="form.mode === 'blocklist'">
 	<div class="denma-import-options">
 		<label data-field>
@@ -208,7 +244,7 @@
 			<small data-hint x-text="denmaAutosHint()"></small>
 		</label>
 		<label data-field>
-			<input type="checkbox" role="switch" x-model="form.denmaKeepConsent" data-testid="import-consent" /> Keep the consent dates in the file
+			<input type="checkbox" role="switch" x-model="form.denmaKeepConsent" data-testid="import-consent" /> <span>Keep the consent dates in the file</span>
 			<small data-hint>Each row's <code>consent_at</code> and <code>consent_source</code> attributes become their consent record (see Consent records below).</small>
 		</label>
 	</div>
@@ -218,9 +254,11 @@
 {{/* The instructions' note on tags. */}}
 {{ define "denma-import-help" -}}
 <h6 aria-level="3">Names</h6>
-<p class="text-light">Instead of <code>name</code>, a file can have <code>first_name</code> and <code>last_name</code> columns. A name alone is split at its first space.</p>
+<p class="text-light">Instead of <code>name</code>, a file can have <code>first_name</code> and <code>last_name</code> columns. A name alone is split at its first space. A row without a name is added without one, unless "Name contacts without a name from their address" is on.</p>
 <h6 aria-level="3">Tags</h6>
 <p class="text-light">Give tags in the attributes, as a list: <code>"{""tags"": [""volunteer"", ""donor""]}"</code>. A tag the center doesn't have is left out, unless you choose to add it in the preview.</p>
 <h6 aria-level="3">Consent records</h6>
-<p class="text-light">With "Keep the consent dates in the file", give when and how each person agreed in the attributes: <code>"{""consent_at"": ""2019-03-04 15:22:10"", ""consent_source"": ""Mailchimp sign-up form""}"</code>. A date without a time zone is read as UTC. Other columns, like Mailchimp's <code>OPTIN_TIME</code>, aren't read.</p>
+<p class="text-light">With "Keep the consent dates in the file", give when and how each person agreed in the attributes: <code>"{""consent_at"": ""2019-03-04 15:22:10"", ""consent_source"": ""Mailchimp sign-up form""}"</code>. A date without a time zone is read as UTC.</p>
+<h6 aria-level="3">Mailchimp</h6>
+<p class="text-light">A Mailchimp audience export is read as Mailchimp saves it: upload its ZIP, or one of its CSV files. Its subscribed contacts go on the lists you choose; its unsubscribed contacts are recorded as having unsubscribed themselves, and its cleaned contacts as bounced, each dated as in Mailchimp. Their consent dates are Mailchimp's opt-in dates.</p>
 {{- end }}

@@ -18,7 +18,7 @@ A template tag is written between `{{` and `}}`. As each e-mail is sent, the tag
 
 In the [visual builder](/docs/the-visual-builder), **Insert their name** puts in their first name or their full name.
 
-Someone who gave no name is named from their e-mail address, so their "first name" may be part of it. Check your contacts' names before greeting people by name.
+Someone who gave no name may be named from their e-mail address, so their "first name" may be part of it, or have no name, so nothing is written. Check your contacts' names before greeting people by name.
 
 ## Your center and the campaign
 

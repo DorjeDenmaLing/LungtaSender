@@ -53,7 +53,7 @@ type denmaImportPreview struct {
 	Valid      int `json:"valid"`       // rows with an address the import takes
 	Addresses  int `json:"addresses"`   // different addresses among them
 	Duplicates int `json:"duplicates"`  // rows repeating an earlier row's address
-	NoName     int `json:"no_name"`     // rows without a name, named from their address
+	NoName     int `json:"no_name"`     // rows without a name: none, or named from their address
 	BadAttribs int `json:"bad_attribs"` // rows whose attributes aren't a JSON object: imported without
 	StopsAt    int `json:"stops_at"`    // a line the CSV can't be read past (the import stops there), or 0
 
@@ -75,6 +75,8 @@ type denmaImportPreview struct {
 	Automations []string             `json:"automations"` // the automations it would start
 	Consent     *denmaImportConsents `json:"consent"`     // the consent records it keeps
 	BlockDates  *denmaImportDates    `json:"block_dates"` // a blocklist import's dates
+
+	Mailchimp *denmaMCPreview `json:"mailchimp"` // a Mailchimp export's files (cmd/denma_mailchimp.go), or nil
 }
 
 type denmaImportProblem struct {
@@ -197,6 +199,18 @@ func (a *App) DenmaImportPreview(c echo.Context) error {
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, a.i18n.Ts("import.invalidFile", "error", err.Error()))
 	}
+	parts, skipped, err := denmaMailchimpParts(f, info.Size(), upload)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
+	}
+	if parts != nil {
+		p, err := a.denmaMailchimpPreview(ctx, parts, skipped, opt, listIDs)
+		if err != nil {
+			return err
+		}
+		p.Token, p.CanAddTags = token, user.HasPerm("subscribers:manage")
+		return c.JSON(http.StatusOK, okResp{p})
+	}
 	name, open, err := denmaImportOpen(f, info.Size(), upload)
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
@@ -205,7 +219,7 @@ func (a *App) DenmaImportPreview(c echo.Context) error {
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, denmaImportReadError(name, err))
 	}
-	p, addrs, entries := denmaReadImport(ctx, r, rune(opt.Delim[0]), a.importer.ValidateFields)
+	p, addrs, entries := denmaReadImport(ctx, r, rune(opt.Delim[0]), a.denmaImportValidate(opt))
 	r.Close()
 	if err := ctx.Err(); err != nil {
 		return err
@@ -215,12 +229,21 @@ func (a *App) DenmaImportPreview(c echo.Context) error {
 	if p.Error != "" || len(addrs) == 0 {
 		return c.JSON(http.StatusOK, okResp{p})
 	}
-	if err := a.denmaImportCenter(&p, addrs, entries, listIDs); err != nil {
+	if err := a.denmaPreviewCenter(&p, addrs, entries, opt, listIDs); err != nil {
+		return err
+	}
+	return c.JSON(http.StatusOK, okResp{p})
+}
+
+// denmaPreviewCenter fills in what the import of a file's addresses would do in the center.
+func (a *App) denmaPreviewCenter(p *denmaImportPreview, addrs []string, entries map[string]*denmaImportEntry, opt subimporter.SessionOpt, listIDs []int) error {
+	var err error
+	if err := a.denmaImportCenter(p, addrs, entries, listIDs); err != nil {
 		a.log.Printf("denma: error previewing an import: %v", err)
 		return echo.NewHTTPError(http.StatusInternalServerError, "Error checking the file against the center.")
 	}
 	if opt.Mode == subimporter.ModeBlocklist && opt.DenmaBlockReason != "" {
-		if err := a.denmaImportDatesPreview(&p, addrs, entries, opt.DenmaBlockReason); err != nil {
+		if err := a.denmaImportDatesPreview(p, addrs, entries, opt.DenmaBlockReason); err != nil {
 			a.log.Printf("denma: error previewing an import's dates: %v", err)
 			return echo.NewHTTPError(http.StatusInternalServerError, "Error checking the file against the center.")
 		}
@@ -238,13 +261,25 @@ func (a *App) DenmaImportPreview(c echo.Context) error {
 			return echo.NewHTTPError(http.StatusInternalServerError, "Error checking the file against the center.")
 		}
 		if opt.DenmaConsent {
-			if err := a.denmaImportConsentsPreview(&p, addrs, entries, opt.OverwriteUserInfo); err != nil {
+			if err := a.denmaImportConsentsPreview(p, addrs, entries, opt.OverwriteUserInfo); err != nil {
 				a.log.Printf("denma: error previewing an import's consent records: %v", err)
 				return echo.NewHTTPError(http.StatusInternalServerError, "Error checking the file against the center.")
 			}
 		}
 	}
-	return c.JSON(http.StatusOK, okResp{p})
+	return nil
+}
+
+// denmaImportValidate validates a row as the import does, naming one without a name from its address only if asked.
+func (a *App) denmaImportValidate(opt subimporter.SessionOpt) func(subimporter.SubReq) (subimporter.SubReq, error) {
+	return func(s subimporter.SubReq) (subimporter.SubReq, error) {
+		named := strings.TrimSpace(s.Name) != ""
+		s, err := a.importer.ValidateFields(s)
+		if err == nil && !named && !opt.DenmaNamesFromAddress {
+			s.Name = ""
+		}
+		return s, err
+	}
 }
 
 // errDenmaOverLimit is a file in a ZIP that's over denmaMaxBody.
@@ -321,8 +356,7 @@ type denmaImportEntry struct {
 
 // denmaReadImport reads a CSV as the importer does: the file's preview, its addresses, what each gives.
 func denmaReadImport(ctx context.Context, r io.Reader, delim rune, validate func(subimporter.SubReq) (subimporter.SubReq, error)) (denmaImportPreview, []string, map[string]*denmaImportEntry) {
-	p := denmaImportPreview{Columns: []string{}, Ignored: []string{}, Problems: []denmaImportProblem{},
-		Attribs: []denmaImportAttrib{}, Sample: []denmaImportRow{}, Lists: []denmaImportListInfo{}, Tags: []denmaImportTag{}, Automations: []string{}}
+	p := denmaNewPreview()
 	rd := csv.NewReader(r)
 	rd.Comma = delim
 
@@ -484,6 +518,12 @@ func denmaReadImport(ctx context.Context, r io.Reader, delim rune, validate func
 		return p.Tags[i].Tag < p.Tags[j].Tag
 	})
 	return p, addrs, entries
+}
+
+// denmaNewPreview is an empty preview.
+func denmaNewPreview() denmaImportPreview {
+	return denmaImportPreview{Columns: []string{}, Ignored: []string{}, Problems: []denmaImportProblem{},
+		Attribs: []denmaImportAttrib{}, Sample: []denmaImportRow{}, Lists: []denmaImportListInfo{}, Tags: []denmaImportTag{}, Automations: []string{}}
 }
 
 func denmaIsImportColumn(h string) bool {

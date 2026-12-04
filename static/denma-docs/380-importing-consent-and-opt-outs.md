@@ -2,19 +2,19 @@
 title: Importing consent and opt-outs
 section: Contacts
 level: advanced
-summary: Bring over when people agreed, and who unsubscribed or bounced, from another system such as Mailchimp.
+summary: Bring over when people agreed, and who unsubscribed or bounced, from another system.
 where: /admin/subscribers/import Contacts → Import
 needs: subscribers:import
 ---
 
-Moving from another system, you bring its history too: when each person agreed, and who unsubscribed or bounced there. Your center then treats them as if it had happened here. Start with [importing contacts](/docs/importing-contacts).
+Moving from another system, you bring its history too: when each person agreed, and who unsubscribed or bounced there. Your center then treats them as if it had happened here. Start with [importing contacts](/docs/importing-contacts). From Mailchimp, see [importing from Mailchimp](/docs/importing-from-mailchimp) instead: its export is read as it is.
 
 ## Keeping the consent dates
 
 When people subscribed elsewhere, that system knew when and how. An import can keep it as their consent record.
 
 1. Put each person's `consent_at` and `consent_source` in the `attributes` column: `"{""consent_at"": ""2019-03-04 15:22:10"", ""consent_source"": ""Mailchimp sign-up form""}"`.
-2. On the import page, turn on **Keep the consent dates in the file**.
+2. On the import page, leave [[ui "Keep the consent dates in the file"]] on, as it is to start with.
 3. Check the preview's *Consent records*: how many keep theirs, and why the rest don't.
 
 A record is kept only when it's good:
@@ -25,7 +25,7 @@ A record is kept only when it's good:
 
 A row without a good record is still imported, without one. Someone who already has a consent record keeps theirs. Someone you already have, without one, gets the file's only if [[ui import.overwriteUserInfo]] is on.
 
-Your center notes which import each record came from. Other columns, such as Mailchimp's `OPTIN_TIME`, aren't read: put the date in the attributes.
+Your center notes which import each record came from. Other columns aren't read: put the date in the attributes. A Mailchimp export needs none of this: see [importing from Mailchimp](/docs/importing-from-mailchimp).
 
 ::: warn
 A consent record says the person agreed. Keep only dates the other system really recorded.

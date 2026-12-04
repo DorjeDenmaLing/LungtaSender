@@ -24,7 +24,9 @@ A CSV file, or a ZIP holding one, of up to [[limit request_max_mb]] MB, with a h
 | `first_name` and `last_name` | Or a single `name`, split at its first space |
 | `attributes` | Optional: other details as JSON, with its quotes doubled |
 
-Give tags in the attributes, as a list: `"{""tags"": [""volunteer"", ""donor""]}"`. Other columns are ignored. A row with no name is named from its address: jane.doe@… becomes Jane Doe.
+A Mailchimp export is read as Mailchimp saves it: see [importing from Mailchimp](/docs/importing-from-mailchimp).
+
+Give tags in the attributes, as a list: `"{""tags"": [""volunteer"", ""donor""]}"`. Other columns are ignored. A row with no name is added without one, unless you turn on [[ui "Name contacts without a name from their address"]]: jane.doe@… then becomes Jane Doe.
 
 Files saved by Excel on Windows are read too. The preview says so: check that the names look right. If your file separates columns with semicolons, as Excel does in some languages, type `;` in [[ui import.csvDelim]].
 
@@ -65,7 +67,7 @@ Nobody is subscribed against their wishes:
 
 ## Contacts you already have
 
-- [[ui import.overwriteUserInfo]], when on, gives them the file's names and attributes in place of theirs: attributes the file doesn't have are lost, and a row with no name gets one made from the address. They keep their own tags, get the file's too, and keep their consent record. When off, their details stay as they are.
+- [[ui import.overwriteUserInfo]], when on, gives them the file's names and attributes in place of theirs: attributes the file doesn't have are lost. A row with no name leaves theirs as it is, unless it's named from its address. They keep their own tags, get the file's too, and keep their consent record. When off, their details stay as they are.
 - [[ui import.overwriteSubStatus]], when on, sets their status on the lists to the one you chose, even turning confirmed into unconfirmed. It would subscribe again those who unsubscribed from a list, unless they're blocklisted; the preview warns you.
 
 ## Automations

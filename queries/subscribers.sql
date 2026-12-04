@@ -120,7 +120,8 @@ WITH sub AS (
     VALUES($1, $2, $3, $4, 'enabled')
     ON CONFLICT (email)
     DO UPDATE SET
-        name=(CASE WHEN $7 THEN $3 ELSE s.name END),
+        -- denma. A row without a name leaves theirs (cmd/denma_mailchimp.go).
+        name=(CASE WHEN $7 AND $3 <> '' THEN $3 ELSE s.name END),
         attribs=(CASE WHEN $7 THEN $4 ELSE s.attribs END),
         updated_at=NOW()
     RETURNING uuid, id, status

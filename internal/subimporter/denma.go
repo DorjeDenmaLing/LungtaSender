@@ -28,10 +28,13 @@ func init() {
 	csvHeaders["last_name"] = true
 }
 
-// denmaImportNames gives sub the row's first and last names, if it has them (denma_keep_names).
-func denmaImportNames(sub SubReq, row map[string]string) SubReq {
+// denmaImportNames gives sub the row's first and last names, if it has them (denma_keep_names), and no name if it has none, unless named from the address.
+func (s *Session) denmaImportNames(sub SubReq, row map[string]string) SubReq {
 	first, last := strings.Join(strings.Fields(row["first_name"]), " "), strings.Join(strings.Fields(row["last_name"]), " ")
 	if first == "" && last == "" {
+		if strings.TrimSpace(row["name"]) == "" && !s.opt.DenmaNamesFromAddress {
+			sub.Name = ""
+		}
 		return sub
 	}
 	sub.Name = strings.TrimSpace(first + " " + last)
@@ -44,10 +47,11 @@ func denmaImportNames(sub SubReq, row map[string]string) SubReq {
 
 // DenmaImportOpt is an import's own options (cmd/denma_imports.go), and its number in denma_imports.
 type DenmaImportOpt struct {
-	DenmaAutomations bool   `json:"run_automations"`  // its joins and tags start automations
-	DenmaConsent     bool   `json:"keep_consent"`     // it keeps the file's consent records
-	DenmaBlockReason string `json:"blocklist_reason"` // why a blocklist import blocklists them
-	DenmaImportID    int    `json:"-"`
+	DenmaAutomations      bool   `json:"run_automations"`    // its joins and tags start automations
+	DenmaConsent          bool   `json:"keep_consent"`       // it keeps the file's consent records
+	DenmaBlockReason      string `json:"blocklist_reason"`   // why a blocklist import blocklists them
+	DenmaNamesFromAddress bool   `json:"names_from_address"` // a row without a name is named from its address
+	DenmaImportID         int    `json:"-"`
 }
 
 // denmaBegin begins a batch's transaction, with the import's number (denma.import_id).

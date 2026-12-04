@@ -17,8 +17,9 @@ export function denmaImportPreview() {
 
     denmaInitPreview() {
       this.form.denmaRunAutos = false;
-      this.form.denmaKeepConsent = false;
+      this.form.denmaKeepConsent = true;
       this.form.denmaBlockReason = '';
+      this.form.denmaNamesFromAddress = false;
       this.$watch('form', () => {
         clearTimeout(this.denmaPrevTimer);
         this.denmaPrevTimer = setTimeout(() => this.denmaPreview(), 300);
@@ -32,7 +33,7 @@ export function denmaImportPreview() {
         return '';
       }
       return JSON.stringify([f.file.name, f.file.size, f.file.lastModified, f.mode, f.subStatus, f.delim,
-        f.lists.map((l) => l.id).sort(), f.overwriteUserInfo, f.overwriteSubStatus, f.denmaRunAutos, f.denmaKeepConsent, f.denmaBlockReason]);
+        f.lists.map((l) => l.id).sort(), f.overwriteUserInfo, f.overwriteSubStatus, f.denmaRunAutos, f.denmaKeepConsent, f.denmaBlockReason, f.denmaNamesFromAddress]);
     },
 
     async denmaPreview() {
@@ -121,6 +122,7 @@ export function denmaImportPreview() {
         run_automations: sub && !!this.form.denmaRunAutos,
         keep_consent: sub && !!this.form.denmaKeepConsent,
         blocklist_reason: sub ? '' : (this.form.denmaBlockReason || ''),
+        names_from_address: !!this.form.denmaNamesFromAddress,
       };
     },
 
@@ -170,6 +172,20 @@ export function denmaImportPreview() {
       return true;
     },
 
+    // How a Mailchimp export's file is imported.
+    denmaMCKind(f) {
+      const d = f.block_dates;
+      const dated = d && d.undated ? ` (${this.denmaN(d.undated)} dated today)` : '';
+      switch (f.kind) {
+        case 'unsubscribed':
+          return `Unsubscribed themselves${dated}`;
+        case 'cleaned':
+          return `Bounced${dated}`;
+        default:
+          return 'Subscribed to the lists chosen';
+      }
+    },
+
     denmaN(n) {
       return u.formatNumber(n || 0);
     },
@@ -199,11 +215,19 @@ export function denmaImportPreview() {
           w.push('To keep the file\'s consent_at and consent_source as their consent record, turn on "Keep the consent dates in the file".');
         }
       }
-      if (p.no_name) {
+      if (p.no_name && f.denmaNamesFromAddress) {
         w.push(`${n(p.no_name)} ${p.no_name === 1 ? 'row has' : 'rows have'} no name, so they're named from their address (jane.doe@… becomes Jane Doe).`);
       }
       if (p.duplicates) {
         w.push(`${n(p.duplicates)} ${p.duplicates === 1 ? 'row repeats' : 'rows repeat'} an earlier row's address: each is imported in turn, so the last one's details win if "Update names and attributes" is on.`);
+      }
+      if (p.mailchimp) {
+        p.mailchimp.files.filter((x) => x.block_dates && x.block_dates.kept).forEach((x) => {
+          w.push(`${x.file}: ${n(x.block_dates.kept)} already in the center consented here after they unsubscribed in Mailchimp: they're left as they are.`);
+        });
+        p.mailchimp.files.filter((x) => x.kind !== 'subscribed' && x.existing).forEach((x) => {
+          w.push(`${x.file}: ${n(x.existing)} already in the center are only blocklisted: their names, attributes and tags aren't changed.`);
+        });
       }
       if (f.mode === 'blocklist') {
         const d = p.block_dates;

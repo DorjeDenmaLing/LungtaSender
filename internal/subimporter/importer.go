@@ -87,6 +87,7 @@ type Session struct {
 	log      *log.Logger
 
 	denmaFailed bool // denma: its file failed; Start ends without finishing (denma.go)
+	denmaPass        // denma: one of an import's files (denma_mailchimp.go)
 
 	opt SessionOpt
 }
@@ -351,7 +352,9 @@ func (s *Session) Start() {
 
 	// Queue's closed and there's nothing left to commit.
 	if cur == 0 {
-		s.denmaAfterImport(started) // denma
+		if s.denmaPassEnd(started) { // denma: more files follow (denma_mailchimp.go)
+			return
+		}
 		s.im.setStatus(StatusFinished)
 		s.log.Printf("imported finished")
 		if _, err := s.im.opt.UpdateListDateStmt.Exec(pq.Array(listIDs)); err != nil {
@@ -371,7 +374,9 @@ func (s *Session) Start() {
 	}
 
 	s.im.incrementImportCount(cur)
-	s.denmaAfterImport(started) // denma
+	if s.denmaPassEnd(started) { // denma: more files follow (denma_mailchimp.go)
+		return
+	}
 	s.im.setStatus(StatusFinished)
 	s.log.Printf("imported finished")
 	if _, err := s.im.opt.UpdateListDateStmt.Exec(pq.Array(listIDs)); err != nil {
@@ -511,7 +516,7 @@ func (s *Session) LoadCSV(srcPath string, delim rune) error {
 
 	// Exclude the header from count.
 	s.im.Lock()
-	s.im.status.Total = numLines - 1
+	s.im.status.Total = s.denmaTotalOf(numLines - 1) // denma: all its files' (denma_mailchimp.go)
 	s.im.Unlock()
 
 	// Rewind, now that we've done a linecount on the same handler.
@@ -601,7 +606,7 @@ func (s *Session) LoadCSV(srcPath string, delim rune) error {
 				sub.Attribs = attribs
 			}
 		}
-		sub = denmaImportNames(sub, row) // denma: first and last names (denma.go)
+		sub = s.denmaImportNames(sub, row) // denma: first and last names (denma.go)
 
 		// Send the subscriber to the queue.
 		s.subQueue <- sub
