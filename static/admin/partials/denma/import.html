@@ -251,14 +251,11 @@
 </template>
 {{- end }}
 
-{{/* The instructions' note on tags. */}}
+{{/* The link to the import's docs, below the form. */}}
 {{ define "denma-import-help" -}}
-<h6 aria-level="3">Names</h6>
-<p class="text-light">Instead of <code>name</code>, a file can have <code>first_name</code> and <code>last_name</code> columns. A name alone is split at its first space. A row without a name is added without one, unless "Name contacts without a name from their address" is on.</p>
-<h6 aria-level="3">Tags</h6>
-<p class="text-light">Give tags in the attributes, as a list: <code>"{""tags"": [""volunteer"", ""donor""]}"</code>. A tag the center doesn't have is left out, unless you choose to add it in the preview.</p>
-<h6 aria-level="3">Consent records</h6>
-<p class="text-light">With "Keep the consent dates in the file", give when and how each person agreed in the attributes: <code>"{""consent_at"": ""2019-03-04 15:22:10"", ""consent_source"": ""Mailchimp sign-up form""}"</code>. A date without a time zone is read as UTC.</p>
-<h6 aria-level="3">Mailchimp</h6>
-<p class="text-light">A Mailchimp audience export is read as Mailchimp saves it: upload its ZIP, or one of its CSV files. Its subscribed contacts go on the lists you choose; its unsubscribed contacts are recorded as having unsubscribed themselves, and its cleaned contacts as bounced, each dated as in Mailchimp. Their consent dates are Mailchimp's opt-in dates.</p>
+<p class="text-light mt-6" data-testid="import-docs">
+	<a href="{{ URI "/docs/importing-contacts" }}">{{ Icon "link-2" }} How to make the file, and what the import does</a>
+	· <a href="{{ URI "/docs/importing-from-mailchimp" }}">From Mailchimp</a>
+	· <a href="{{ URI "/docs/importing-consent-and-opt-outs" }}">Consent and opt-outs</a>
+</p>
 {{- end }}

@@ -10,7 +10,6 @@
   "dashboard.orphanSubs": "On no list",
   "forms.noPublicLists": "No public double opt-in lists to make a form for.",
   "import.csvDelimHelp": "A comma unless given.",
-  "import.instructionsHelp": "A CSV file, or a ZIP holding one, with these columns. attributes is optional: JSON, with its quotes doubled.",
   "import.overwriteUserInfo": "Update names and attributes",
   "import.overwriteUserInfoHelp": "Of contacts already here.",
   "import.overwriteSubStatusHelp": "Of their subscriptions already here.",

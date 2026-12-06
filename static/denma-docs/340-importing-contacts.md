@@ -24,11 +24,19 @@ A CSV file, or a ZIP holding one, of up to [[limit request_max_mb]] MB, with a h
 | `first_name` and `last_name` | Or a single `name`, split at its first space |
 | `attributes` | Optional: other details as JSON, with its quotes doubled |
 
-A Mailchimp export is read as Mailchimp saves it: see [importing from Mailchimp](/docs/importing-from-mailchimp).
+For example:
 
-Give tags in the attributes, as a list: `"{""tags"": [""volunteer"", ""donor""]}"`. Other columns are ignored. A row with no name is added without one, unless you turn on [[ui "Name contacts without a name from their address"]]: jane.doe@… then becomes Jane Doe.
+```
+email,first_name,last_name,attributes
+jane@example.org,Jane,Doe,"{""city"": ""Halifax"", ""tags"": [""volunteer""]}"
+sam@example.org,Sam,Lee,
+```
+
+Tags go in the attributes, as a list, like Jane's. Other columns are ignored. A row with no name is added without one, unless you turn on [[ui "Name contacts without a name from their address"]]: jane.doe@… then becomes Jane Doe.
 
 Files saved by Excel on Windows are read too. The preview says so: check that the names look right. If your file separates columns with semicolons, as Excel does in some languages, type `;` in [[ui import.csvDelim]].
+
+A Mailchimp export is read as Mailchimp saves it: see [importing from Mailchimp](/docs/importing-from-mailchimp).
 
 ## Importing
 
