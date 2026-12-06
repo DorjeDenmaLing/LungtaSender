@@ -18,6 +18,19 @@ const FONT_FAMILY_SCHEMA = z
     'BOOK_SERIF',
     'MONOSPACE',
     'SYSTEM_SANS',
+    'GEORGIA', // denma: more fonts
+    'VERDANA',
+    'TREBUCHET',
+    'TAHOMA',
+    'OPEN_SANS',
+    'LATO',
+    'MONTSERRAT',
+    'RALEWAY',
+    'MERRIWEATHER',
+    'LORA',
+    'PLAYFAIR',
+    'EB_GARAMOND',
+    'CORMORANT',
   ])
   .nullable()
   .optional();

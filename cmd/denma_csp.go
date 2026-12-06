@@ -5,6 +5,7 @@ package main
 import (
 	"crypto/rand"
 	"encoding/base64"
+	"mime"
 	"net/http"
 	"net/url"
 	"path"
@@ -31,12 +32,22 @@ func denmaAdminCSP(c echo.Context) string {
 	return nonce
 }
 
-// denmaHeaders gives every answer nosniff and a referrer policy, and the admin's, its API's and sign-in's no-store.
+func init() {
+	_ = mime.AddExtensionType(".woff2", "font/woff2")
+}
+
+// reDenmaFontsPath is where the hub's web fonts are served, to any origin.
+var reDenmaFontsPath = regexp.MustCompile(`^(/c/[^/]+)?/public/static/fonts/`)
+
+// denmaHeaders gives every answer nosniff and a referrer policy, the fonts any origin, and the admin's, its API's and sign-in's no-store.
 func denmaHeaders(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
 		h := c.Response().Header()
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		if reDenmaFontsPath.MatchString(c.Request().URL.Path) {
+			h.Set("Access-Control-Allow-Origin", "*")
+		}
 		if denmaNoStorePath(c.Request().URL.Path) {
 			c.Response().Before(func() { h.Set("Cache-Control", "no-store") }) // over a handler's own
 		}

@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from '@usewaypoint/email-builder';
 import { TEditorConfiguration } from './documents/editor/core';
+import { WEB_FONT_SHEETS } from './documents/blocks/helpers/fontFamily';
 import { postProcessForOutlook } from './outlook';
 
 const VIEWPORT_META = '<meta name="viewport" content="width=device-width, initial-scale=1.0">';
@@ -24,6 +25,27 @@ function injectHeadContents(html: string, contents: string) {
   }
 
   return `<head>${contents}</head>${html}`;
+}
+
+// Web fonts the e-mail uses: the root's and any block's.
+function usedWebFonts(document: TEditorConfiguration): string[] {
+  const used = new Set<string>();
+  for (const block of Object.values(document)) {
+    const data = (block as { data?: { fontFamily?: string; style?: { fontFamily?: string } } } | undefined)?.data;
+    for (const key of [data?.fontFamily, data?.style?.fontFamily]) {
+      if (key && WEB_FONT_SHEETS[key]) used.add(key);
+    }
+  }
+  return Object.keys(WEB_FONT_SHEETS).filter((key) => used.has(key));
+}
+
+// The stylesheets' links, hidden from Outlook for Windows; Safe keeps the comments.
+function fontLinks(document: TEditorConfiguration): string {
+  const links = usedWebFonts(document).map(
+    (key) => `<link rel="stylesheet" href="{{ RootURL }}/public/static/fonts/${WEB_FONT_SHEETS[key]}.css">`
+  );
+  if (links.length === 0) return '';
+  return `{{ Safe "<!--[if !mso]><!-->" }}${links.join('')}{{ Safe "<!--<![endif]-->" }}`;
 }
 
 function collectImageEmbedURLs(document: TEditorConfiguration): string[] {
@@ -68,7 +90,7 @@ export function renderHtmlWithMeta(
   const html = renderToStaticMarkup(document, options);
   const rendered = options.outlook ? postProcessForOutlook(html) : html;
   const output = applyImageEmbeds(rendered, embedURLs);
-  const head = options.outlook ? `${VIEWPORT_META}${MSO_DOCUMENT_SETTINGS}` : VIEWPORT_META;
+  const head = (options.outlook ? `${VIEWPORT_META}${MSO_DOCUMENT_SETTINGS}` : VIEWPORT_META) + fontLinks(document);
 
   return injectHeadContents(output, head);
 }

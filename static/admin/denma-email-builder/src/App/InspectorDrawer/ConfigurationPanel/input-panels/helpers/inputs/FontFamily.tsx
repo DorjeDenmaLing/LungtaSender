@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 import { MenuItem, TextField } from '@mui/material';
 
-import { FONT_FAMILIES } from '../../../../../../documents/blocks/helpers/fontFamily';
+import { FONT_FAMILIES, WEB_FONT_SHEETS } from '../../../../../../documents/blocks/helpers/fontFamily';
 
 const OPTIONS = FONT_FAMILIES.map((option) => (
   <MenuItem key={option.key} value={option.key} sx={{ fontFamily: option.value }}>
@@ -23,6 +23,7 @@ export function NullableFontFamily({ label, onChange, defaultValue }: NullablePr
       variant="standard"
       label={label}
       value={value}
+      helperText={WEB_FONT_SHEETS[value] ? 'Gmail and Outlook for Windows show a similar font.' : undefined}
       onChange={(ev) => {
         const v = ev.target.value;
         setValue(v);

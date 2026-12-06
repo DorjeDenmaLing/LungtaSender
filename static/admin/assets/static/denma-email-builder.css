@@ -1,5 +1,16 @@
 /* denma: the visual e-mail builder's Markdown bar and rich text (denma-email-builder/src/documents/blocks/Text and Heading), and phones (assets/js/denma-visual-editor.js). */
 
+/* The web fonts the builder offers (hosted by the hub, public/static/fonts). */
+@import url('../../public/static/fonts/open-sans.css');
+@import url('../../public/static/fonts/lato.css');
+@import url('../../public/static/fonts/montserrat.css');
+@import url('../../public/static/fonts/raleway.css');
+@import url('../../public/static/fonts/merriweather.css');
+@import url('../../public/static/fonts/lora.css');
+@import url('../../public/static/fonts/playfair-display.css');
+@import url('../../public/static/fonts/eb-garamond.css');
+@import url('../../public/static/fonts/cormorant.css');
+
 /* The ? at the end of the Markdown bar. */
 .denma-md-help {
   display: inline-flex;

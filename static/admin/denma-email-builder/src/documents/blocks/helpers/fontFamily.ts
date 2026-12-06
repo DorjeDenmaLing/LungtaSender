@@ -51,6 +51,71 @@ export const FONT_FAMILIES = [
     label: 'System sans',
     value: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif',
   },
+  {
+    key: 'GEORGIA',
+    label: 'Georgia',
+    value: 'Georgia, "Times New Roman", serif',
+  },
+  {
+    key: 'VERDANA',
+    label: 'Verdana',
+    value: 'Verdana, Geneva, sans-serif',
+  },
+  {
+    key: 'TREBUCHET',
+    label: 'Trebuchet MS',
+    value: '"Trebuchet MS", "Lucida Grande", "Lucida Sans Unicode", Tahoma, sans-serif',
+  },
+  {
+    key: 'TAHOMA',
+    label: 'Tahoma',
+    value: 'Tahoma, Geneva, Verdana, sans-serif',
+  },
+  {
+    key: 'OPEN_SANS',
+    label: 'Open Sans',
+    value: '"Open Sans", "Segoe UI", Roboto, Arial, sans-serif',
+  },
+  {
+    key: 'LATO',
+    label: 'Lato',
+    value: 'Lato, Calibri, "Helvetica Neue", Arial, sans-serif',
+  },
+  {
+    key: 'MONTSERRAT',
+    label: 'Montserrat',
+    value: 'Montserrat, Avenir, "Century Gothic", Verdana, sans-serif',
+  },
+  {
+    key: 'RALEWAY',
+    label: 'Raleway',
+    value: 'Raleway, "Century Gothic", Avenir, Arial, sans-serif',
+  },
+  {
+    key: 'MERRIWEATHER',
+    label: 'Merriweather',
+    value: 'Merriweather, Georgia, serif',
+  },
+  {
+    key: 'LORA',
+    label: 'Lora',
+    value: 'Lora, Georgia, "Times New Roman", serif',
+  },
+  {
+    key: 'PLAYFAIR',
+    label: 'Playfair Display',
+    value: '"Playfair Display", Didot, "Bodoni MT", Georgia, serif',
+  },
+  {
+    key: 'EB_GARAMOND',
+    label: 'EB Garamond',
+    value: '"EB Garamond", Garamond, "Times New Roman", serif',
+  },
+  {
+    key: 'CORMORANT',
+    label: 'Cormorant',
+    value: 'Cormorant, "Cormorant Garamond", Garamond, "Times New Roman", serif',
+  },
 ];
 
 export const FONT_FAMILY_NAMES = [
@@ -64,4 +129,30 @@ export const FONT_FAMILY_NAMES = [
   'BOOK_SERIF',
   'MONOSPACE',
   'SYSTEM_SANS',
+  'GEORGIA',
+  'VERDANA',
+  'TREBUCHET',
+  'TAHOMA',
+  'OPEN_SANS',
+  'LATO',
+  'MONTSERRAT',
+  'RALEWAY',
+  'MERRIWEATHER',
+  'LORA',
+  'PLAYFAIR',
+  'EB_GARAMOND',
+  'CORMORANT',
 ] as const;
+
+// Web fonts the hub hosts: the stylesheet's name under /public/static/fonts/.
+export const WEB_FONT_SHEETS: Record<string, string> = {
+  OPEN_SANS: 'open-sans',
+  LATO: 'lato',
+  MONTSERRAT: 'montserrat',
+  RALEWAY: 'raleway',
+  MERRIWEATHER: 'merriweather',
+  LORA: 'lora',
+  PLAYFAIR: 'playfair-display',
+  EB_GARAMOND: 'eb-garamond',
+  CORMORANT: 'cormorant',
+};

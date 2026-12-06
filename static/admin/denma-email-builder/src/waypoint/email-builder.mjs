@@ -112,7 +112,20 @@ var FONT_FAMILY_SCHEMA = z3.enum([
   "MODERN_SERIF",
   "BOOK_SERIF",
   "MONOSPACE",
-  "SYSTEM_SANS"
+  "SYSTEM_SANS",
+  "GEORGIA", // denma: more fonts
+  "VERDANA",
+  "TREBUCHET",
+  "TAHOMA",
+  "OPEN_SANS",
+  "LATO",
+  "MONTSERRAT",
+  "RALEWAY",
+  "MERRIWEATHER",
+  "LORA",
+  "PLAYFAIR",
+  "EB_GARAMOND",
+  "CORMORANT"
 ]).nullable().optional();
 var EmailLayoutPropsSchema = z3.object({
   backdropColor: COLOR_SCHEMA,
@@ -149,6 +162,32 @@ function getFontFamily(fontFamily) {
       return '"Nimbus Mono PS", "Courier New", "Cutive Mono", monospace';
     case "SYSTEM_SANS":
       return '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+    case "GEORGIA": // denma: more fonts
+      return 'Georgia, "Times New Roman", serif';
+    case "VERDANA":
+      return 'Verdana, Geneva, sans-serif';
+    case "TREBUCHET":
+      return '"Trebuchet MS", "Lucida Grande", "Lucida Sans Unicode", Tahoma, sans-serif';
+    case "TAHOMA":
+      return 'Tahoma, Geneva, Verdana, sans-serif';
+    case "OPEN_SANS":
+      return '"Open Sans", "Segoe UI", Roboto, Arial, sans-serif';
+    case "LATO":
+      return 'Lato, Calibri, "Helvetica Neue", Arial, sans-serif';
+    case "MONTSERRAT":
+      return 'Montserrat, Avenir, "Century Gothic", Verdana, sans-serif';
+    case "RALEWAY":
+      return 'Raleway, "Century Gothic", Avenir, Arial, sans-serif';
+    case "MERRIWEATHER":
+      return 'Merriweather, Georgia, serif';
+    case "LORA":
+      return 'Lora, Georgia, "Times New Roman", serif';
+    case "PLAYFAIR":
+      return '"Playfair Display", Didot, "Bodoni MT", Georgia, serif';
+    case "EB_GARAMOND":
+      return '"EB Garamond", Garamond, "Times New Roman", serif';
+    case "CORMORANT":
+      return 'Cormorant, "Cormorant Garamond", Garamond, "Times New Roman", serif';
   }
 }
 function getBorder({ borderColor }) {
