@@ -71,6 +71,7 @@
   /* The e-mail, full width. */
   .sidebar + .MuiStack-root {
     margin-right: 0 !important;
+    margin-left: 0 !important;
   }
 
   .sidebar + .MuiStack-root > .MuiBox-root {
@@ -92,6 +93,24 @@
   }
 
   .sidebar .MuiDrawer-paper > .MuiBox-root {
+    width: 100% !important;
+  }
+
+  /* The block list, over the e-mail. */
+  .denma-block-list {
+    width: 0 !important;
+  }
+
+  .denma-block-list .MuiDrawer-paper {
+    top: 49px !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: auto !important;
+    height: calc(100% - 49px) !important;
+    z-index: 3 !important;
+  }
+
+  .denma-block-list .MuiDrawer-paper > * {
     width: 100% !important;
   }
 

@@ -16,7 +16,7 @@ export function scrollParent(el: HTMLElement): HTMLElement {
 }
 
 // The part of win's page on screen, in its own coordinates, when it's in a frame.
-function onScreen(win: Window) {
+export function onScreen(win: Window) {
   let top = 0;
   let bottom = win.innerHeight;
   try {
@@ -32,7 +32,7 @@ function onScreen(win: Window) {
 }
 
 // scrollPage scrolls the page win is framed in by step, giving how far it moved.
-function scrollPage(win: Window, step: number) {
+export function scrollPage(win: Window, step: number) {
   try {
     if (win.parent === win) {
       return 0;

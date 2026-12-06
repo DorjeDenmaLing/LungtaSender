@@ -1,9 +1,10 @@
 import { Stack, useTheme } from '@mui/material';
-import React from 'react';
+import React, { useRef } from 'react'; // denma: useRef
 
 import { TEditorConfiguration } from '../documents/editor/core';
-import { setDocument, subscribeDocument, useInspectorDrawerOpen, useSamplesDrawerOpen } from '../documents/editor/EditorContext';
+import { setDocument, subscribeDocument, useBlockListOpen, useInspectorDrawerOpen, useSelectedMainTab } from '../documents/editor/EditorContext'; // denma: the block list
 import { renderHtmlWithMeta } from '../utils';
+import BlockList, { BLOCK_LIST_WIDTH } from './BlockList'; // denma: the block list on the left
 import InspectorDrawer, { INSPECTOR_DRAWER_WIDTH } from './InspectorDrawer';
 import TemplatePanel from './TemplatePanel';
 
@@ -33,11 +34,16 @@ export interface AppProps {
 
 export default function App(props: AppProps) {
   const inspectorDrawerOpen = useInspectorDrawerOpen();
-  const samplesDrawerOpen = useSamplesDrawerOpen();
+  const listOpen = useBlockListOpen(); // denma: the block list's margin, in the editor tab
+  const mainTab = useSelectedMainTab(); // denma
+  const blockListOpen = listOpen && mainTab === 'editor'; // denma
 
-  const marginLeftTransition = useDrawerTransition('margin-left', samplesDrawerOpen);
+  const marginLeftTransition = useDrawerTransition('margin-left', blockListOpen); // denma
   const marginRightTransition = useDrawerTransition('margin-right', inspectorDrawerOpen);
 
+  const started = useRef(false); // denma: the document is set and watched once
+  if (!started.current) { // denma
+  started.current = true; // denma
   if (props.data) {
     setDocument(props.data)
   } else {
@@ -52,6 +58,7 @@ export default function App(props: AppProps) {
       )
     })
   }
+  } // denma
 
   return (
     <>
@@ -60,12 +67,14 @@ export default function App(props: AppProps) {
       <Stack
         sx={{
           marginRight: inspectorDrawerOpen ? `${INSPECTOR_DRAWER_WIDTH}px` : 0,
+          marginLeft: blockListOpen ? `${BLOCK_LIST_WIDTH}px` : 0, // denma
           transition: [marginLeftTransition, marginRightTransition].join(', '),
           height: props.height ? props.height : 'auto',
         }}
       >
         <TemplatePanel />
       </Stack>
+      <BlockList /> {/* denma */}
     </>
   );
 }

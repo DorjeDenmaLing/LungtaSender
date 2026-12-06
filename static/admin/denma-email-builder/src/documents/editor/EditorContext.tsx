@@ -15,6 +15,18 @@ type TValue = {
 
   inspectorDrawerOpen: boolean;
   samplesDrawerOpen: boolean;
+  blockListOpen: boolean; // denma: the block list on the left
+  hoveredBlockId: string | null; // denma: the block whose row the pointer is on
+};
+
+// denma: the block list stays open or closed between visits; on phones it starts closed.
+const BLOCK_LIST_KEY = 'denma-block-list';
+const storedBlockList = () => {
+  try {
+    return window.innerWidth > 600 && window.localStorage.getItem(BLOCK_LIST_KEY) === 'open';
+  } catch {
+    return false;
+  }
 };
 
 const editorStateStore = create(subscribeWithSelector<TValue>(() => ({
@@ -26,7 +38,32 @@ const editorStateStore = create(subscribeWithSelector<TValue>(() => ({
 
   inspectorDrawerOpen: true,
   samplesDrawerOpen: true,
+  blockListOpen: storedBlockList(),
+  hoveredBlockId: null,
 })));
+
+// denma: the block list's state.
+export function useBlockListOpen() {
+  return editorStateStore((s) => s.blockListOpen);
+}
+
+export function setBlockListOpen(blockListOpen: boolean, remember = true) {
+  if (remember) {
+    try {
+      window.localStorage.setItem(BLOCK_LIST_KEY, blockListOpen ? 'open' : 'closed');
+    } catch {
+    }
+  }
+  return editorStateStore.setState({ blockListOpen });
+}
+
+export function useBlockHovered(id: string) {
+  return editorStateStore((s) => s.hoveredBlockId === id);
+}
+
+export function setHoveredBlockId(hoveredBlockId: string | null) {
+  return editorStateStore.setState({ hoveredBlockId });
+}
 
 export function useDocument() {
   return editorStateStore((s) => s.document);

@@ -1,12 +1,14 @@
 import React from 'react';
 
-import { MonitorOutlined, PhoneIphoneOutlined } from '@mui/icons-material';
-import { Box, Stack, SxProps, ToggleButton, ToggleButtonGroup, Tooltip } from '@mui/material';
+import { MonitorOutlined, PhoneIphoneOutlined, ViewListOutlined } from '@mui/icons-material';
+import { Box, IconButton, Stack, SxProps, ToggleButton, ToggleButtonGroup, Tooltip } from '@mui/material';
 import { Reader } from '@usewaypoint/email-builder';
 
 import EditorBlock from '../../documents/editor/EditorBlock';
 import {
+  setBlockListOpen,
   setSelectedScreenSize,
+  useBlockListOpen,
   useDocument,
   useSelectedMainTab,
   useSelectedScreenSize,
@@ -23,6 +25,7 @@ export default function TemplatePanel() {
   const document = useDocument();
   const selectedMainTab = useSelectedMainTab();
   const selectedScreenSize = useSelectedScreenSize();
+  const blockListOpen = useBlockListOpen();
 
   let mainBoxSx: SxProps = {
     height: '100%',
@@ -86,7 +89,22 @@ export default function TemplatePanel() {
         alignItems="center"
       >
         <Stack px={2} direction="row" gap={2} width="100%" justifyContent="space-between" alignItems="center">
-          <Stack direction="row" spacing={2}>
+          <Stack direction="row" spacing={1} alignItems="center">
+            {/* denma: opens and closes the block list */}
+            {selectedMainTab === 'editor' && (
+              <Tooltip title={blockListOpen ? 'Close the block list' : 'Block list'}>
+                <IconButton
+                  size="small"
+                  className="denma-block-list-toggle"
+                  aria-label="Block list"
+                  aria-pressed={blockListOpen}
+                  color={blockListOpen ? 'primary' : 'default'}
+                  onClick={() => setBlockListOpen(!blockListOpen)}
+                >
+                  <ViewListOutlined fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
             <MainTabsGroup />
           </Stack>
           <Stack direction="row" spacing={2}>

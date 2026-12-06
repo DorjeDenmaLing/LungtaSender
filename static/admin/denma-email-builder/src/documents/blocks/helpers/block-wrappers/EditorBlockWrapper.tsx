@@ -1,9 +1,10 @@
-import React, { CSSProperties, useState } from 'react';
+import React, { CSSProperties, useCallback, useState } from 'react'; // denma: useCallback
 
 import { Box } from '@mui/material';
 
 import { useCurrentBlockId } from '../../../editor/EditorBlock';
-import { setSelectedBlockId, useSelectedBlockId } from '../../../editor/EditorContext';
+import { blockNodeRef } from '../../../editor/blockNodes'; // denma: the block list
+import { setSelectedBlockId, useBlockHovered, useSelectedBlockId } from '../../../editor/EditorContext'; // denma: useBlockHovered
 
 import TuneMenu from './TuneMenu';
 
@@ -15,11 +16,13 @@ export default function EditorBlockWrapper({ children }: TEditorBlockWrapperProp
   const selectedBlockId = useSelectedBlockId();
   const [mouseInside, setMouseInside] = useState(false);
   const blockId = useCurrentBlockId();
+  const listHover = useBlockHovered(blockId); // denma: its row in the block list
+  const ref = useCallback(blockNodeRef(blockId), [blockId]); // denma: its element, for the block list
 
   let outline: CSSProperties['outline'];
   if (selectedBlockId === blockId) {
     outline = '2px solid rgba(0,121,204, 1)';
-  } else if (mouseInside) {
+  } else if (mouseInside || listHover) { // denma: listHover
     outline = '2px solid rgba(0,121,204, 0.3)';
   }
 
@@ -32,6 +35,7 @@ export default function EditorBlockWrapper({ children }: TEditorBlockWrapperProp
 
   return (
     <Box
+      ref={ref} // denma
       sx={{
         position: 'relative',
         maxWidth: '100%',
