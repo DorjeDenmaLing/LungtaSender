@@ -3,7 +3,6 @@ package main
 // denma: an e-mail with images missing from the center's Media or the hub's can't be started or saved.
 
 import (
-	"database/sql"
 	"fmt"
 	"html"
 	"net/url"
@@ -11,7 +10,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/jmoiron/sqlx"
 	"github.com/lib/pq"
 )
 
@@ -173,87 +171,4 @@ func (a *App) denmaCheckImages(body []byte) error {
 		return fmt.Errorf("These images are linked at an old address (/uploads/), which no longer serves the center's files, so they would be missing from the e-mail: %s. Put them in again from the center's Media.", orList(old, "and"))
 	}
 	return nil
-}
-
-// denmaHubUploadsRewriter returns a func pointing links to hub-uploads files at base.
-func denmaHubUploadsRewriter(root, uri, base string, names []string) (func(string) string, error) {
-	alts := make([]string, len(names))
-	for i, n := range names {
-		alts[i] = regexp.QuoteMeta(n)
-	}
-	re, err := regexp.Compile(`(` + regexp.QuoteMeta(root) + `|["'(=\s])` + regexp.QuoteMeta(uri+"/") +
-		`(` + strings.Join(alts, "|") + `)(["'?#)\s\\]|$)`)
-	if err != nil {
-		return nil, err
-	}
-	return func(s string) string {
-		return re.ReplaceAllStringFunc(s, func(m string) string {
-			g := re.FindStringSubmatch(m)
-			if g[1] == root {
-				g[1] = ""
-			}
-			return g[1] + base + g[2] + g[3]
-		})
-	}, nil
-}
-
-// denmaRewriteHubUploads repoints a center's hub-uploads links to base; returns how many it changed.
-func denmaRewriteHubUploads(tx *sqlx.Tx, root, uri, base string, hubNames []string) (int, error) {
-	if hubNames == nil {
-		hubNames = []string{} // not NULL, which <> ALL would make no names
-	}
-	var names []string
-	if err := tx.Select(&names, `SELECT n FROM (SELECT filename AS n FROM media UNION SELECT thumb FROM media WHERE thumb <> '') x
-		WHERE n <> ALL($1::TEXT[])`, pq.Array(hubNames)); err != nil {
-		return 0, err
-	}
-	if len(names) == 0 {
-		return 0, nil
-	}
-	rewrite, err := denmaHubUploadsRewriter(root, uri, base, names)
-	if err != nil {
-		return 0, err
-	}
-	fix := func(s *string) bool {
-		if s == nil {
-			return false
-		}
-		out := rewrite(*s)
-		changed := out != *s
-		*s = out
-		return changed
-	}
-
-	n := 0
-	for _, t := range []struct{ table, cols, text string }{
-		{"templates", "body, body_source, NULL::TEXT AS altbody", "body || COALESCE(body_source, '')"},
-		{"campaigns", "body, body_source, altbody", "body || COALESCE(body_source, '') || COALESCE(altbody, '')"},
-	} {
-		var rows []struct {
-			ID      int     `db:"id"`
-			Body    string  `db:"body"`
-			Source  *string `db:"body_source"`
-			AltBody *string `db:"altbody"`
-		}
-		if err := tx.Select(&rows, `SELECT id, `+t.cols+` FROM `+t.table+`
-			WHERE strpos(`+t.text+`, $1) > 0`, uri+"/"); err != nil && err != sql.ErrNoRows {
-			return n, err
-		}
-		for _, r := range rows {
-			b, s, alt := fix(&r.Body), fix(r.Source), fix(r.AltBody)
-			if !b && !s && !alt {
-				continue
-			}
-			q := `UPDATE templates SET body = $2, body_source = $3 WHERE id = $1`
-			args := []any{r.ID, r.Body, r.Source}
-			if t.table == "campaigns" {
-				q, args = `UPDATE campaigns SET body = $2, body_source = $3, altbody = $4 WHERE id = $1`, append(args, r.AltBody)
-			}
-			if _, err := tx.Exec(q, args...); err != nil {
-				return n, err
-			}
-			n++
-		}
-	}
-	return n, nil
 }

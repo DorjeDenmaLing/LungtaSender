@@ -161,16 +161,6 @@ func (a *App) denmaCheckAPILists(id int) error {
 	return nil
 }
 
-// denmaNoConsentMigrateSQL fences, once, those the API added before with no consent recorded.
-const denmaNoConsentMigrateSQL = `INSERT INTO denma_no_consent (email_hash, key_id, created_at)
-SELECT denma_email_hash(s.email), MIN(k.key_id), MIN(k.created_at)
-FROM subscribers s JOIN denma_api_contacts k ON k.email_hash = denma_email_hash(s.email)
-WHERE COALESCE(s.attribs->>'consent_at', '') = '' AND s.attribs->'consents' IS NULL
-    AND NOT EXISTS (SELECT 1 FROM subscriber_lists sl WHERE sl.subscriber_id = s.id
-        AND sl.list_id NOT IN (SELECT list_id FROM denma_api_campaigns WHERE list_id IS NOT NULL))
-GROUP BY 1
-ON CONFLICT (email_hash) DO NOTHING`
-
 // denmaAPIListActive is true for a subscription (dsl) that isn't to an API campaign's list (dl).
 const denmaAPIListActive = `NOT ('` + denmaAPIListTag + `' = ANY(COALESCE(dl.tags, '{}')))`
 

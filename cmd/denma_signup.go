@@ -104,16 +104,6 @@ func (a *App) denmaKeepCenterAttribs(id int, attribs *models.JSON) error {
 // denmaSignupBadSecrets limits failed /signup/server requests by client address.
 var denmaSignupBadSecrets = newDenmaThrottle(20, 15*time.Minute)
 
-// denmaTagHooksSQL records the webhook that created each tag.
-const denmaTagHooksSQL = `
-UPDATE denma_tags t SET hook_id = x.hook_id FROM (
-    SELECT DISTINCT ON (tag) tag, (a.details->>'hook_id')::INT AS hook_id
-    FROM denma.audit_log a, jsonb_array_elements_text(a.details->'result') r,
-        regexp_split_to_table(substr(r, length('tags added to the center: ') + 1), ', ') tag
-    WHERE a.center = $1 AND a.action = 'Signed someone up' AND a.details ? 'hook_id' AND r LIKE 'tags added to the center: %'
-    ORDER BY tag, a.id
-) x WHERE t.tag = x.tag AND t.hook_id IS NULL`
-
 // denmaSignupSQL makes the webhooks' tables, in a center (denmaFeaturesSQL).
 const denmaSignupSQL = `
 CREATE TABLE IF NOT EXISTS denma_signup_hooks (

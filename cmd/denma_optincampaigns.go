@@ -32,7 +32,3 @@ func (a *App) denmaCheckOptinStart(id int) error {
 	}
 	return denmaNoOptinCampaign(typ)
 }
-
-// denmaCancelOptinCampaignsSQL cancels the opt-in campaigns that would still send.
-const denmaCancelOptinCampaignsSQL = `UPDATE campaigns SET status = 'cancelled', updated_at = NOW()
-	WHERE type = 'optin' AND status IN ('scheduled', 'running', 'paused')`

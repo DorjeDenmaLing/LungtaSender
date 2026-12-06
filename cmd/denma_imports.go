@@ -152,23 +152,6 @@ CREATE TRIGGER denma_import_optout
     FOR EACH ROW WHEN (NEW.status = 'blocklisted') EXECUTE FUNCTION denma_import_optout();
 `
 
-// denmaImportEventsSQL removes, once, the joins and tags logged by imports before the automations option.
-const denmaImportEventsSQL = `
-DO $$ BEGIN
-    IF to_regclass('denma_list_joins') IS NOT NULL THEN
-        DELETE FROM denma_list_joins j USING subscribers s
-        WHERE s.id = j.subscriber_id AND denma_is_imported(s.attribs)
-            AND date_trunc('second', j.joined_at) = CASE WHEN s.attribs->>'imported_at' ~ '^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$'
-                THEN (s.attribs->>'imported_at')::TIMESTAMPTZ END;
-    END IF;
-    IF to_regclass('denma_tag_log') IS NOT NULL THEN
-        DELETE FROM denma_tag_log t USING subscribers s
-        WHERE s.id = t.subscriber_id AND denma_is_imported(s.attribs)
-            AND date_trunc('second', t.added_at) = CASE WHEN s.attribs->>'imported_at' ~ '^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$'
-                THEN (s.attribs->>'imported_at')::TIMESTAMPTZ END;
-    END IF;
-END $$;`
-
 // denmaImportBounced is a blocklist import's reason for addresses that bounced.
 const denmaImportBounced = "bounced"
 

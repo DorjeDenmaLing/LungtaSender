@@ -155,13 +155,3 @@ func denmaCheckDailySettings(set *models.Settings) error {
 	}
 	return nil
 }
-
-// denmaMoveSlidingWindowSQL turns a 24-hour sliding window's rate into the daily limit and the window off.
-const denmaMoveSlidingWindowSQL = `
-UPDATE settings SET value = CASE key
-	WHEN 'app.message_sliding_window' THEN 'false'::JSONB
-	ELSE (SELECT value FROM settings WHERE key = 'app.message_sliding_window_rate') END
-WHERE (SELECT value FROM settings WHERE key = 'app.message_sliding_window') = 'true'::JSONB
-	AND (key = 'app.message_sliding_window'
-		OR (key = 'denma.daily_limit' AND value = '0'::JSONB
-			AND (SELECT value #>> '{}' FROM settings WHERE key = 'app.message_sliding_window_duration') IN ('24h', '1440m', '86400s')));`

@@ -11,18 +11,6 @@ import (
 // denmaReplyToSQL adds the campaign's reply-to address.
 const denmaReplyToSQL = `ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS denma_reply_to TEXT NOT NULL DEFAULT '';`
 
-const denmaReplyToMoveSQL = `
-WITH r AS (
-    SELECT DISTINCT ON (c.id) c.id, kv.key AS k, TRIM(kv.value #>> '{}') AS v
-    FROM campaigns c, jsonb_array_elements(CASE WHEN jsonb_typeof(c.headers) = 'array' THEN c.headers ELSE '[]' END) h,
-        jsonb_each(CASE WHEN jsonb_typeof(h) = 'object' THEN h ELSE '{}' END) kv
-    WHERE c.denma_reply_to = '' AND LOWER(kv.key) = 'reply-to'
-)
-UPDATE campaigns c SET denma_reply_to = r.v,
-    headers = (SELECT COALESCE(jsonb_agg(h - r.k), '[]') FROM jsonb_array_elements(c.headers) h WHERE h - r.k <> '{}')
-    FROM r WHERE c.id = r.id;
-`
-
 // denmaReplyToMax is the longest reply-to address.
 const denmaReplyToMax = 300
 

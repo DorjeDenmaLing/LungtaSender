@@ -65,11 +65,6 @@ CREATE TRIGGER denma_keep_names BEFORE INSERT OR UPDATE OF name, first_name, las
     FOR EACH ROW EXECUTE FUNCTION denma_keep_names();
 `
 
-// denmaSplitNamesSQL splits the existing names once.
-const denmaSplitNamesSQL = `UPDATE subscribers s SET first_name = p[1], last_name = p[2]
-	FROM (SELECT id, denma_split_name(name, email) AS p FROM subscribers WHERE first_name = '' AND last_name = '') x
-	WHERE s.id = x.id AND (p[1] <> '' OR p[2] <> '')`
-
 // denmaTidyName tidies a name as the database does: spaces collapsed, at most denmaNameMax characters.
 func denmaTidyName(n string) string {
 	n = strings.Join(strings.Fields(reDenmaControl.ReplaceAllString(n, " ")), " ")

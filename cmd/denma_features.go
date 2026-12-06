@@ -3,19 +3,16 @@ package main
 // denma: features installed in each center's schema as database triggers, set on its Config page.
 
 import (
-	"database/sql"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"regexp"
-	"sort"
 	"strconv"
 	"strings"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/knadh/listmonk/models"
 	"github.com/labstack/echo/v4"
-	"github.com/lib/pq"
 )
 
 // denmaFeaturesVersion is the version of denmaFeaturesSQL.
@@ -64,31 +61,10 @@ func (d *denmaCenters) features(c *denmaCenter, db *sqlx.DB) error {
 	}
 	defer tx.Rollback()
 
-	// The first time, the old add-on's settings, if it was installed.
-	old := map[string]any{}
-	var dropped []string
-	if ver == 0 {
-		if old, dropped, err = denmaOldAddon(tx); err != nil {
-			return fmt.Errorf("reading the old add-on's triggers: %w", err)
-		}
-	}
-	// Its values replace the defaults; settings the center has are kept.
+	// The defaults, for settings the center doesn't have.
 	for k, v := range denmaFeatureDefaults {
 		b, _ := json.Marshal(v)
 		if _, err := tx.Exec(`INSERT INTO settings (key, value) VALUES ($1, $2::JSONB) ON CONFLICT (key) DO NOTHING`, k, string(b)); err != nil {
-			return err
-		}
-	}
-	for k, v := range old {
-		b, _ := json.Marshal(v)
-		if _, err := tx.Exec(`INSERT INTO settings (key, value) VALUES ($1, $2::JSONB)
-			ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, k, string(b)); err != nil {
-			return err
-		}
-	}
-	// Unsubscribe everywhere is turned on for every center, once.
-	if ver < 7 {
-		if _, err := tx.Exec(`UPDATE settings SET value = 'true'::JSONB WHERE key = 'denma.unsubscribe_everywhere'`); err != nil {
 			return err
 		}
 	}
@@ -117,57 +93,6 @@ func (d *denmaCenters) features(c *denmaCenter, db *sqlx.DB) error {
 			return fmt.Errorf("adding the default visual template: %w", err)
 		}
 	}
-	// The center's designs, made as visual templates, become designs.
-	if ver < 11 {
-		if _, err := tx.Exec(`UPDATE templates SET type = 'design' WHERE type = 'campaign_visual' AND id IN (
-			SELECT (value #>> '{}')::INT FROM settings WHERE key IN ('denma.default_design', 'denma.design_template'))`); err != nil {
-			return fmt.Errorf("making the designs designs: %w", err)
-		}
-	}
-	// The Website signups setting becomes an automation.
-	if ver < 16 {
-		moved, err := denmaMigrateSignupSetting(tx)
-		if err != nil {
-			return fmt.Errorf("making the website signups' automation: %w", err)
-		}
-		if moved {
-			lo.Printf("denma: center %s: its Website signups setting is now an automation", c.Slug)
-		}
-	}
-	// Those the API added before have no consent (cmd/denma_noconsent.go).
-	if ver < 22 {
-		res, err := tx.Exec(denmaNoConsentMigrateSQL)
-		if err != nil {
-			return fmt.Errorf("recording those the API added: %w", err)
-		}
-		if n, _ := res.RowsAffected(); n > 0 {
-			lo.Printf("denma: center %s: %d subscribers the API added have no consent", c.Slug, n)
-		}
-		// Keys that only subscribed people are cleared: sign-up webhooks do it (cmd/denma_signup.go).
-		var idle []string
-		if err := tx.Select(&idle, `SELECT name FROM denma_api_keys WHERE can = '{}' AND deleted_at IS NULL ORDER BY id`); err != nil {
-			return fmt.Errorf("reading the API keys: %w", err)
-		}
-		for _, k := range idle {
-			lo.Printf("denma: center %s: API key %q only subscribed people, which keys don't any more; a superadmin can make it a Server webhook", c.Slug, k)
-		}
-	}
-	// No API users (cmd/denma_noapiusers.go).
-	if ver < 23 {
-		if err := denmaDeleteAPIUsers(tx, "center "+c.Slug); err != nil {
-			return fmt.Errorf("deleting the API users: %w", err)
-		}
-	}
-	// First and last names, from the names subscribers had (cmd/denma_names.go).
-	if ver < 35 {
-		res, err := tx.Exec(denmaSplitNamesSQL)
-		if err != nil {
-			return fmt.Errorf("splitting the subscribers' names: %w", err)
-		}
-		if n, _ := res.RowsAffected(); n > 0 {
-			lo.Printf("denma: center %s: %d subscribers' names split into first and last names", c.Slug, n)
-		}
-	}
 	// The stock templates' footers and the default design show the postal address (cmd/denma_address.go).
 	if ver < 39 {
 		n, err := denmaAddAddressToTemplates(tx)
@@ -176,44 +101,6 @@ func (d *denmaCenters) features(c *denmaCenter, db *sqlx.DB) error {
 		}
 		if n > 0 {
 			lo.Printf("denma: center %s: %d of its templates show its postal address", c.Slug, n)
-		}
-	}
-	// Links to its files at the hub's uploads address point to its own (cmd/denma_images.go).
-	if hub := d.current(); ver < 42 && hub != nil && hub.ko.String("upload.provider") == "filesystem" {
-		root := strings.TrimSuffix(hub.urlCfg.RootURL, "/")
-		uri := "/" + strings.Trim(hub.ko.String("upload.filesystem.upload_uri"), "/")
-		var hubNames []string // the hub's own, served at its uploads address
-		if err := hub.db.Select(&hubNames, `SELECT filename FROM media UNION SELECT thumb FROM media WHERE thumb <> ''`); err != nil {
-			return fmt.Errorf("reading the hub's media: %w", err)
-		}
-		n, err := denmaRewriteHubUploads(tx, root, uri, root+denmaCenterPath+c.Slug+uri+"/", hubNames)
-		if err != nil {
-			return fmt.Errorf("pointing old upload links to the center's own: %w", err)
-		}
-		if n > 0 {
-			lo.Printf("denma: center %s: %d templates and campaigns link its own uploads instead of the hub's address", c.Slug, n)
-		}
-	}
-	// No opt-in campaigns (cmd/denma_optincampaigns.go).
-	if ver < 43 {
-		res, err := tx.Exec(denmaCancelOptinCampaignsSQL)
-		if err != nil {
-			return fmt.Errorf("cancelling opt-in campaigns: %w", err)
-		}
-		if n, _ := res.RowsAffected(); n > 0 {
-			lo.Printf("denma: center %s: %d opt-in campaigns cancelled", c.Slug, n)
-		}
-	}
-	// pgcrypto's functions in a center not made by the hub.
-	if ver < 45 {
-		if err := denmaCryptoFuncs(tx); err != nil {
-			return err
-		}
-	}
-	// Which Server webhook created each tag, from the activity log (cmd/denma_signup.go).
-	if ver < 46 {
-		if _, err := tx.Exec(denmaTagHooksSQL, c.Slug); err != nil {
-			return fmt.Errorf("finding the tags webhooks created: %w", err)
 		}
 	}
 	// The stock footers and default design show the website and contact e-mail (cmd/denma_footer.go).
@@ -226,12 +113,6 @@ func (d *denmaCenters) features(c *denmaCenter, db *sqlx.DB) error {
 			lo.Printf("denma: center %s: %d of its templates show its website and contact e-mail", c.Slug, n)
 		}
 	}
-	// A center has one design, its own; the setting that chose another goes (cmd/denma_design.go).
-	if ver < 49 {
-		if _, err := tx.Exec(`DELETE FROM settings WHERE key = 'denma.design_template'`); err != nil {
-			return fmt.Errorf("removing the design setting: %w", err)
-		}
-	}
 	// pgcrypto's gen_salt with a cost, for passwords (cmd/denma_login.go).
 	if ver < 67 {
 		if err := denmaCryptoFuncs(tx); err != nil {
@@ -242,12 +123,6 @@ func (d *denmaCenters) features(c *denmaCenter, db *sqlx.DB) error {
 	if ver < 66 {
 		if _, err := tx.Exec(denmaVersionsStartSQL); err != nil {
 			return fmt.Errorf("keeping the first versions: %w", err)
-		}
-	}
-	// An import's joins and tags start automations only if asked (cmd/denma_imports.go).
-	if ver < 51 {
-		if _, err := tx.Exec(denmaImportEventsSQL); err != nil {
-			return fmt.Errorf("leaving out imports' automation events: %w", err)
 		}
 	}
 	// The blocklisted get the date they were blocklisted (cmd/denma_updated.go).
@@ -282,83 +157,7 @@ func (d *denmaCenters) features(c *denmaCenter, db *sqlx.DB) error {
 		ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, strconv.Itoa(denmaFeaturesVersion)); err != nil {
 		return err
 	}
-	if err := tx.Commit(); err != nil {
-		return err
-	}
-	if len(dropped) > 0 {
-		var got []string
-		for k, v := range old {
-			got = append(got, fmt.Sprintf("%s=%v", strings.TrimPrefix(k, "denma."), v))
-		}
-		sort.Strings(got)
-		lo.Printf("denma: center %s: the old add-on's triggers (%s) are replaced by these settings: %s",
-			c.Slug, strings.Join(dropped, ", "), strings.Join(got, " "))
-	}
-	return nil
-}
-
-var (
-	reOldHolding  = regexp.MustCompile(`NEW\.list_id <> (\d+)`)
-	reOldTarget   = regexp.MustCompile(`VALUES \(NEW\.subscriber_id, (\d+), 'confirmed'`)
-	reOldTemplate = regexp.MustCompile(`t\.id = (\d+) AND t\.type = 'campaign_visual'`)
-	reOldUTMHosts = regexp.MustCompile(`(?s)NOT \((.*?)\) THEN`)
-	reOldQuoted   = regexp.MustCompile(`'([^']+)'`)
-)
-
-// denmaOldAddon reads the settings the old add-on's triggers had written in, and drops them.
-func denmaOldAddon(tx *sqlx.Tx) (map[string]any, []string, error) {
-	var trigs []struct {
-		Name  string `db:"tgname"`
-		Table string `db:"relname"`
-		Src   string `db:"prosrc"`
-	}
-	if err := tx.Select(&trigs, `SELECT t.tgname, c.relname, p.prosrc FROM pg_trigger t
-		JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_proc p ON p.oid = t.tgfoid
-		WHERE c.relnamespace = current_schema()::REGNAMESPACE AND NOT t.tgisinternal AND t.tgname LIKE 'ddl\_%'`); err != nil {
-		return nil, nil, err
-	}
-	set := map[string]any{}
-	var dropped []string
-	num := func(re *regexp.Regexp, s string) int {
-		if m := re.FindStringSubmatch(s); m != nil {
-			n, _ := strconv.Atoi(m[1])
-			return n
-		}
-		return 0
-	}
-	for _, t := range trigs {
-		switch t.Name {
-		case "ddl_unsubscribe_everywhere":
-			set["denma.unsubscribe_everywhere"] = true
-		case "ddl_campaign_altbody":
-			set["denma.plain_text_auto"] = true
-		case "ddl_confirm_website_signup":
-			set["denma.signup_holding_list"] = num(reOldHolding, t.Src)
-			set["denma.signup_target_list"] = num(reOldTarget, t.Src)
-		case "ddl_campaign_add_template":
-			set["denma.visual_template"] = num(reOldTemplate, t.Src)
-		case "ddl_campaign_utm":
-			// The domains are in the URL function's IF ... NOT (...) THEN.
-			var src string
-			if err := tx.Get(&src, `SELECT prosrc FROM pg_proc WHERE proname = 'ddl_utm_url' ORDER BY oid DESC LIMIT 1`); err != nil && err != sql.ErrNoRows {
-				return nil, nil, err
-			}
-			domains := []string{}
-			if m := reOldUTMHosts.FindStringSubmatch(src); m != nil {
-				for _, q := range reOldQuoted.FindAllStringSubmatch(m[1], -1) {
-					if d := strings.TrimPrefix(q[1], "%."); d != "" && !denmaHasString(domains, d) {
-						domains = append(domains, d)
-					}
-				}
-			}
-			set["denma.utm_domains"] = domains
-		}
-		if _, err := tx.Exec(fmt.Sprintf(`DROP TRIGGER IF EXISTS %s ON %s`, pq.QuoteIdentifier(t.Name), pq.QuoteIdentifier(t.Table))); err != nil {
-			return nil, nil, err
-		}
-		dropped = append(dropped, t.Name)
-	}
-	return set, dropped, nil
+	return tx.Commit()
 }
 
 func denmaHasString(list []string, s string) bool {
@@ -813,7 +612,7 @@ CREATE INDEX IF NOT EXISTS denma_subscribers_tags ON subscribers USING GIN ((att
 ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS denma_tags TEXT[] NOT NULL DEFAULT '{}';
 INSERT INTO denma_tags (tag) SELECT DISTINCT t FROM campaigns, unnest(denma_tags) t
     WHERE NOT EXISTS (SELECT 1 FROM denma_tag_aliases a WHERE a.alias = t) ON CONFLICT DO NOTHING;
-` + denmaPreviewTextSQL + denmaReplyToSQL + denmaReplyToMoveSQL + denmaFromContactSQL + denmaRetriesSQL + denmaDripSQL + denmaResubscribeSQL + denmaSignupSQL + denmaSignupNotifySQL + denmaOptOutsSQL + denmaAPISQL + denmaNoConsentSQL + denmaSharedAppliedSQL + denmaOptinTokenSQL + denmaNamesSQL + denmaCampaignStatsSQL + denmaMessagesSQL + denmaFeedbackSchemaSQL + denmaConsentCapSQL + denmaPrevContactsSQL + denmaImportBlocklistSQL + denmaTrigramSQL + denmaVersionsSQL + denmaStatusUpdatedSQL
+` + denmaPreviewTextSQL + denmaReplyToSQL + denmaFromContactSQL + denmaRetriesSQL + denmaDripSQL + denmaResubscribeSQL + denmaSignupSQL + denmaSignupNotifySQL + denmaOptOutsSQL + denmaAPISQL + denmaNoConsentSQL + denmaSharedAppliedSQL + denmaOptinTokenSQL + denmaNamesSQL + denmaCampaignStatsSQL + denmaMessagesSQL + denmaFeedbackSchemaSQL + denmaConsentCapSQL + denmaPrevContactsSQL + denmaImportBlocklistSQL + denmaTrigramSQL + denmaVersionsSQL + denmaStatusUpdatedSQL
 
 // denmaVisualTemplate is the center's default visual template's ID (0 for none), from the database.
 func (a *App) denmaVisualTemplate() int {

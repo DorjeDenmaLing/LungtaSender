@@ -58,23 +58,33 @@ const (
 // denmaAutoTables are made in each center's schema when it loads; each part is made once.
 const denmaAutoTables = `
 CREATE TABLE IF NOT EXISTS denma_automations (
-    id            SERIAL PRIMARY KEY,
-    uuid          UUID NOT NULL UNIQUE,
-    name          TEXT NOT NULL,
-    template_id   INTEGER NULL REFERENCES templates(id) ON DELETE SET NULL,
-    subject       TEXT NOT NULL,
-    from_email    TEXT NOT NULL DEFAULT '',
-    delay_minutes INTEGER NOT NULL DEFAULT 0,
-    active        BOOLEAN NOT NULL DEFAULT false,
-    active_since  TIMESTAMP WITH TIME ZONE NULL,
-    created_at    TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-    updated_at    TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+    id                  SERIAL PRIMARY KEY,
+    uuid                UUID NOT NULL UNIQUE,
+    name                TEXT NOT NULL,
+    template_id         INTEGER NULL REFERENCES templates(id) ON DELETE SET NULL,
+    subject             TEXT NOT NULL,
+    from_email          TEXT NOT NULL DEFAULT '',
+    delay_minutes       INTEGER NOT NULL DEFAULT 0,
+    active              BOOLEAN NOT NULL DEFAULT false,
+    active_since        TIMESTAMP WITH TIME ZONE NULL,
+    created_at          TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    updated_at          TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    trigger_type        TEXT NOT NULL DEFAULT 'joins',
+    trigger_tags        TEXT[] NOT NULL DEFAULT '{}',
+    trigger_campaign_id INTEGER NULL REFERENCES campaigns(id) ON DELETE SET NULL,
+    if_tags             TEXT[] NOT NULL DEFAULT '{}', -- only if they have any of these
+    unless_tags         TEXT[] NOT NULL DEFAULT '{}', -- and none of these
+    add_tags            TEXT[] NOT NULL DEFAULT '{}',
+    remove_tags         TEXT[] NOT NULL DEFAULT '{}',
+    send_email          BOOLEAN NOT NULL DEFAULT true,
+    each_time           BOOLEAN NOT NULL DEFAULT false
 );
 -- Its lists: those that set it off (trigger), and those it adds people to or removes them from.
 CREATE TABLE IF NOT EXISTS denma_automation_lists (
     automation_id INTEGER NOT NULL REFERENCES denma_automations(id) ON DELETE CASCADE,
     list_id       INTEGER NOT NULL REFERENCES lists(id) ON DELETE CASCADE,
-    PRIMARY KEY (automation_id, list_id)
+    kind          TEXT NOT NULL DEFAULT 'trigger', -- trigger, add, remove
+    PRIMARY KEY (automation_id, list_id, kind)
 );
 -- Its runs: one row per subscriber, for the last time it ran for them.
 CREATE TABLE IF NOT EXISTS denma_automation_sends (
@@ -83,8 +93,12 @@ CREATE TABLE IF NOT EXISTS denma_automation_sends (
     status        TEXT NOT NULL DEFAULT 'sent', -- sent (its e-mail), done (no e-mail), failed, skipped
     error         TEXT NOT NULL DEFAULT '',
     sent_at       TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    trigger_at    TIMESTAMP WITH TIME ZONE NULL, -- the last event it ran for
+    runs          INTEGER NOT NULL DEFAULT 1,
+    did           TEXT NOT NULL DEFAULT '',
     PRIMARY KEY (automation_id, subscriber_id)
 );
+CREATE INDEX IF NOT EXISTS denma_automation_sends_sub ON denma_automation_sends (subscriber_id);
 
 -- Clicks on its e-mails' links (by whom only with individual tracking).
 CREATE TABLE IF NOT EXISTS denma_automation_clicks (
@@ -96,31 +110,6 @@ CREATE TABLE IF NOT EXISTS denma_automation_clicks (
 );
 CREATE INDEX IF NOT EXISTS denma_automation_clicks_sub ON denma_automation_clicks (subscriber_id);
 CREATE INDEX IF NOT EXISTS denma_automation_clicks_auto ON denma_automation_clicks (automation_id);
-
--- Triggers, conditions and actions besides the e-mail.
-DO $$ BEGIN
-    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
-        AND table_name = 'denma_automations' AND column_name = 'trigger_type') THEN
-        ALTER TABLE denma_automations
-            ADD COLUMN trigger_type        TEXT NOT NULL DEFAULT 'joins',
-            ADD COLUMN trigger_tags        TEXT[] NOT NULL DEFAULT '{}',
-            ADD COLUMN trigger_campaign_id INTEGER NULL REFERENCES campaigns(id) ON DELETE SET NULL,
-            ADD COLUMN if_tags             TEXT[] NOT NULL DEFAULT '{}', -- only if they have any of these
-            ADD COLUMN unless_tags         TEXT[] NOT NULL DEFAULT '{}', -- and none of these
-            ADD COLUMN add_tags            TEXT[] NOT NULL DEFAULT '{}',
-            ADD COLUMN remove_tags         TEXT[] NOT NULL DEFAULT '{}',
-            ADD COLUMN send_email          BOOLEAN NOT NULL DEFAULT true,
-            ADD COLUMN each_time           BOOLEAN NOT NULL DEFAULT false;
-        ALTER TABLE denma_automation_lists ADD COLUMN kind TEXT NOT NULL DEFAULT 'trigger'; -- trigger, add, remove
-        ALTER TABLE denma_automation_lists DROP CONSTRAINT denma_automation_lists_pkey;
-        ALTER TABLE denma_automation_lists ADD PRIMARY KEY (automation_id, list_id, kind);
-        ALTER TABLE denma_automation_sends
-            ADD COLUMN trigger_at TIMESTAMP WITH TIME ZONE NULL, -- the last event it ran for
-            ADD COLUMN runs       INTEGER NOT NULL DEFAULT 1,
-            ADD COLUMN did        TEXT NOT NULL DEFAULT '';
-        CREATE INDEX denma_automation_sends_sub ON denma_automation_sends (subscriber_id);
-    END IF;
-END $$;
 
 -- When each subscriber last joined each list (on a double opt-in list, when they confirmed).
 DO $$ BEGIN
@@ -211,12 +200,6 @@ BEGIN
     RETURN NULL;
 END;
 $$;
-
--- Joining a double opt-in list is when they confirmed.
-UPDATE denma_automations a SET trigger_type = 'confirms' WHERE trigger_type = 'joins'
-    AND EXISTS (SELECT 1 FROM denma_automation_lists al WHERE al.automation_id = a.id AND al.kind = 'trigger')
-    AND NOT EXISTS (SELECT 1 FROM denma_automation_lists al JOIN lists l ON l.id = al.list_id
-        WHERE al.automation_id = a.id AND al.kind = 'trigger' AND l.optin <> 'double');
 
 DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
@@ -508,31 +491,6 @@ func denmaInsertMoveAutomation(tx *sqlx.Tx, hold, target int, name string) error
 	_, err := tx.Exec(`INSERT INTO denma_automation_lists (automation_id, list_id, kind)
 		VALUES ($1, $2, 'trigger'), ($1, $3, 'add'), ($1, $2, 'remove')`, id, hold, target)
 	return err
-}
-
-// denmaMigrateSignupSetting turns the Website signups setting into an automation.
-func denmaMigrateSignupSetting(tx *sqlx.Tx) (bool, error) {
-	if _, err := tx.Exec(denmaAutoTables); err != nil {
-		return false, err
-	}
-	var hold, target int
-	if err := tx.Get(&hold, `SELECT COALESCE((SELECT (value #>> '{}')::INT FROM settings WHERE key = 'denma.signup_holding_list'), 0)`); err != nil {
-		return false, err
-	}
-	if err := tx.Get(&target, `SELECT COALESCE((SELECT (value #>> '{}')::INT FROM settings WHERE key = 'denma.signup_target_list'), 0)`); err != nil {
-		return false, err
-	}
-	if _, err := tx.Exec(`DELETE FROM settings WHERE key IN ('denma.signup_holding_list', 'denma.signup_target_list')`); err != nil {
-		return false, err
-	}
-	var n int
-	if err := tx.Get(&n, `SELECT COUNT(*) FROM lists WHERE id IN ($1, $2)`, hold, target); err != nil {
-		return false, err
-	}
-	if hold == 0 || target == 0 || hold == target || n != 2 {
-		return false, nil
-	}
-	return true, denmaInsertMoveAutomation(tx, hold, target, "Move confirmed website signups on")
 }
 
 // runAutomations runs what's due.
