@@ -18,6 +18,9 @@ import (
 // denmaFeaturesVersion is the version of denmaFeaturesSQL.
 const denmaFeaturesVersion = 76
 
+// denmaFeaturesMinVersion is the oldest version this build updates; an older center needs an older build first.
+const denmaFeaturesMinVersion = 66
+
 // denmaFeatureDefaults are the settings' values in a center that doesn't have them yet.
 var denmaFeatureDefaults = map[string]any{
 	"denma.unsubscribe_everywhere": true,
@@ -48,8 +51,12 @@ func (d *denmaCenters) features(c *denmaCenter, db *sqlx.DB) error {
 		lo.Printf("denma: center %s: its features are at version %d, newer than this build's %d; left as they are", c.Slug, ver, denmaFeaturesVersion)
 		return nil
 	}
+	if ver != 0 && ver < denmaFeaturesMinVersion {
+		return fmt.Errorf("its features are at version %d, and this build updates them from version %d: load it with an older build first",
+			ver, denmaFeaturesMinVersion)
+	}
 	// Designs' template type (cmd/denma_design.go), outside the transaction.
-	if ver < 11 {
+	if ver == 0 {
 		if _, err := db.Exec(`ALTER TYPE template_type ADD VALUE IF NOT EXISTS 'design'`); err != nil {
 			return fmt.Errorf("adding the design template type: %w", err)
 		}
@@ -75,54 +82,17 @@ func (d *denmaCenters) features(c *denmaCenter, db *sqlx.DB) error {
 	if _, err := tx.Exec(denmaFeaturesSQL); err != nil {
 		return fmt.Errorf("installing the triggers: %w", err)
 	}
-	// Every center gets its own design (cmd/denma_design.go).
-	if ver < 9 {
-		if err := denmaAddDefaultDesign(tx); err != nil {
-			return fmt.Errorf("adding the center's design: %w", err)
+	// A new center's design, templates and their first versions.
+	if ver == 0 {
+		if err := denmaSetupCenter(tx); err != nil {
+			return err
 		}
-	}
-	// A new center's default template gets its logo (cmd/denma_default_template.go).
-	if ver < 9 {
-		if err := denmaDefaultTemplateLogoIn(tx); err != nil {
-			return fmt.Errorf("putting the logo in the default template: %w", err)
-		}
-	}
-	// Every center without one gets a default visual template.
-	if ver < 10 {
-		if err := denmaAddVisualDefault(tx); err != nil {
-			return fmt.Errorf("adding the default visual template: %w", err)
-		}
-	}
-	// The stock templates' footers and the default design show the postal address (cmd/denma_address.go).
-	if ver < 39 {
-		n, err := denmaAddAddressToTemplates(tx)
-		if err != nil {
-			return fmt.Errorf("adding the postal address to the templates: %w", err)
-		}
-		if n > 0 {
-			lo.Printf("denma: center %s: %d of its templates show its postal address", c.Slug, n)
-		}
-	}
-	// The stock footers and default design show the website and contact e-mail (cmd/denma_footer.go).
-	if ver < 48 {
-		n, err := denmaAddContactToTemplates(tx)
-		if err != nil {
-			return fmt.Errorf("adding the website and contact e-mail to the templates: %w", err)
-		}
-		if n > 0 {
-			lo.Printf("denma: center %s: %d of its templates show its website and contact e-mail", c.Slug, n)
-		}
+		ver = denmaFeaturesVersion
 	}
 	// pgcrypto's gen_salt with a cost, for passwords (cmd/denma_login.go).
 	if ver < 67 {
 		if err := denmaCryptoFuncs(tx); err != nil {
 			return err
-		}
-	}
-	// What's there is each item's first version (cmd/denma_versions.go).
-	if ver < 66 {
-		if _, err := tx.Exec(denmaVersionsStartSQL); err != nil {
-			return fmt.Errorf("keeping the first versions: %w", err)
 		}
 	}
 	// The blocklisted get the date they were blocklisted (cmd/denma_updated.go).
@@ -158,6 +128,27 @@ func (d *denmaCenters) features(c *denmaCenter, db *sqlx.DB) error {
 		return err
 	}
 	return tx.Commit()
+}
+
+// denmaSetupCenter makes a new center's design, puts its logo and details in its templates, and keeps their first versions.
+func denmaSetupCenter(tx *sqlx.Tx) error {
+	if err := denmaAddDefaultDesign(tx); err != nil { // cmd/denma_design.go
+		return fmt.Errorf("adding the center's design: %w", err)
+	}
+	if err := denmaDefaultTemplateLogoIn(tx); err != nil { // cmd/denma_default_template.go
+		return fmt.Errorf("putting the logo in the default template: %w", err)
+	}
+	// listmonk's campaign template's footer gets the center's address, website and contact e-mail.
+	if _, err := denmaEditStockFooters(tx, denmaAddressAnchor, denmaWithAddress); err != nil { // cmd/denma_address.go
+		return fmt.Errorf("adding the postal address to the templates: %w", err)
+	}
+	if _, err := denmaEditStockFooters(tx, denmaContactAnchor, denmaWithContact); err != nil { // cmd/denma_footer.go
+		return fmt.Errorf("adding the website and contact e-mail to the templates: %w", err)
+	}
+	if _, err := tx.Exec(denmaVersionsStartSQL); err != nil { // cmd/denma_versions.go
+		return fmt.Errorf("keeping the first versions: %w", err)
+	}
+	return nil
 }
 
 func denmaHasString(list []string, s string) bool {
@@ -661,35 +652,6 @@ func (a *App) denmaSetVisualDefault(c echo.Context, id int, typ string) error {
 		return denmaInternal(err)
 	}
 	return a.GetTemplates(c)
-}
-
-// denmaAddVisualDefault makes listmonk's sample visual template the center's default if it has none.
-func denmaAddVisualDefault(tx *sqlx.Tx) error {
-	var id int
-	if err := tx.Get(&id, `SELECT COALESCE((SELECT t.id FROM settings s JOIN templates t ON t.id = (s.value #>> '{}')::INT AND t.type = 'campaign_visual'
-		WHERE s.key = 'denma.visual_template'), 0)`); err != nil || id != 0 {
-		return err
-	}
-	if err := tx.Get(&id, `SELECT COALESCE((SELECT MIN(id) FROM templates WHERE type = 'campaign_visual' AND name = 'Sample visual template'), 0)`); err != nil {
-		return err
-	}
-	if id == 0 {
-		body, err := fs.Read("/static/email-templates/denma-sample-visual.tpl")
-		if err != nil {
-			return err
-		}
-		src, err := fs.Read("/static/email-templates/denma-sample-visual.json")
-		if err != nil {
-			return err
-		}
-		if err := tx.Get(&id, `INSERT INTO templates (name, type, subject, body, body_source) VALUES ('Sample visual template', 'campaign_visual', '', $1, $2) RETURNING id`,
-			string(body), string(src)); err != nil {
-			return err
-		}
-	}
-	_, err := tx.Exec(`INSERT INTO settings (key, value) VALUES ('denma.visual_template', $1::TEXT::JSONB)
-		ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`, strconv.Itoa(id))
-	return err
 }
 
 // denmaNewCampaignFormat is a new campaign's format: Visual if there's a default visual template.

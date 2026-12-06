@@ -106,19 +106,6 @@ func denmaWithAddress(body string) (string, bool) {
 	return strings.Replace(body, denmaAddressAnchor, denmaAddressAnchor+"<br>"+denmaAddressTag, 1), true
 }
 
-// denmaAddAddressToTemplates adds the address to a center's stock footers and design (in tx).
-func denmaAddAddressToTemplates(tx *sqlx.Tx) (int, error) {
-	n, err := denmaEditStockFooters(tx, denmaAddressAnchor, denmaWithAddress)
-	if err != nil {
-		return n, err
-	}
-	ok, err := denmaAddAddressToDesign(tx)
-	if ok {
-		n++
-	}
-	return n, err
-}
-
 // denmaEditStockFooters applies edit to the footers (and sources) of templates with anchor.
 func denmaEditStockFooters(tx *sqlx.Tx, anchor string, edit func(string) (string, bool)) (int, error) {
 	var tpls []struct {
@@ -177,48 +164,5 @@ func denmaEditSource(src string, edit func(string) (string, bool)) (string, erro
 // The default design's address block (denmaDesignLayout).
 const (
 	denmaDesignAddrBlock = "block-denma-design-address"
-	denmaDesignAddrHTML  = `<div style="color:#888888;font-size:12px;text-align:center;padding:0px 40px 30px 40px">` + denmaAddressTag + `</div>`
 	denmaDesignEnd       = `</td></tr></tbody></table></div></body></html>`
 )
-
-// denmaDesignAddress is the design's address block, for its source.
-func denmaDesignAddress(pad func(t, r, b, l int) map[string]int) map[string]any {
-	return map[string]any{"type": "Text", "data": map[string]any{
-		"style": map[string]any{"color": "#888888", "fontSize": 12, "textAlign": "center", "padding": pad(0, 40, 30, 40)},
-		"props": map[string]any{"text": denmaAddressTag},
-	}}
-}
-
-// denmaAddAddressToDesign adds the address below the default design's content if it's the stock layout.
-func denmaAddAddressToDesign(tx *sqlx.Tx) (bool, error) {
-	var t struct {
-		ID     int    `db:"id"`
-		Body   string `db:"body"`
-		Source string `db:"body_source"`
-	}
-	err := tx.Get(&t, `SELECT t.id, t.body, COALESCE(t.body_source, '') AS body_source FROM settings s
-		JOIN templates t ON t.id = (s.value #>> '{}')::INT WHERE s.key = 'denma.default_design'`)
-	if err != nil || strings.Contains(t.Body, "CenterAddress") || !strings.HasSuffix(t.Body, denmaDesignEnd) {
-		return false, nil
-	}
-	var src map[string]map[string]any
-	if err := json.Unmarshal([]byte(t.Source), &src); err != nil {
-		return false, nil
-	}
-	root, _ := src["root"]["data"].(map[string]any)
-	ids, _ := root["childrenIds"].([]any)
-	if root == nil || len(ids) != 3 || ids[2] != "block-denma-design-content" {
-		return false, nil
-	}
-	root["childrenIds"] = append(ids, denmaDesignAddrBlock)
-	src[denmaDesignAddrBlock] = denmaDesignAddress(func(t, r, b, l int) map[string]int {
-		return map[string]int{"top": t, "right": r, "bottom": b, "left": l}
-	})
-	b, err := json.Marshal(src)
-	if err != nil {
-		return false, err
-	}
-	body := strings.TrimSuffix(t.Body, denmaDesignEnd) + denmaDesignAddrHTML + denmaDesignEnd
-	_, err = tx.Exec(`UPDATE templates SET body = $2, body_source = $3, updated_at = NOW() WHERE id = $1`, t.ID, body, string(b))
-	return err == nil, err
-}

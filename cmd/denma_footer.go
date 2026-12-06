@@ -3,7 +3,6 @@ package main
 // denma: the footer every campaign and automation e-mail must have (address, website, contact, links).
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"html"
@@ -454,19 +453,6 @@ func denmaWithContact(body string) (string, bool) {
 	return strings.Replace(body, denmaContactAnchor, denmaContactAnchor+denmaContactLine, 1), true
 }
 
-// denmaAddContactToTemplates adds the contact lines to stock-footer templates and the default design.
-func denmaAddContactToTemplates(tx *sqlx.Tx) (int, error) {
-	n, err := denmaEditStockFooters(tx, denmaContactAnchor, denmaWithContact)
-	if err != nil {
-		return n, err
-	}
-	ok, err := denmaAddContactToDesign(tx)
-	if ok {
-		n++
-	}
-	return n, err
-}
-
 // The default design's website and contact e-mail, a block below its address.
 const (
 	denmaDesignContactBlock = "block-denma-design-contact"
@@ -484,40 +470,4 @@ func denmaDesignFooter(pad func(t, r, b, l int) map[string]int) map[string]map[s
 		}}
 	}
 	return map[string]map[string]any{denmaDesignAddrBlock: text(denmaAddressTag, 4), denmaDesignContactBlock: text(denmaDesignContactText, 30)}
-}
-
-// denmaAddContactToDesign adds the contact lines below the default design's address, if stock.
-func denmaAddContactToDesign(tx *sqlx.Tx) (bool, error) {
-	var t struct {
-		ID     int    `db:"id"`
-		Body   string `db:"body"`
-		Source string `db:"body_source"`
-	}
-	err := tx.Get(&t, `SELECT t.id, t.body, COALESCE(t.body_source, '') AS body_source FROM settings s
-		JOIN templates t ON t.id = (s.value #>> '{}')::INT WHERE s.key = 'denma.default_design'`)
-	if err != nil || strings.Contains(t.Body, "CenterWebsite") || !strings.HasSuffix(t.Body, denmaDesignAddrHTML+denmaDesignEnd) {
-		return false, nil
-	}
-	var src map[string]map[string]any
-	if err := json.Unmarshal([]byte(t.Source), &src); err != nil {
-		return false, nil
-	}
-	root, _ := src["root"]["data"].(map[string]any)
-	ids, _ := root["childrenIds"].([]any)
-	if root == nil || len(ids) == 0 || ids[len(ids)-1] != denmaDesignAddrBlock {
-		return false, nil
-	}
-	root["childrenIds"] = append(ids, denmaDesignContactBlock)
-	for k, v := range denmaDesignFooter(func(t, r, b, l int) map[string]int {
-		return map[string]int{"top": t, "right": r, "bottom": b, "left": l}
-	}) {
-		src[k] = v
-	}
-	b, err := json.Marshal(src)
-	if err != nil {
-		return false, err
-	}
-	body := strings.TrimSuffix(t.Body, denmaDesignAddrHTML+denmaDesignEnd) + denmaDesignFooterHTML + denmaDesignEnd
-	_, err = tx.Exec(`UPDATE templates SET body = $2, body_source = $3, updated_at = NOW() WHERE id = $1`, t.ID, body, string(b))
-	return err == nil, err
 }
