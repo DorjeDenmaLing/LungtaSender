@@ -3617,6 +3617,11 @@ p.denma-editing-notice {
     flex-wrap: wrap;
   }
 
+  /* Its table isn't in a card: it keeps to the page's width. */
+  .page-content > .table-wrapper {
+    margin-inline: 0;
+  }
+
   .denma-support-meta {
     display: flex;
     flex-wrap: wrap;
