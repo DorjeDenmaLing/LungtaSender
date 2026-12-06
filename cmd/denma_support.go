@@ -173,6 +173,13 @@ func initDenmaSupportHandlers(g *echo.Group, a *App) {
 	g.GET(path.Join(uriAdmin, "/support"), a.ViewDenmaSupport)
 	g.GET(path.Join(uriAdmin, "/support/new"), a.ViewDenmaSupportNew)
 	g.GET(path.Join(uriAdmin, "/support/:id"), a.ViewDenmaSupportRequest)
+	// The hub's.
+	g.GET(path.Join(uriAdmin, "/hub/support"), a.ViewDenmaSupport)
+	g.GET(path.Join(uriAdmin, "/hub/support/:id"), a.ViewDenmaSupportRequest)
+}
+
+func initDenmaSupportAPIHandlers(g *echo.Group, a *App) {
+	// A center's.
 	g.POST("/api/denma/support", a.DenmaCreateSupport)
 	g.POST("/api/denma/support/:id/messages", a.DenmaSupportReply)
 	g.PUT("/api/denma/support/:id/status", a.DenmaSupportStatus)
@@ -180,8 +187,6 @@ func initDenmaSupportHandlers(g *echo.Group, a *App) {
 	g.PUT("/api/denma/support/:id/draft", a.DenmaSupportSaveDraft)
 	g.DELETE("/api/denma/support/:id/draft", a.DenmaSupportDeleteDraft)
 	// The hub's.
-	g.GET(path.Join(uriAdmin, "/hub/support"), a.ViewDenmaSupport)
-	g.GET(path.Join(uriAdmin, "/hub/support/:id"), a.ViewDenmaSupportRequest)
 	g.POST("/api/denma/hub/support/:id/messages", a.DenmaSupportReply)
 	g.PUT("/api/denma/hub/support/:id/status", a.DenmaSupportStatus)
 	g.DELETE("/api/denma/hub/support/:id", a.DenmaDeleteSupport)

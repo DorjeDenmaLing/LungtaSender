@@ -50,6 +50,7 @@ func initDenmaAPIHandlers(g *echo.Group, a *App) {
 	initDenmaCenterAPIHandlers(g, a)
 	initDenmaAutomationAPIHandlers(g, a)
 	initDenmaSearchAPIHandlers(g, a)
+	initDenmaSupportAPIHandlers(g, a)  // cmd/denma_support.go
 	initDenmaTagAPIHandlers(g, a)      // cmd/denma_tags.go
 	initDenmaMediaFolderHandlers(g, a) // cmd/denma_mediafolders.go
 	initDenmaImportHandlers(g, a)      // cmd/denma_importpreview.go
