@@ -259,6 +259,7 @@ func initDenmaMediaFolderHandlers(g *echo.Group, a *App) {
 	g.PUT("/api/denma/media/folder", pm(a.DenmaMoveMedia, "media:manage"))
 	g.GET("/api/denma/media/:id/uses", pm(hasID(a.DenmaMediaUses), "media:manage"))    // cmd/denma_mediause.go
 	g.PUT("/api/denma/media/:id/label", pm(hasID(a.DenmaRenameMedia), "media:manage")) // cmd/denma_medianames.go
+	g.POST("/api/denma/media/crop", pm(a.DenmaCropMedia, "media:manage"))              // cmd/denma_mediacrop.go
 }
 
 // plural is one or many, by n.

@@ -144,6 +144,14 @@ func (a *App) denmaNotInMedia(names []string) []string {
 			missing = append(missing, n)
 		}
 	}
+	if len(missing) > 0 && a.denmaInCenter() { // cropped copies aren't Media (cmd/denma_mediacrop.go)
+		var copies []string
+		if err := a.db.Select(&copies, `SELECT name FROM denma_media_crops WHERE name = ANY($1)`, pq.Array(missing)); err != nil {
+			a.log.Printf("denma: error checking an e-mail's cropped copies: %v", err)
+			return nil
+		}
+		missing = slices.DeleteFunc(missing, func(n string) bool { return slices.Contains(copies, n) })
+	}
 	return missing
 }
 

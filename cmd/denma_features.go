@@ -16,7 +16,7 @@ import (
 )
 
 // denmaFeaturesVersion is the version of denmaFeaturesSQL.
-const denmaFeaturesVersion = 76
+const denmaFeaturesVersion = 77
 
 // denmaFeaturesMinVersion is the oldest version this build updates; an older center needs an older build first.
 const denmaFeaturesMinVersion = 66
@@ -603,7 +603,7 @@ CREATE INDEX IF NOT EXISTS denma_subscribers_tags ON subscribers USING GIN ((att
 ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS denma_tags TEXT[] NOT NULL DEFAULT '{}';
 INSERT INTO denma_tags (tag) SELECT DISTINCT t FROM campaigns, unnest(denma_tags) t
     WHERE NOT EXISTS (SELECT 1 FROM denma_tag_aliases a WHERE a.alias = t) ON CONFLICT DO NOTHING;
-` + denmaPreviewTextSQL + denmaReplyToSQL + denmaFromContactSQL + denmaRetriesSQL + denmaDripSQL + denmaResubscribeSQL + denmaSignupSQL + denmaSignupNotifySQL + denmaOptOutsSQL + denmaAPISQL + denmaNoConsentSQL + denmaSharedAppliedSQL + denmaOptinTokenSQL + denmaNamesSQL + denmaCampaignStatsSQL + denmaMessagesSQL + denmaFeedbackSchemaSQL + denmaConsentCapSQL + denmaPrevContactsSQL + denmaImportBlocklistSQL + denmaTrigramSQL + denmaVersionsSQL + denmaStatusUpdatedSQL
+` + denmaPreviewTextSQL + denmaReplyToSQL + denmaFromContactSQL + denmaRetriesSQL + denmaDripSQL + denmaResubscribeSQL + denmaSignupSQL + denmaSignupNotifySQL + denmaOptOutsSQL + denmaAPISQL + denmaNoConsentSQL + denmaSharedAppliedSQL + denmaOptinTokenSQL + denmaNamesSQL + denmaCampaignStatsSQL + denmaMessagesSQL + denmaFeedbackSchemaSQL + denmaConsentCapSQL + denmaPrevContactsSQL + denmaImportBlocklistSQL + denmaTrigramSQL + denmaVersionsSQL + denmaStatusUpdatedSQL + denmaCropsSQL
 
 // denmaVisualTemplate is the center's default visual template's ID (0 for none), from the database.
 func (a *App) denmaVisualTemplate() int {

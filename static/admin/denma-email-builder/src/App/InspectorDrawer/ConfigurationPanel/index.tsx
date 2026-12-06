@@ -3,7 +3,7 @@ import React from 'react';
 import { Box, Typography } from '@mui/material';
 
 import { TEditorBlock } from '../../../documents/editor/core';
-import { setDocument, useDocument, useSelectedBlockId } from '../../../documents/editor/EditorContext';
+import { hasBlock, setDocument, useDocument, useSelectedBlockId } from '../../../documents/editor/EditorContext'; // denma: hasBlock
 
 import AvatarSidebarPanel from './input-panels/AvatarSidebarPanel';
 import ButtonSidebarPanel from './input-panels/ButtonSidebarPanel';
@@ -37,7 +37,7 @@ export default function ConfigurationPanel() {
     return renderMessage(`Block with id ${selectedBlockId} was not found. Click on a block to reset.`);
   }
 
-  const setBlock = (conf: TEditorBlock) => setDocument({ [selectedBlockId]: conf });
+  const setBlock = (conf: TEditorBlock) => hasBlock(selectedBlockId) && setDocument({ [selectedBlockId]: conf }); // denma: not once deleted
   const { data, type } = block;
   switch (type) {
     case 'Avatar':

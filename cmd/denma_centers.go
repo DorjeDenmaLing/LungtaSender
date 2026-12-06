@@ -479,7 +479,7 @@ func denmaCenterContent(p string) bool {
 		"/api/import", "/api/bounces", "/api/tx", "/api/public", "/api/dashboard",
 		"/api/denma/automations", "/api/denma/center", "/api/denma/search", "/api/denma/stats", "/api/denma/tags",
 		"/api/denma/campaigns", "/api/denma/subscribers", "/api/denma/send-hours", "/api/denma/versions", "/api/denma/editing",
-		"/api/denma/support",
+		"/api/denma/support", "/api/denma/media/crop",
 	} {
 		if p == pre || strings.HasPrefix(p, pre+"/") {
 			return true

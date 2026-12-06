@@ -51,12 +51,13 @@ func denmaInitAudit(db *sqlx.DB) error {
 	return err
 }
 
-// Requests that change nothing, though they're not GETs.
-var denmaAuditSkip = regexp.MustCompile(`/preview|^POST /api/campaigns/:id/(text|content)$|^POST /admin/subscribers|^POST /api/denma/editing/|^POST /api/denma/active$|^(PUT|DELETE) /api/denma(/hub)?/support/:id/draft$`)
+// Requests that aren't GETs but change nothing, or only a draft or a cropped copy.
+var denmaAuditSkip = regexp.MustCompile(`/preview|^POST /api/campaigns/:id/(text|content)$|^POST /admin/subscribers|^POST /api/denma/editing/|^POST /api/denma/active$|^POST /api/denma/media/crop$|^(PUT|DELETE) /api/denma(/hub)?/support/:id/draft$`)
 
 // GETs that are logged.
 var denmaAuditGets = map[string]bool{
 	"/admin/centers/:slug/open":   true,
+	"/admin/centers/:slug/open/*": true,
 	"/api/subscribers/export":     true,
 	"/api/subscribers/:id/export": true,
 }
@@ -641,7 +642,7 @@ func denmaAuditAction(method, route, target, targetName string, body []byte, sta
 		return "Reset a password"
 	case "POST /api/logout":
 		return "Signed out"
-	case "GET /admin/centers/:slug/open":
+	case "GET /admin/centers/:slug/open", "GET /admin/centers/:slug/open/*":
 		return "Opened center " + target
 	case "GET /api/subscribers/export":
 		return "Exported subscribers"

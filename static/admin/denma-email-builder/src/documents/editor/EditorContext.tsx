@@ -126,6 +126,11 @@ export function resetDocument(document: TValue['document']) {
   });
 }
 
+// denma: whether the document still has a block, for a panel's late writes.
+export function hasBlock(id: string) {
+  return Boolean(editorStateStore.getState().document[id]);
+}
+
 export function setDocument(document: TValue['document']) {
   const originalDocument = editorStateStore.getState().document;
   return editorStateStore.setState({

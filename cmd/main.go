@@ -394,6 +394,7 @@ func buildApp(ko *koanf.Koanf, db *sqlx.DB, queries *models.Queries, withNotifs 
 	denmaInitMediaFolders(app) // denma: cmd/denma_mediafolders.go
 	denmaStartEmailChecks(app) // denma: cmd/denma_emailcheck.go
 	denmaStartAPIJobs(app)     // denma: cmd/denma_api_events.go
+	denmaStartMediaCrops(app)  // denma: cmd/denma_mediacrop.go
 
 	return app
 }

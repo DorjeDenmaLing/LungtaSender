@@ -23,7 +23,9 @@ var ImagePropsSchema = z.object({
     url: z.string().optional().nullable(),
     alt: z.string().optional().nullable(),
     linkHref: z.string().optional().nullable(),
-    contentAlignment: z.enum(["top", "middle", "bottom"]).optional().nullable()
+    contentAlignment: z.enum(["top", "middle", "bottom"]).optional().nullable(),
+    focus: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).optional().nullable(), // denma: the part kept when cropped
+    cropUrl: z.string().optional().nullable() // denma: the hub's copy cropped at the focus
   }).optional().nullable()
 });
 function Image({ style, props }) {
@@ -36,16 +38,17 @@ function Image({ style, props }) {
   const linkHref = (_c = props == null ? void 0 : props.linkHref) != null ? _c : null;
   const width = (_d = props == null ? void 0 : props.width) != null ? _d : void 0;
   const height = (_e = props == null ? void 0 : props.height) != null ? _e : void 0;
+  const cropped = !!((props == null ? void 0 : props.cropUrl) && (props == null ? void 0 : props.focus) && width != null && height != null); // denma: the cropped copy
   const imageElement = /* @__PURE__ */ React.createElement(
     "img",
     {
       alt: (_f = props == null ? void 0 : props.alt) != null ? _f : "",
-      src: (_g = props == null ? void 0 : props.url) != null ? _g : "",
+      src: cropped ? props.cropUrl : (_g = props == null ? void 0 : props.url) != null ? _g : "", // denma: the cropped copy, at the block's size
       width,
       height,
       style: {
         width,
-        height: width == null && height != null ? "auto" : height,
+        height: cropped || width == null && height != null ? "auto" : height, // denma: a copy keeps its shape when narrowed
         maxHeight: width == null && height != null ? height : void 0,
         outline: "none",
         border: (style == null ? void 0 : style.borderColor) ? `1px solid ${style.borderColor}` : "none",

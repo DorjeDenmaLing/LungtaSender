@@ -37,6 +37,8 @@ export const ImgPropsSchema = ImagePropsSchema.extend({
     linkHref: z.string().nullable().optional(),
     contentAlignment: z.enum(['top', 'middle', 'bottom']).nullable().optional(),
     embed: z.boolean().nullable().optional(),
+    focus: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).nullable().optional(), // denma: focus point
+    cropUrl: z.string().nullable().optional(), // denma: the copy cropped at it
   }).nullable().optional(),
 });
 export type ListmonkImageProps = z.infer<typeof ImgPropsSchema>;
