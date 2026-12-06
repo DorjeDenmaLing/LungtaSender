@@ -94,7 +94,7 @@ func denmaNonce() string {
 }
 
 // reDenmaPlaceLink matches the admin links that change which center the admin shows.
-var reDenmaPlaceLink = regexp.MustCompile(`^/admin/(switch/[^/]+|centers/[^/]+/open|hub)/?$`)
+var reDenmaPlaceLink = regexp.MustCompile(`^/admin/(switch/[^/]+|centers/[^/]+/open(/.*)?|hub)/?$`)
 
 // denmaSameSite refuses a change to the admin or a sign-in sent from another site, and an admin API change sent as a form.
 func denmaSameSite(next echo.HandlerFunc) echo.HandlerFunc {

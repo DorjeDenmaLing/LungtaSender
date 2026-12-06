@@ -41,6 +41,7 @@ var denmaHubRoutes = []string{
 	"GET /admin/campaigns/media/fragment",
 	"GET /admin/centers",
 	"GET /admin/centers/:slug/open",
+	"GET /admin/centers/:slug/open/*",
 	"GET /admin/centers/new",
 	"GET /admin/custom.css",
 	"GET /admin/custom.js",

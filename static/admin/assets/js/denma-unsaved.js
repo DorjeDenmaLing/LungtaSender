@@ -96,6 +96,7 @@ export function denmaUnsaved({ skip = [], save }) {
     // Called once a save has gone through.
     denmaSaved() {
       saved = this._denmaSnapshot();
+      window.denmaIdleSaved?.();
     },
 
     // Before a button that reloads the page: true to go on, having saved or not as chosen.
@@ -117,6 +118,7 @@ export function denmaUnsaved({ skip = [], save }) {
 
     denmaUnsavedInit() {
       this.$nextTick(() => this.denmaSaved());
+      (window.denmaDirtyChecks ||= []).push(() => this.denmaDirty()); // denma-idle.js
 
       // An editor's own rewrite of an unchanged body counts as saved.
       this.$root.addEventListener('editor-ready', () => {

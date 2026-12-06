@@ -47,10 +47,10 @@ If you don't click, type or scroll anywhere in the admin for a while, you're sig
 
 Two minutes before, a box asks whether you're still there. Choose [[ui "Stay signed in"]] to carry on.
 
-Once you're signed out, the page you were on stays as it is, with anything you haven't saved:
+Once you're signed out, the page you were on stays under a box. Choose [[ui "Sign in again"]] and sign in as usual:
 
-1. Choose [[ui "Sign in again"]]. The sign-in page opens in a small window.
-2. Sign in as usual. The window closes, and you carry on where you were.
+- If you'd changed something on the page, the sign-in page opens in a small window, and the page stays as it is, with anything you haven't saved. Once you've signed in, the window closes and you carry on where you were.
+- Otherwise the sign-in page opens in its place, and once you've signed in you're back on the same page.
 
 A tab of another center you had open asks you to sign in to it again too.
 

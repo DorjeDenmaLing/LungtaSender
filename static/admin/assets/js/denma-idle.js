@@ -24,6 +24,7 @@ let warnDialog = null;
 let outDialog = null;
 let popup = null;
 let popupUntil = 0;
+let changed = false; // a field changed, or a file pasted or dropped, since the page loaded or an editor saved
 
 const store = {
   get: (k) => Number(localStorage.getItem(k)) || 0,
@@ -135,7 +136,26 @@ function closeWarning() {
   warnDialog = null;
 }
 
-// Signed out: the page stays as it is under a dialog until they've signed in again.
+// Whether the page may hold something not saved: a change since it loaded or an editor saved, or an editor's own check (denma-unsaved.js).
+function unsaved() {
+  return changed || (window.denmaDirtyChecks || []).some((f) => f());
+}
+window.denmaIdleSaved = () => { changed = false; };
+
+// The sign-in page, coming back to this page (only its path is kept).
+function signinHere() {
+  const u = new URL(signin, window.location.href);
+  const next = u.searchParams.get('next') || '';
+  if (/\/open$/.test(next)) {
+    const rest = window.location.pathname.replace(/^\/c\/[^/]+\/admin\/?/, '');
+    u.searchParams.set('next', rest && rest !== window.location.pathname ? `${next}/${rest}` : next);
+  } else {
+    u.searchParams.set('next', window.location.pathname);
+  }
+  return u.pathname + u.search;
+}
+
+// Signed out: the page stays under a dialog; signing in again keeps it if something isn't saved, or else goes to sign in and back.
 function signedOut() {
   closeWarning();
   if (outDialog) {
@@ -143,7 +163,13 @@ function signedOut() {
   }
   clearTimeout(pingTimer);
   pingTimer = null;
+  const keep = unsaved();
   const open = () => {
+    if (!keep) {
+      window.denmaLeaving = true;
+      window.location.href = signinHere();
+      return;
+    }
     popup = window.open(signin, POPUP, 'popup,width=520,height=760');
     if (!popup) {
       window.open(signin, '_blank');
@@ -151,6 +177,7 @@ function signedOut() {
     popupUntil = Date.now() + 10 * 60 * 1000;
   };
   outDialog = dialog('denma-idle-signed-out', open);
+  outDialog?.querySelector(keep ? '[data-idle-back]' : '[data-idle-keep]')?.remove();
   const mins = Math.round(limit / 60000);
   const why = outDialog?.querySelector('[data-idle-why]');
   if (why && mins && Date.now() >= deadline - CHECK_EVERY) {
@@ -256,6 +283,12 @@ window.fetch = async (input, init) => {
   }
   return resp;
 };
+
+['input', 'change', 'paste', 'drop'].forEach((t) => document.addEventListener(t, (e) => {
+  if (!e.target?.closest?.('.denma-idle')) {
+    changed = true;
+  }
+}, true));
 
 (async () => {
   if (!(await status())) {

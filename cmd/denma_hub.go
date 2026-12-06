@@ -18,6 +18,7 @@ import (
 	"github.com/knadh/koanf/v2"
 	"github.com/knadh/listmonk/internal/auth"
 	"github.com/knadh/listmonk/internal/denmadaily"
+	"github.com/knadh/listmonk/internal/utils"
 	"github.com/knadh/listmonk/models"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
@@ -30,6 +31,7 @@ func initDenmaHubHandlers(g *echo.Group, a *App) {
 	g.GET(path.Join(uriAdmin, "/centers"), a.ViewDenmaCenters)
 	g.GET(path.Join(uriAdmin, "/centers/new"), a.ViewDenmaNewCenter)
 	g.GET(path.Join(uriAdmin, "/centers/:slug/open"), a.DenmaOpenCenter)
+	g.GET(path.Join(uriAdmin, "/centers/:slug/open/*"), a.DenmaOpenCenter)
 	g.GET(path.Join(uriAdmin, "/hub"), a.DenmaToHub)             // cmd/denma_place.go
 	g.GET(path.Join(uriAdmin, "/activity"), a.ViewDenmaActivity) // and a center's
 	g.GET(path.Join(uriAdmin, "/analytics"), a.ViewDenmaHubAnalytics)
@@ -299,7 +301,7 @@ func (a *App) ViewDenmaNewCenter(c echo.Context) error {
 	})
 }
 
-// DenmaOpenCenter signs the superadmin into a center and goes to its admin.
+// DenmaOpenCenter signs the superadmin into a center and goes to its admin, or the admin page after open/.
 func (a *App) DenmaOpenCenter(c echo.Context) error {
 	d, err := a.hub(c)
 	if err != nil {
@@ -321,7 +323,13 @@ func (a *App) DenmaOpenCenter(c echo.Context) error {
 		return err
 	}
 	denmaSetPlace(c, ctr.Slug)
-	return c.Redirect(http.StatusFound, denmaCenterAdmin(ctr))
+	to := denmaCenterAdmin(ctr)
+	if rest := c.Param("*"); rest != "" {
+		if p := utils.SanitizeURI(to + "/" + rest); strings.HasPrefix(p, to+"/") {
+			to = p
+		}
+	}
+	return c.Redirect(http.StatusFound, to)
 }
 
 // superadminIn returns the superadmin's own account in a center, creating or repairing it.
