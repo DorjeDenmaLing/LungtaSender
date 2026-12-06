@@ -78,6 +78,7 @@
 			</div>
 		</dialog>
 	</template>
+	{{ template "denma-idle" . }}{{/* denma: signing out after inactivity, partials/denma/idle.html */}}
 
 	<script type="module" src="{{ URI "/admin/static/js/main.js" }}?v={{ .AssetVersion }}" defer></script>
 </body>

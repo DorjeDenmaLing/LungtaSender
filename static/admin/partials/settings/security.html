@@ -1,6 +1,21 @@
 {{ define "settings-security" -}}
 {{- $d := .Data -}}
 <div class="settings-items">
+	{{- if DenmaIsHub }}{{/* denma: cmd/denma_idle.go */}}
+	<fieldset class="card" data-keywords="inactivity idle timeout session sign out logout minutes">
+		<legend>Sign out after inactivity</legend>
+		<label data-field>
+			Centers' staff (minutes)
+			<input type="number" name="denma.idle_minutes" min="5" max="1440" required placeholder="120" x-model.number="form['denma.idle_minutes']" data-testid="idle-minutes" />
+			<small data-hint>Without a click, key or scroll in any tab of the admin for this long, they're signed out of every center. A warning comes 2 minutes before.</small>
+		</label>
+		<label data-field>
+			Superadmins (minutes)
+			<input type="number" name="denma.idle_minutes_superadmin" min="5" max="1440" required placeholder="60" x-model.number="form['denma.idle_minutes_superadmin']" data-testid="idle-minutes-superadmin" />
+			<small data-hint>In the hub and every center they open.</small>
+		</label>
+	</fieldset>
+	{{- end }}
 	<fieldset class="card" data-keywords="oidc sso single sign-on openid connect authentication login provider identity">
 		<legend>{{ .L.T "settings.security.enableOIDC" }}</legend>
 		<label data-field>

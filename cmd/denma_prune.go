@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// denmaSessionTTL is how long a sign-in session lasts (simplesessions' default).
+// denmaSessionTTL is how long a session lasts since it was last used (simplesessions' default; cmd/denma_idle.go).
 const denmaSessionTTL = 24 * time.Hour
 
 // pruneCenters deletes what's expired, every hour.

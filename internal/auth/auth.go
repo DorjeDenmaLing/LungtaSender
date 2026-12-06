@@ -380,7 +380,7 @@ func (o *Auth) SaveSession(u User, oidcToken string, c echo.Context) error {
 		return echo.NewHTTPError(http.StatusInternalServerError, "error creating session")
 	}
 
-	if err := sess.SetMulti(map[string]any{"user_id": u.ID, "oidc_token": oidcToken}); err != nil {
+	if err := sess.SetMulti(map[string]any{"user_id": u.ID, "oidc_token": oidcToken, DenmaActiveKey: time.Now().Unix()}); err != nil { // denma: active now
 		o.log.Printf("error setting login session: %v", err)
 		return echo.NewHTTPError(http.StatusInternalServerError, "error creating session")
 	}
@@ -413,7 +413,7 @@ func (o *Auth) validateSession(c echo.Context) (*simplesessions.Session, User, e
 	}
 
 	// Get the session variables.
-	vars, err := sess.GetMulti("user_id", "oidc_token")
+	vars, err := sess.GetAll() // denma: and its last activity (denma.go)
 	if err != nil {
 		return nil, User{}, echo.NewHTTPError(http.StatusInternalServerError, err.Error())
 	}
@@ -430,6 +430,7 @@ func (o *Auth) validateSession(c echo.Context) (*simplesessions.Session, User, e
 	if err != nil {
 		o.log.Printf("error fetching session user: %v", err)
 	}
+	err = denmaCheckIdle(vars, user, err) // denma: unused too long (denma.go)
 
 	return sess, user, err
 }

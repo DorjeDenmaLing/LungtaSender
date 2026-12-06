@@ -153,5 +153,5 @@ func denmaCheckDailySettings(set *models.Settings) error {
 		return echo.NewHTTPError(http.StatusBadRequest,
 			fmt.Sprintf("The activity log keeps its entries from 1 to %d days, or for ever (0).", denmaAuditMaxDays))
 	}
-	return nil
+	return denmaCheckIdleSettings(set) // and signing out after inactivity (cmd/denma_idle.go)
 }

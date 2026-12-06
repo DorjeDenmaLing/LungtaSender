@@ -529,22 +529,11 @@ func (a *App) denmaLogoutAll(c echo.Context) {
 		return
 	}
 	secure := c.Scheme() == "https" || c.Request().Header.Get("X-Forwarded-Proto") == "https"
-	for _, ck := range c.Cookies() {
-		schema := ""
-		if ck.Name == "session" {
-			schema = d.baseSchema
-		} else if slug, ok := strings.CutPrefix(ck.Name, "session_"); ok {
-			if ctr := d.get(slug); ctr != nil {
-				schema = ctr.Schema
-			}
-		}
-		if schema == "" {
-			continue
-		}
-		if _, err := d.base.db.Exec(denmaInSchema(`DELETE FROM S.sessions WHERE id = $1`, schema), ck.Value); err != nil {
+	for _, s := range denmaBrowserSessions(c) { // cmd/denma_idle.go
+		if _, err := d.base.db.Exec(denmaInSchema(`DELETE FROM S.sessions WHERE id = $1`, s.schema), s.id); err != nil {
 			a.log.Printf("denma: error ending a session at sign-out: %v", err)
 		}
-		c.SetCookie(&http.Cookie{Name: ck.Name, Path: "/", MaxAge: -1, HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: secure})
+		c.SetCookie(&http.Cookie{Name: s.cookie, Path: "/", MaxAge: -1, HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: secure})
 	}
 	denmaSetPlace(c, "")
 }

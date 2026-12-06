@@ -38,6 +38,9 @@ type Settings struct {
 	DenmaAdminIconURL string `json:"denma.admin_icon_url"`
 	// denma: days the activity log keeps its entries, 0 for ever (cmd/denma_audit.go).
 	DenmaAuditDays int `json:"denma.audit_days"`
+	// denma: minutes a session lasts unused, for centers' staff and for superadmins (cmd/denma_idle.go).
+	DenmaIdleMinutes           int `json:"denma.idle_minutes"`
+	DenmaIdleMinutesSuperadmin int `json:"denma.idle_minutes_superadmin"`
 
 	PrivacyIndividualTracking bool     `json:"privacy.individual_tracking"`
 	PrivacyDisableTracking    bool     `json:"privacy.disable_tracking"`

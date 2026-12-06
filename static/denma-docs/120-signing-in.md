@@ -2,7 +2,7 @@
 title: Signing in
 section: Getting started
 level: basics
-summary: How to sign in, switch between centers, set up two-factor sign-in, reset a forgotten password and keep your profile up to date.
+summary: How to sign in, switch between centers, carry on after being signed out, set up two-factor sign-in, reset a forgotten password and keep your profile up to date.
 where: /admin/user/profile Your picture → Profile
 covers: users.profile
 ---
@@ -40,6 +40,23 @@ The menu under your picture lists your other centers under [[ui "Switch to"]]. C
 ## Signing out
 
 Choose [[ui users.logout]] in the menu under your picture. It signs you out of every center in that browser.
+
+## Signed out after a while
+
+If you don't click, type or scroll anywhere in the admin for a while, you're signed out of every center in that browser, so an admin left open on a shared computer can't be used by someone else. Working in any tab of the admin counts, whichever center it's in.
+
+Two minutes before, a box asks whether you're still there. Choose [[ui "Stay signed in"]] to carry on.
+
+Once you're signed out, the page you were on stays as it is, with anything you haven't saved:
+
+1. Choose [[ui "Sign in again"]]. The sign-in page opens in a small window.
+2. Sign in as usual. The window closes, and you carry on where you were.
+
+A tab of another center you had open asks you to sign in to it again too.
+
+::: ask-superadmins
+The hub's superadmins choose how long the admin waits.
+:::
 
 ## Two-factor sign-in
 

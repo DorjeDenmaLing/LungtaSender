@@ -5,6 +5,7 @@ import { I18n } from './i18n.js';
 import { register as registerTable } from './table.js';
 import * as u from './utils.js';
 import './denma-place.js'; // denma: API requests say the page's center
+import './denma-idle.js'; // denma: signed out after inactivity, keeping the page
 import './denma-media-pick.js'; // denma: $denmaPickMedia, Media for any field
 import './denma-back.js'; // denma: back arrows return to the list as it was
 import './denma-docs-nav.js'; // denma: the docs' sidebar keeps its place

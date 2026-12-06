@@ -1,0 +1,21 @@
+{{ define "denma-idle" -}}
+{{/* denma: signing out after inactivity (assets/js/denma-idle.js, cmd/denma_idle.go). */}}
+<template id="denma-idle-warning">
+	<dialog class="denma-idle" data-testid="idle-warning">
+		<div class="dialog-card content">
+			<header class="dialog-head"><h3 class="dialog-title">Still there?</h3></header>
+			<section class="dialog-body"><p>Without any activity, you'll be signed out in <span data-idle-left></span>.</p></section>
+			<footer class="dialog-foot align-right"><button type="button" data-variant="primary">Stay signed in</button></footer>
+		</div>
+	</dialog>
+</template>
+<template id="denma-idle-signed-out">
+	<dialog class="denma-idle" data-testid="idle-signed-out">
+		<div class="dialog-card content">
+			<header class="dialog-head"><h3 class="dialog-title">You were signed out</h3></header>
+			<section class="dialog-body"><p><span data-idle-why>After <span data-idle-mins></span> minutes without activity, you were signed out.</span> Sign in again to carry on: this page stays as it is, with anything you haven't saved.</p></section>
+			<footer class="dialog-foot align-right"><button type="button" data-variant="primary">Sign in again</button></footer>
+		</div>
+	</dialog>
+</template>
+{{- end }}
