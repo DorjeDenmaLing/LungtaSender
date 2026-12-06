@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 
-import { ToggleButton } from '@mui/material';
-import { ButtonProps, ButtonPropsDefaults, ButtonPropsSchema } from '@usewaypoint/block-button';
+import { RoundedCornerOutlined } from '@mui/icons-material';
+import { InputLabel, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
+import { ButtonProps, ButtonPropsDefaults, ButtonPropsSchema, getRoundedCorners } from '@usewaypoint/block-button';
 
 import BaseSidebarPanel from './helpers/BaseSidebarPanel';
 import ColorInput from './helpers/inputs/ColorInput';
 import RadioGroupInput from './helpers/inputs/RadioGroupInput';
+import RawSliderInput from './helpers/inputs/raw/RawSliderInput';
 import TextInput from './helpers/inputs/TextInput';
 import MultiStylePropertyPanel from './helpers/style-inputs/MultiStylePropertyPanel';
 
@@ -64,15 +66,33 @@ export default function ButtonSidebarPanel({ data, setData }: ButtonSidebarPanel
         <ToggleButton value="medium">Md</ToggleButton>
         <ToggleButton value="large">Lg</ToggleButton>
       </RadioGroupInput>
-      <RadioGroupInput
-        label="Style"
-        defaultValue={buttonStyle}
-        onChange={(buttonStyle) => updateData({ ...data, props: { ...data.props, buttonStyle } })}
-      >
-        <ToggleButton value="rectangle">Rectangle</ToggleButton>
-        <ToggleButton value="rounded">Rounded</ToggleButton>
-        <ToggleButton value="pill">Pill</ToggleButton>
-      </RadioGroupInput>
+      {/* denma: a preset, or corners set by hand with the slider */}
+      <Stack alignItems="flex-start">
+        <InputLabel shrink>Style</InputLabel>
+        <ToggleButtonGroup
+          exclusive
+          fullWidth
+          size="small"
+          value={data.props?.borderRadius != null ? null : buttonStyle}
+          onChange={(_, v: string | null) => v && updateData({ ...data, props: { ...data.props, buttonStyle: v, borderRadius: undefined } })}
+        >
+          <ToggleButton value="rectangle">Rectangle</ToggleButton>
+          <ToggleButton value="rounded">Rounded</ToggleButton>
+          <ToggleButton value="pill">Pill</ToggleButton>
+        </ToggleButtonGroup>
+      </Stack>
+      <Stack spacing={1} alignItems="flex-start">
+        <InputLabel shrink>Corner radius</InputLabel>
+        <RawSliderInput
+          iconLabel={<RoundedCornerOutlined />}
+          units="px"
+          step={1}
+          min={0}
+          max={64}
+          value={getRoundedCorners(data.props) ?? 0}
+          setValue={(borderRadius) => updateData({ ...data, props: { ...data.props, borderRadius } })}
+        />
+      </Stack>
       <ColorInput
         label="Text color"
         defaultValue={buttonTextColor}

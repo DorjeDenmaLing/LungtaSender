@@ -36,8 +36,12 @@ function RichHeading({ id, style, props }: HeadingProps & { id: string }) {
     editorProps: {
       attributes: { 'aria-label': 'Heading', role: 'heading', 'aria-level': level.slice(1), class: 'denma-rich-text denma-rich-heading' },
       transformPastedHTML: pastedHtml,
-      // Enter ends the heading.
-      handleKeyDown: (_view, ev) => ev.key === 'Enter',
+      // Enter starts a new line in the heading.
+      handleKeyDown: (_view, ev) => {
+        if (ev.key !== 'Enter' || ev.isComposing) return false;
+        editorRef.current?.commands.setHardBreak();
+        return true;
+      },
     },
     onCreate: ({ editor: ed }) => {
       const click = takeLastClick();
@@ -54,6 +58,8 @@ function RichHeading({ id, style, props }: HeadingProps & { id: string }) {
       setDocument({ [id]: { ...block, data: { ...block.data, props: { ...was, text, format: format ?? undefined } } } });
     },
   });
+  const editorRef = useRef(editor);
+  editorRef.current = editor;
 
   const hStyle = {
     color: style?.color ?? undefined,

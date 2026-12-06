@@ -111,12 +111,46 @@ const styleColour = (style?: string | null) => {
   return d ? toHex(d.slice(d.indexOf(':') + 1)) : null;
 };
 
-// withColour is a style with its colour set to colour, or taken out; null if nothing is left.
-const withColour = (style: string | null | undefined, colour: string | null) => {
-  const decls = (style ?? '').split(';').map((d) => d.trim()).filter((d) => d && !isColour(d));
-  if (colour) decls.push(`color: ${colour}`);
+// withDecl is a style with one property set to value, or taken out; null if nothing is left.
+const withDecl = (style: string | null | undefined, prop: string, value: string | null) => {
+  const is = (d: string) => new RegExp(`^${prop}\\s*:`, 'i').test(d);
+  const decls = (style ?? '').split(';').map((d) => d.trim()).filter((d) => d && !is(d));
+  if (value) decls.push(`${prop}: ${value}`);
   return decls.length ? `${decls.join('; ')};` : null;
 };
+
+// withColour is a style with its colour set to colour, or taken out; null if nothing is left.
+const withColour = (style: string | null | undefined, colour: string | null) => withDecl(style, 'color', colour);
+
+// styleAlign is the alignment a style sets, or null.
+export const styleAlign = (style?: string | null) => {
+  const d = (style ?? '').split(';').find((x) => /^text-align\s*:/i.test(x.trim()));
+  return d ? d.slice(d.indexOf(':') + 1).trim().toLowerCase() : null;
+};
+
+// aligned tells whether a node carries its own alignment: a paragraph, or a list item in place of its paragraph.
+const aligned = (name: string, parent?: string) => name === 'listItem' || (name === 'paragraph' && parent !== 'listItem');
+
+// setAlign aligns the paragraphs in the selection, or gives them the block's alignment with null (a chain's command).
+export const setAlign = (align: string | null) => ({ tr }: { tr: Transaction }) => {
+  const { from, to } = tr.selection;
+  tr.doc.nodesBetween(from, to, (node, pos, parent) => {
+    if (!aligned(node.type.name, parent?.type.name)) return;
+    const style = withDecl(node.attrs.style, 'text-align', align);
+    if (style !== (node.attrs.style ?? null)) tr.setNodeMarkup(pos, undefined, { ...node.attrs, style });
+  });
+  return true;
+};
+
+// alignAt is the alignment of the paragraph at the selection's start, or null if it has none of its own.
+export function alignAt(editor: Editor): string | null {
+  const { $from } = editor.state.selection;
+  for (let d = $from.depth; d > 0; d -= 1) {
+    const node = $from.node(d);
+    if (aligned(node.type.name, d > 1 ? $from.node(d - 1).type.name : undefined)) return styleAlign(node.attrs.style);
+  }
+  return null;
+}
 
 // LinkColour gives a coloured link its text's colour, so its underline matches.
 const LinkColour = Extension.create({
@@ -185,7 +219,7 @@ export function richTextExtensions(): Extensions {
   ];
 }
 
-// headingExtensions are a heading's: one line of italic, strikethrough, colour and links.
+// headingExtensions are a heading's: one paragraph, with line breaks, of italic, strikethrough, colour and links.
 export function headingExtensions(): Extensions {
   return [
     Document.extend({ content: 'paragraph' }),
@@ -196,7 +230,6 @@ export function headingExtensions(): Extensions {
       bulletList: false,
       code: false,
       codeBlock: false,
-      hardBreak: false,
       heading: false,
       horizontalRule: false,
       listItem: false,

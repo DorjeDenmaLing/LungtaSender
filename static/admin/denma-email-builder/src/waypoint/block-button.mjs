@@ -98,6 +98,7 @@ var ButtonPropsSchema = z.object({
   props: z.object({
     buttonBackgroundColor: COLOR_SCHEMA,
     buttonStyle: z.enum(["rectangle", "pill", "rounded"]).optional().nullable(),
+    borderRadius: z.number().int().min(0).max(64).optional().nullable(), // denma: corners set by hand, over buttonStyle
     buttonTextColor: COLOR_SCHEMA,
     fullWidth: z.boolean().optional().nullable(),
     size: z.enum(["x-small", "small", "large", "medium"]).optional().nullable(),
@@ -107,6 +108,7 @@ var ButtonPropsSchema = z.object({
 });
 function getRoundedCorners(props) {
   var _a;
+  if ((props == null ? void 0 : props.borderRadius) != null) return props.borderRadius; // denma
   const buttonStyle = (_a = props == null ? void 0 : props.buttonStyle) != null ? _a : ButtonPropsDefaults.buttonStyle;
   switch (buttonStyle) {
     case "rectangle":
@@ -184,6 +186,7 @@ function Button({ style, props }) {
   )));
 }
 export {
+  getRoundedCorners, // denma: the panel's corner slider
   Button,
   ButtonPropsDefaults,
   ButtonPropsSchema

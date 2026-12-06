@@ -15,8 +15,9 @@ type StylePropertyPanelProps = {
   name: keyof TStyle;
   value: TStyle;
   onChange: (style: TStyle) => void;
+  justify?: boolean; // denma: offer Justify in Alignment
 };
-export default function SingleStylePropertyPanel({ name, value, onChange }: StylePropertyPanelProps) {
+export default function SingleStylePropertyPanel({ name, value, onChange, justify }: StylePropertyPanelProps) { // denma: justify
   const defaultValue = value[name] ?? null;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleChange = (v: any) => {
@@ -51,7 +52,7 @@ export default function SingleStylePropertyPanel({ name, value, onChange }: Styl
     case 'fontWeight':
       return <FontWeightInput label="Font weight" defaultValue={defaultValue} onChange={handleChange} />;
     case 'textAlign':
-      return <TextAlignInput label="Alignment" defaultValue={defaultValue} onChange={handleChange} />;
+      return <TextAlignInput label="Alignment" defaultValue={defaultValue} onChange={handleChange} justify={justify} />; // denma: justify
     case 'padding':
       return <PaddingInput label="Padding" defaultValue={defaultValue} onChange={handleChange} />;
   }

@@ -2,6 +2,10 @@
 import React, { useEffect, useState } from 'react';
 
 import {
+  FormatAlignCenter,
+  FormatAlignJustify,
+  FormatAlignLeft,
+  FormatAlignRight,
   FormatBold,
   FormatClear,
   FormatColorText,
@@ -13,17 +17,24 @@ import {
   InsertLink,
   PersonOutline,
 } from '@mui/icons-material';
-import { Box, Button, IconButton, Menu, MenuItem, Paper, Popover, Tooltip } from '@mui/material';
+import { Box, Button, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Paper, Popover, Tooltip } from '@mui/material';
 import { Editor, useEditorState } from '@tiptap/react';
 
 import { useDocument } from '../../editor/EditorContext';
 
-import { NEW_LINK, QUOTE_STYLE, toHex, uncolourLinks } from './richText';
+import { alignAt, NEW_LINK, QUOTE_STYLE, setAlign, toHex, uncolourLinks } from './richText';
 
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 export const KEY = MAC ? '⌘' : 'Ctrl+';
 
-export type Tool = 'quote' | 'bold' | 'italic' | 'strike' | 'link' | 'bullets' | 'numbers' | 'colour' | 'name' | 'clear';
+export type Tool = 'align' | 'quote' | 'bold' | 'italic' | 'strike' | 'link' | 'bullets' | 'numbers' | 'colour' | 'name' | 'clear';
+
+const ALIGNS = [
+  { value: 'left', name: 'Left', icon: <FormatAlignLeft fontSize="small" /> },
+  { value: 'center', name: 'Centre', icon: <FormatAlignCenter fontSize="small" /> },
+  { value: 'right', name: 'Right', icon: <FormatAlignRight fontSize="small" /> },
+  { value: 'justify', name: 'Justify', icon: <FormatAlignJustify fontSize="small" /> },
+];
 
 const NAMES = [
   { name: 'First name', tag: '{{ .Subscriber.FirstName }}' },
@@ -76,11 +87,12 @@ function clearFormat(editor: Editor) {
   chain.unsetColor().removeEmptyTextStyle().command(uncolourLinks).run();
 }
 
-// block is the block's own style: its colour and weight.
-export default function RichBar({ editor, tools, block }: { editor: Editor | null; tools: Tool[]; block?: { color?: string | null; fontWeight?: string | null } }) {
+// block is the block's own style: its colour, weight and alignment.
+export default function RichBar({ editor, tools, block }: { editor: Editor | null; tools: Tool[]; block?: { color?: string | null; fontWeight?: string | null; textAlign?: string | null } }) {
   const doc = useDocument();
   const [colourAt, setColourAt] = useState<HTMLElement | null>(null);
   const [nameAt, setNameAt] = useState<HTMLElement | null>(null);
+  const [alignAtEl, setAlignAtEl] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     const el = editor?.view.dom;
@@ -105,13 +117,17 @@ export default function RichBar({ editor, tools, block }: { editor: Editor | nul
       numbers: ed?.isActive('orderedList') ?? false,
       colour: toHex((ed?.getAttributes('textStyle').color as string | undefined) ?? ''),
       quote: ed?.isActive('blockquote') ?? false,
+      align: ed ? alignAt(ed) : null,
     }),
   });
   if (!editor) return null;
 
   const run = (f: (c: ReturnType<Editor['chain']>) => ReturnType<Editor['chain']>) => () => f(editor.chain().focus()).run();
   const boldBlock = block?.fontWeight === 'bold';
-  const buttons: Record<Tool, { label: string; icon: JSX.Element; onClick: (ev: React.MouseEvent<HTMLElement>) => void; pressed?: boolean; disabled?: boolean }> = {
+  const blockAlign = block?.textAlign ?? 'left';
+  const align = ALIGNS.find((a) => a.value === (active?.align ?? blockAlign)) ?? ALIGNS[0];
+  const buttons: Record<Tool, { label: string; icon: JSX.Element; onClick: (ev: React.MouseEvent<HTMLElement>) => void; pressed?: boolean; disabled?: boolean; menu?: boolean }> = {
+    align: { label: `Alignment: ${align.name.toLowerCase()}`, icon: align.icon, onClick: (ev) => setAlignAtEl(ev.currentTarget), pressed: !!active?.align, menu: true },
     quote: { label: 'Quote', icon: <FormatQuote fontSize="small" />, onClick: run((c) => (editor.isActive('blockquote') ? c.lift('blockquote') : c.wrapIn('blockquote', { style: QUOTE_STYLE }))), pressed: active?.quote },
     bold: boldBlock
       ? { label: 'The whole block is bold (Font weight in the panel)', icon: <FormatBold fontSize="small" />, onClick: () => {}, pressed: true, disabled: true }
@@ -130,8 +146,9 @@ export default function RichBar({ editor, tools, block }: { editor: Editor | nul
         </Box>
       ),
       onClick: (ev) => setColourAt(ev.currentTarget),
+      menu: true,
     },
-    name: { label: 'Insert their name', icon: <PersonOutline fontSize="small" />, onClick: (ev) => setNameAt(ev.currentTarget) },
+    name: { label: 'Insert their name', icon: <PersonOutline fontSize="small" />, onClick: (ev) => setNameAt(ev.currentTarget), menu: true },
     clear: { label: 'Clear formatting', icon: <FormatClear fontSize="small" />, onClick: () => clearFormat(editor) },
   };
   const blockColour = toHex(block?.color ?? doc.root?.data?.textColor ?? '');
@@ -156,6 +173,7 @@ export default function RichBar({ editor, tools, block }: { editor: Editor | nul
                 size="small"
                 aria-label={b.label}
                 aria-pressed={b.pressed === undefined ? undefined : b.pressed}
+                aria-haspopup={b.menu || undefined}
                 color={b.pressed ? 'primary' : 'default'}
                 disabled={b.disabled}
                 onClick={b.onClick}
@@ -170,6 +188,21 @@ export default function RichBar({ editor, tools, block }: { editor: Editor | nul
         {NAMES.map((n) => (
           <MenuItem key={n.name} onClick={() => { setNameAt(null); editor.chain().focus().insertContent(n.tag).run(); }}>
             {n.name}
+          </MenuItem>
+        ))}
+      </Menu>
+      <Menu anchorEl={alignAtEl} open={!!alignAtEl} onClose={() => setAlignAtEl(null)} disableAutoFocusItem disableRestoreFocus>
+        <MenuItem onClick={() => { setAlignAtEl(null); editor.chain().focus().command(setAlign(null)).run(); }}>
+          The block's alignment
+        </MenuItem>
+        {ALIGNS.map((a) => (
+          <MenuItem
+            key={a.value}
+            selected={(active?.align ?? blockAlign) === a.value}
+            onClick={() => { setAlignAtEl(null); editor.chain().focus().command(setAlign(a.value === blockAlign ? null : a.value)).run(); }}
+          >
+            <ListItemIcon>{a.icon}</ListItemIcon>
+            <ListItemText>{a.name}</ListItemText>
           </MenuItem>
         ))}
       </Menu>

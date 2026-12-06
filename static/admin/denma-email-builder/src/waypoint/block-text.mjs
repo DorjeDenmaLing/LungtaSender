@@ -233,7 +233,7 @@ var TextPropsSchema = z.object({
     fontSize: z.number().gte(0).optional().nullable(),
     fontFamily: FONT_FAMILY_SCHEMA,
     fontWeight: z.enum(["bold", "normal"]).optional().nullable(),
-    textAlign: z.enum(["left", "center", "right"]).optional().nullable(),
+    textAlign: z.enum(["left", "center", "right", "justify"]).optional().nullable(), // denma: justify
     padding: PADDING_SCHEMA
   }).optional().nullable(),
   props: z.object({

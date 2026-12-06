@@ -102,6 +102,7 @@ export default function TextSidebarPanel({ data, setData }: TextSidebarPanelProp
         names={['color', 'backgroundColor', 'fontFamily', 'fontSize', 'fontWeight', 'textAlign', 'padding']}
         value={data.style}
         onChange={(style) => updateData({ ...data, style })}
+        justify
       />
     </BaseSidebarPanel>
   );

@@ -10,7 +10,7 @@ import { setDocument, useDocument, useSelectedBlockId } from '../../editor/Edito
 import RichBar, { Tool } from './RichBar';
 import { editorHtml, looksLikeMarkdown, markdownHtml, pastedHtml, richTextExtensions, sameHtml } from './richText';
 
-const TOOLS: Tool[] = ['quote', 'bold', 'italic', 'strike', 'link', 'bullets', 'numbers', 'colour', 'name', 'clear'];
+const TOOLS: Tool[] = ['align', 'quote', 'bold', 'italic', 'strike', 'link', 'bullets', 'numbers', 'colour', 'name', 'clear'];
 
 // Where the click that selected a block was, for the editor's first caret.
 let lastClick: { left: number; top: number } | null = null;
