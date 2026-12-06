@@ -40,6 +40,7 @@ class CodeEditor extends HTMLElement {
 
     const mount = document.createElement('div');
     this.appendChild(mount);
+    mount.addEventListener('input', (e) => e.stopPropagation()); // denma: only the editor's own input event, with its value, leaves it
 
     // Apply styles to the <code-editor> tag.
     this.classList.add('code-editor');
