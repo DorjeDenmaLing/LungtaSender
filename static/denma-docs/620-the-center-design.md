@@ -37,6 +37,10 @@ Saving applies it to the next e-mail and page your center sends or shows.
 
 The design has an HTML block that says `(Page content will appear here)`. Each e-mail's or page's own text goes there, so keep it, and keep only one. The design isn't saved without exactly one.
 
+::: figure the-center-design-editor.webp
+The center's design: its logo, the place for each e-mail's or page's text, and the footer's details.
+:::
+
 ::: warn
 A design can't use anything only a campaign has: no unsubscribe link, no subscriber's name, nothing about a campaign. These e-mails and pages aren't made for one person's campaign. A design that uses them isn't saved, and the message says which.
 :::

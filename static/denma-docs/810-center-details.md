@@ -22,6 +22,10 @@ When you're done, choose [[ui globals.buttons.save]]. Saving reloads your center
 | **Logo** | For your public pages and e-mails. Pick one from Media or paste its address |
 | **Favicon** | The small icon in browser tabs, a PNG or ICO file |
 
+::: figure center-details-center.webp
+The center's name, and the details in every footer.
+:::
+
 The **Web address** of your public pages is set when your center is made, and can't be changed here.
 
 ::: note

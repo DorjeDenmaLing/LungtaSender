@@ -26,6 +26,10 @@ A name on [campaign and automation reports](/docs/reports) or [audience](/docs/a
 
 With several chosen, the opens and clicks charts stack them in colours, and a ring beside each chart shows how they compare. The **?** beside each heading says what it counts.
 
+::: figure explore.webp
+Two campaigns over three days, by hour: their opens stacked in two colours, and the ring comparing them.
+:::
+
 A range of a week or more is shown by day, a shorter one by hour, in your center's time zone (Config), which may not be yours.
 
 ::: note

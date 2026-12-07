@@ -17,6 +17,10 @@ When the docs don't answer it, ask the people who run the hub. [[go /admin/suppo
 4. If a picture helps, choose [[ui "Add screenshots"]]: up to [[limit support_files]] PNG or JPEG images, [[limit support_file_mb]] MB each. You can also paste a screenshot into the form. Large ones are made smaller, at most 1600 pixels across, and their details (such as where a photo was taken) are removed.
 5. Choose [[ui "Send"]].
 
+::: figure asking-for-help-form.webp
+A request for help: what it's about, a subject and what happened, with screenshots if they help.
+:::
+
 Your username, your center, the admin page you came from and your browser are sent with it, so the superadmins can see what you saw.
 
 ::: warn

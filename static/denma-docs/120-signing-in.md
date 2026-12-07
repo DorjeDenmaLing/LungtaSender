@@ -16,6 +16,10 @@ You have one account, whichever centers you work in. One sign-in, one password a
 3. If you've set up two-factor sign-in, type the 6-digit code from your authenticator app and choose [[ui globals.buttons.continue]].
 4. If you work in more than one center, choose the one to open. If you were heading for a page in one of them, you go straight there.
 
+::: figure signing-in-page.webp
+The sign-in page, the same for everyone, whatever their center.
+:::
+
 After too many wrong passwords or codes you have to wait a while. The page says when you can try again.
 
 ::: note
@@ -76,6 +80,10 @@ If you lose your phone and can't sign in, the hub's superadmins can turn two-fac
 ## Your profile
 
 Your [[ui users.profile]] is under your picture. It holds your name, your e-mail address and your password. They are the same in every center you work in.
+
+::: figure signing-in-profile.webp
+Your profile: your e-mail address, name and password, with two-factor sign-in below.
+:::
 
 1. Open [[go /admin/user/profile Your picture → Profile]].
 2. Change your [[ui globals.fields.name]], [[ui subscribers.email]] or password. For a new password, type it in both password boxes.

@@ -10,6 +10,10 @@ covers: denma.calendar
 
 [[go /admin/calendar Calendar]] shows a month of your center's campaigns, each on the day it went out or is set to go. Choose one to open it.
 
+::: figure the-calendar.webp
+A month with a scheduled campaign on its day, and below it what's coming and the drafts not yet scheduled.
+:::
+
 - The arrows move a month at a time, and [[ui "Today"]] comes back to this month.
 - [[ui "Show drafts"]], on to start with, shows drafts that have a date set.
 - On a phone, the month is a list of days instead.

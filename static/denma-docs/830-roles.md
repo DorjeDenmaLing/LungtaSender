@@ -21,6 +21,10 @@ Seeing roles needs the permission above. Making and changing them needs `roles:m
 
 1. Choose [[ui globals.buttons.new]] and give the role a name.
 2. Tick its permissions, or [[ui globals.buttons.toggleSelect]]. The **?** beside each says what it allows. Those in red, **Change people**, **Change roles** and **Manage Config**, let someone change who has access or how your center is set up.
+
+::: figure roles-permissions.webp
+A role's permissions by group, with those that change who has access or how the center is set up in red.
+:::
 3. Choose [[ui globals.buttons.save]].
 
 Some permissions come in two kinds: one for the lists someone's list role gives them, such as **See contacts on their lists**, and one for everything, such as **See all contacts**.

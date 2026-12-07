@@ -16,6 +16,10 @@ A sign-up form lets people join your lists from your own website. This page make
 3. If the page offers addresses under [[ui forms.redirectURL]], choose the page of your website to send people to afterwards. Without one, they stay on a confirmation page. To add your website's page there, ask the hub's superadmins.
 4. Choose [[ui globals.buttons.copy]] and paste the code into your website.
 
+::: figure sign-up-forms-page.webp
+With a list ticked, the Forms page shows the code to paste into your website.
+:::
+
 The form asks for an e-mail address and, optionally, a name. People who don't give a name are named from the start of their address.
 
 The page offers only lists that are public, double opt-in and not archived. If there are none, make one first: see [lists](/docs/lists).

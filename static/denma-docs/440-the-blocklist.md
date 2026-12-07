@@ -10,6 +10,10 @@ A blocklisted contact gets none of your center's campaigns or automations. [[go 
 
 How a contact was blocklisted decides whether it can be undone. The rules follow consent: what the person decided, only they can change.
 
+::: figure the-blocklist-page.webp
+The blocklisted contacts, with the lists they've left.
+:::
+
 ## Why, and who can undo it
 
 | Why | Can it be undone? |
@@ -25,6 +29,10 @@ An admin blocklists someone by setting their status to [[ui subscribers.status.b
 ## Seeing why
 
 A contact's page says so when they unsubscribed or complained, with the date when it's known. Someone blocklisted before your center recorded unsubscribes is taken as having unsubscribed.
+
+::: figure the-blocklist-contact.webp
+A contact who unsubscribed: when, and that only they can subscribe again.
+:::
 
 For a bounce or a domain that can't receive mail, their [[ui globals.terms.attribs]] record why and when, as `auto_blocklist_reason` and `auto_blocklist_time`.
 

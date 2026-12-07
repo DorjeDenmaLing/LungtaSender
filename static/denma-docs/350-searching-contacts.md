@@ -17,7 +17,15 @@ Whatever you search for, the page's bulk actions and export work on what it find
 3. For each condition, choose a field, a condition and a value. Choose [[ui "Add condition"]] for another.
 4. Choose [[ui "Search"]].
 
+::: figure searching-contacts-builder.webp
+Conditions for people on Newsletter who have the volunteer tag.
+:::
+
 The conditions are written into the search box as filters, which you can then change by hand. [[ui "Clear search"]] empties it.
+
+::: figure searching-contacts-results.webp
+The conditions as filters in the search box, and the people they find.
+:::
 
 ## Typing filters
 

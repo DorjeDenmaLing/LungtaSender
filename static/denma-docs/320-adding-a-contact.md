@@ -17,6 +17,10 @@ To add many people at once, [import them](/docs/importing-contacts) instead. To 
 4. Add any tags, and any other details under [[ui globals.terms.attribs]], written as JSON, such as `{"city": "Halifax"}`.
 5. Choose [[ui globals.buttons.save]].
 
+::: figure adding-a-contact-form.webp
+A new contact, with a list, a tag and an attribute.
+:::
+
 The names are shown together as the contact's name. With both left blank, the name is made from the address. If the address is already in your center, the page says so.
 
 ::: note

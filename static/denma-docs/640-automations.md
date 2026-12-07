@@ -10,6 +10,10 @@ covers: denma.automations
 
 An automation does something by itself when something happens to a contact. When someone joins your newsletter list, it can welcome them, a week later send a second e-mail, and move them on to another list. [[go /admin/automations Automations]] lists your center's, with whether each is on, how many people it has run for, and when it last ran.
 
+::: figure automations-list.webp
+The automations, with whether each is on, how many people it has run for and when it last ran.
+:::
+
 Seeing automations needs the permission above. Making and changing them needs `automations:manage`.
 
 ## Making one
@@ -23,6 +27,10 @@ Seeing automations needs the permission above. Making and changing them needs `a
 ## When it runs
 
 [[ui "It's set off when"]] someone:
+
+::: figure automations-when.webp
+What sets an automation off, how long it waits, and the tags people must have or not.
+:::
 
 - confirms a double opt-in list you choose;
 - joins a single opt-in list you choose;

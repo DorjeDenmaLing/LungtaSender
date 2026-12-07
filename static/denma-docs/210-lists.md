@@ -9,6 +9,10 @@ covers: lists.all, lists.archived
 
 A list is a group of contacts you e-mail together. A contact can be on several lists, and a campaign goes to the lists you choose for it.
 
+::: figure lists-page.webp
+The Lists page: each list's type, opt-in and contacts, and how many of a double opt-in list's have confirmed.
+:::
+
 ## Making a list
 
 1. Open [[go /admin/lists Lists → All lists]].
@@ -16,6 +20,10 @@ A list is a group of contacts you e-mail together. A contact can be on several l
 3. Type a [[ui globals.fields.name]], and a [[ui globals.fields.description]] if you like.
 4. Choose its [[ui lists.type]] and [[ui lists.optin]], described below.
 5. Choose [[ui globals.buttons.save]].
+
+::: figure lists-new.webp
+A new list: its name, type, opt-in and a description.
+:::
 
 Making a list needs permission to manage all lists. Changing one needs permission to manage that list, which your center's admins give under [[go /admin/users/roles/lists Users → List roles]]. See [roles](/docs/roles).
 

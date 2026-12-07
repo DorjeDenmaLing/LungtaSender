@@ -21,6 +21,10 @@ Tags are your center's own. You add them on the Tags page first, then give them 
 | [[ui "Contacts"]] | Everyone with the tag, subscribed or not. Choose the number to see them |
 | [[ui "A campaign reaches"]] | Those a campaign to the tag would reach: not blocklisted, and subscribed to a list |
 
+::: figure tags-page.webp
+Each tag's contacts, and how many a campaign to it would reach.
+:::
+
 ## Adding a tag
 
 1. Open [[go /admin/subscribers/tags Contacts → Tags]] and choose [[ui "Add tag"]].
@@ -51,6 +55,10 @@ In a tag's menu (**⋮**):
 - [[ui "Rename"]] gives every contact with the tag the new name, and campaigns not yet sent too. If the new name is already a tag, the two become one.
 - [[ui "Other names"]] lets other systems give the tag by their own name for it. See [other names for a tag](/docs/other-names-for-tags).
 - [[ui globals.buttons.delete]] takes the tag off every contact and off campaigns not yet sent, along with its other names. A tag an automation uses can't be deleted: take it off the automation first.
+
+::: figure tags-menu.webp
+A tag's menu: Rename, Other names and Delete.
+:::
 
 Renaming and deleting also change the tag in sign-up webhooks.
 

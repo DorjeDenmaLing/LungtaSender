@@ -63,6 +63,10 @@ The preview changes nothing. It's made again whenever you change the file or a s
 - **Tags:** each tag in the file, how many have it, and whether your center has it. A tag it doesn't have is left out, unless you tick *No, add it*.
 - **Warnings** about what the import is set to do, such as people who won't get their tags.
 
+::: figure importing-contacts-preview.webp
+A file's preview, before anything is imported: its people, who stays blocklisted, and the tags it would add.
+:::
+
 ## Who isn't subscribed
 
 Nobody is subscribed against their wishes:

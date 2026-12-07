@@ -33,6 +33,10 @@ What people do themselves, such as signing up through your website's forms, unsu
 
 Type a name, username, action or IP address in the search box and choose search. Actions name what they changed, so a campaign's or list's name finds its changes too.
 
+::: figure activity-log-search.webp
+The activity log searched for what was created: when, who, what, and from which address.
+:::
+
 ## What's kept
 
 Requests about contacts are kept without their addresses, names, attributes or searches. Changes to people in the admin keep their details, for accountability. Passwords, keys and tokens are never kept. Entries are deleted after a time set for every center, a year to start with.

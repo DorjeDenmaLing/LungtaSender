@@ -21,6 +21,10 @@ A campaign without a name is called "Untitled campaign".
 
 ## The Campaign tab
 
+::: figure writing-a-campaign-form.webp
+The Campaign tab, from the campaign's name down to the lists it goes to.
+:::
+
 | Field | What it's for |
 |---|---|
 | [[ui globals.fields.name]] | Your name for it. It isn't in the e-mail, but may be in its links (below) |

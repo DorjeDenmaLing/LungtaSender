@@ -51,6 +51,10 @@ The columns are [[ui subscribers.email]], [[ui globals.fields.name]], [[ui globa
 
 A contact's Updated date changes when their details or their status change.
 
+::: figure contacts-list.webp
+Contacts: blocklisted contacts, and the lists people have left, are marked in red.
+:::
+
 ## Opening a contact
 
 Choose a contact's e-mail or name to open them. Their page has four tabs:
@@ -59,6 +63,10 @@ Choose a contact's e-mail or name to open them. Their page has four tabs:
 - [[ui globals.terms.lists]]: each list they're on, its opt-in and their status on it.
 - [[ui subscribers.activity]]: what they've opened and clicked, and the e-mails sent to them.
 - [[ui globals.terms.bounces]]: their bounces, if your role can see them.
+
+::: figure contacts-one.webp
+A contact's Lists tab: each list they're on, its opt-in and whether they've confirmed.
+:::
 
 If a contact unsubscribed, or marked your e-mail as spam, their page says so, with the date when it's known.
 

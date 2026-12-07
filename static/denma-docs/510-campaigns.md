@@ -12,6 +12,10 @@ A campaign is one e-mail sent to your lists: a newsletter, an invitation, an ann
 
 Each row shows the campaign's name, with its subject beneath if it's different, the lists and tags it goes to, its figures and its dates. Choose a status or a label in a row to see only those campaigns, or search by name or subject.
 
+::: figure campaigns-list.webp
+Your campaigns, with each one's status, lists, figures and dates.
+:::
+
 ## Where a campaign is
 
 | Status | What it means |
@@ -35,6 +39,10 @@ A campaign's full report is under [[ui globals.terms.analytics]] in its menu (**
 ## A campaign's menu
 
 The menu (**⋮**) on each row offers what fits the campaign's status:
+
+::: figure campaigns-menu.webp
+A draft's menu.
+:::
 
 - [[ui campaigns.preview]] shows the e-mail as it's sent.
 - [[ui globals.buttons.edit]] opens it.

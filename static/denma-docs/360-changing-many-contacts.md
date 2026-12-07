@@ -15,6 +15,10 @@ On [[go /admin/subscribers Contacts → All contacts]], you can change many cont
 2. When there are more than fit on a page, search first (see [searching contacts](/docs/searching-contacts)), tick the top box, then choose *Select all* in the menu above the table to take everyone the search finds.
 3. Open the menu above the table and choose an action.
 
+::: figure changing-many-contacts-menu.webp
+With contacts ticked, the menu above the table acts on all of them.
+:::
+
 Export, Blocklist and Delete ask you to confirm, with how many contacts they change. Tags and Move say how many in their dialog.
 
 ## The actions

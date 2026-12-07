@@ -14,6 +14,10 @@ covers: campaigns.media
 
 Choose [[ui media.upload]], or drop files on the page. They upload at once. While a folder is open, they go in it.
 
+::: figure images-and-files-media.webp
+Media, with a folder of photos.
+:::
+
 Images are made ready for e-mail as they upload:
 
 - Large ones are made smaller, at most 1600 pixels across.

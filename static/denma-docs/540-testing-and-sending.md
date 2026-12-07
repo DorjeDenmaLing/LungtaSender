@@ -12,12 +12,20 @@ Before a campaign goes, look at it, send yourself a test, then start it or set a
 
 [[ui campaigns.preview]], above the campaign, shows the e-mail as it's sent, footer and all, with your changes even before they're saved. In the rich text editor, F9 does the same.
 
+::: figure testing-and-sending-preview.webp
+The preview: the subject and preview text as the inbox shows them, then the e-mail.
+:::
+
 ## Sending a test
 
 1. Choose [[ui campaigns.sendTest]], beside [[ui campaigns.start]] or in the preview.
 2. Type the addresses to send it to, pressing Enter after each. They must be contacts of your center that you can see.
 3. Or choose a **List**, such as your staff list, to send it to that list's subscribed people too. It must be a list you manage, with at most [[limit test_list_max]] people.
 4. Choose [[ui campaigns.send]].
+
+::: figure testing-and-sending-test.webp
+A test goes to addresses of your center's contacts, or to a small list.
+:::
 
 A test needs a subject, but no lists. The campaign stays a draft, and nobody else gets it.
 

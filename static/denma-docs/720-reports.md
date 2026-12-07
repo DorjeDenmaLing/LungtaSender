@@ -10,6 +10,10 @@ covers: analytics.campaigns, analytics.automations
 
 [[go /admin/analytics/campaigns Analytics → Campaigns]] has a row for each campaign sent in the period you choose. [[go /admin/analytics/automations Analytics → Automations]] has one for each automation that sent e-mail, and a row for each e-mail of a series.
 
+::: figure campaign-reports.webp
+Campaign reports for 90 days, with a total for the period.
+:::
+
 ## The columns
 
 | Column | What it shows |

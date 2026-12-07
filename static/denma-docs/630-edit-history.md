@@ -7,6 +7,10 @@ summary: See every save of a campaign, template or automation, what each changed
 
 Every campaign, template and automation keeps its saves. [[ui "History"]], at the top of its editor, lists them, newest first: when, who, and what each save changed. The one in use now is marked **Current**.
 
+::: figure edit-history-list.webp
+A template's saves, newest first, with the current one marked.
+:::
+
 ## Seeing a save
 
 Choose a save to see what it changed from the one before: each field before and after, and the content line by line.

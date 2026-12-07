@@ -32,6 +32,10 @@ On a phone, the menu button on the right opens the sidebar, with these at its fo
 | [[go /admin/activity Activity]] | [What's been done](/docs/activity-log) in your center, and by whom |
 | [[go /admin/center Config]] | Your [center's details](/docs/center-details), [webhooks](/docs/website-sign-up-webhooks), [API](/docs/the-sending-api) and [MCP keys](/docs/ai-assistants-and-mcp-keys) |
 
+::: figure dashboard.webp
+The Dashboard's first cards: how your campaigns did over the period you choose, and their bounces and complaints, each beside the period before.
+:::
+
 ::: note
 You see only what your role lets you do. If something here is missing for you, ask your center's admins.
 :::

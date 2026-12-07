@@ -42,6 +42,10 @@ Every campaign and automation e-mail has to carry your center's footer: an unsub
 
 Under the editor, a folded list called **Template tags** shows every tag the template can use. Click one to copy it. The required ones are marked as you edit, and the title counts how many are missing. `{{ CenterFooter }}` writes the two links at once. [The footer](/docs/the-footer) has the details.
 
+::: figure templates-tags.webp
+Template tags, each required one marked when the template has it.
+:::
+
 ## Images
 
 In a visual template, an image block can take a file from [[go /admin/campaigns/media Media]], where your center's uploads are kept. See [images and files](/docs/images-and-files).
@@ -58,6 +62,10 @@ Two templates are the defaults:
 - **Default (HTML)** is used by rich text, HTML, Markdown and plain-text campaigns that don't choose another.
 
 To change either, open the template's menu on the list and choose [[ui templates.makeDefault]]. On a visual template it makes that the default for new campaigns. On an HTML template it makes that the default for the other kinds.
+
+::: figure templates-list.webp
+A template's menu, with Set default.
+:::
 
 ::: note
 A default template can't be deleted. Choose another default first.

@@ -7,6 +7,10 @@ summary: Send a campaign to lists, to contacts with a tag, and to a sample from 
 
 A campaign's [[ui globals.terms.campaign]] tab says who gets it. It can go to lists, to tagged contacts, to some people from another list, or to all three. Someone reached more than one way gets it once.
 
+::: figure choosing-who-gets-it-fields.webp
+A campaign to a list, to a tag, and to 20 people from another list.
+:::
+
 ## Who never gets it
 
 Whichever way they're chosen, nobody gets a campaign if they're:

@@ -14,6 +14,10 @@ Analytics needs the permission above. This page also needs permission to see con
 
 ## Audience growth
 
+::: figure audience-growth.webp
+Audience growth over 90 days: each week's new contacts above the line, and those who unsubscribed, bounced or complained below it.
+:::
+
 | Figure | What it counts |
 |---|---|
 | **Subscribed** | Contacts who get your e-mail now: enabled, and subscribed to at least one list. Someone who hasn't yet confirmed a double opt-in list isn't counted |
@@ -27,6 +31,10 @@ Beside each figure but Subscribed, how many more or fewer than in the period bef
 ## Mailbox providers
 
 How the people at each mailbox provider read your campaigns in the period. The providers are Gmail, Microsoft (Outlook, Hotmail, Live), Yahoo / AOL, Apple iCloud, and Other, which includes organizations' own domains.
+
+::: figure mailbox-providers.webp
+Mailbox providers: ⚠ marks an open rate under half of everyone else's.
+:::
 
 | Column | What it counts |
 |---|---|

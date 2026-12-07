@@ -21,6 +21,10 @@ This walks through one campaign from start to finish. Each step links to the pag
 3. Under [[ui globals.terms.lists]], choose the list it goes to.
 4. Leave the [[ui campaigns.format]] as [[ui campaigns.contentType.visual]], and choose [[ui campaigns.continue]].
 
+::: figure first-campaign-new.webp
+A new campaign's name, subject, preview text and sender.
+:::
+
 The draft is saved, and its content opens. See [writing a campaign](/docs/writing-a-campaign).
 
 ## 2. Write it
@@ -44,6 +48,10 @@ See [testing and sending](/docs/testing-and-sending).
 1. On the [[ui globals.terms.campaign]] tab, choose [[ui campaigns.start]].
 2. Check what the box says: the subject, who it's from, the list, and how many people it goes to.
 3. Choose **Start sending now**.
+
+::: figure first-campaign-start.webp
+Before it starts, a campaign shows what it is, who it goes to and how many people.
+:::
 
 Or, to send it later, turn on [[ui campaigns.sendLater]] on the [[ui globals.terms.campaign]] tab, choose the time, and choose [[ui campaigns.schedule]].
 
