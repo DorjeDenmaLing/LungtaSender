@@ -135,6 +135,11 @@ func TestDenmaIssues(t *testing.T) {
 	if f := fixes(failed, ref); len(f) != 3 || f[0] != "dkim" || f[1] != "mail_from" || f[2] != "notifications" {
 		t.Errorf("failed: %v", f)
 	}
+	forwarded := done
+	forwarded.Forwarding = true
+	if f := fixes(forwarded, ref); len(f) != 1 || f[0] != "notifications" {
+		t.Errorf("forwarded by e-mail: %v", f)
+	}
 	// DKIM keys SES doesn't manage: no fix of ours.
 	byod := done
 	byod.DKIMOrigin, byod.DKIM = "EXTERNAL", "FAILED"

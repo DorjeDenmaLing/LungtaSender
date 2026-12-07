@@ -81,7 +81,8 @@ type denmaSESIdentity struct {
 	ConfigSet      string   `json:"config_set"`
 	BounceTopic    string   `json:"bounce_topic"`
 	ComplaintTopic string   `json:"complaint_topic"`
-	Headers        bool     `json:"headers"` // in both
+	Headers        bool     `json:"headers"`    // in both
+	Forwarding     bool     `json:"forwarding"` // SES e-mails them to the sender too
 }
 
 // denmaSES is what the hub does in SES.
@@ -93,7 +94,7 @@ type denmaSES interface {
 	SetMailFrom(ctx context.Context, domain, mailFrom, behavior string) error
 	RestartDKIM(ctx context.Context, domain string) error
 	SetConfigSet(ctx context.Context, domain, set string) error
-	// SetNotifications sends its bounces and complaints, with their headers, to an SNS topic.
+	// SetNotifications sends its bounces and complaints, with their headers, to an SNS topic, and not by e-mail.
 	SetNotifications(ctx context.Context, domain, topic string) error
 	// Reputation is the account's status and bounce and complaint rates (cmd/denma_ses_reputation.go).
 	Reputation(ctx context.Context) (denmaSESReputation, error)
@@ -209,6 +210,7 @@ func (s *denmaRealSES) Get(ctx context.Context, domain string) (denmaSESIdentity
 	if a, ok := n.NotificationAttributes[domain]; ok {
 		id.BounceTopic, id.ComplaintTopic = aws.ToString(a.BounceTopic), aws.ToString(a.ComplaintTopic)
 		id.Headers = a.HeadersInBounceNotificationsEnabled && a.HeadersInComplaintNotificationsEnabled
+		id.Forwarding = a.ForwardingEnabled
 	}
 	return id, nil
 }
@@ -271,7 +273,9 @@ func (s *denmaRealSES) SetNotifications(ctx context.Context, domain, topic strin
 			return err
 		}
 	}
-	return nil
+	_, err := s.v1.SetIdentityFeedbackForwardingEnabled(ctx, &ses.SetIdentityFeedbackForwardingEnabledInput{
+		Identity: aws.String(domain), ForwardingEnabled: false})
+	return err
 }
 
 // denmaFakeSES is an SES of our own for dev (denma.ses = fake); "fail" or "pending" in a name sets the outcome.
@@ -365,7 +369,7 @@ func (s *denmaFakeSES) Create(_ context.Context, domain, configSet string) error
 	}
 	return s.save(domain, &denmaFakeIdentity{Since: time.Now(), denmaSESIdentity: denmaSESIdentity{Exists: true,
 		Verification: "PENDING", DKIM: "PENDING", DKIMOrigin: "AWS_SES", Tokens: denmaFakeTokens(),
-		SigningZone: "dkim.amazonses.com", ConfigSet: configSet}})
+		SigningZone: "dkim.amazonses.com", ConfigSet: configSet, Forwarding: true}})
 }
 
 func (s *denmaFakeSES) SetMailFrom(_ context.Context, domain, mailFrom, behavior string) error {
@@ -385,7 +389,9 @@ func (s *denmaFakeSES) SetConfigSet(_ context.Context, domain, set string) error
 }
 
 func (s *denmaFakeSES) SetNotifications(_ context.Context, domain, topic string) error {
-	return s.edit(domain, func(id *denmaFakeIdentity) { id.BounceTopic, id.ComplaintTopic, id.Headers = topic, topic, true })
+	return s.edit(domain, func(id *denmaFakeIdentity) {
+		id.BounceTopic, id.ComplaintTopic, id.Headers, id.Forwarding = topic, topic, true, false
+	})
 }
 
 // denmaDomainRef is what new domains copy: the hub sender's configuration set and topic.
@@ -725,6 +731,8 @@ func denmaIssues(id denmaSESIdentity, ref denmaDomainRef) []denmaDomainIssue {
 	if ref.Error == "" {
 		if id.BounceTopic != ref.Topic || id.ComplaintTopic != ref.Topic || !id.Headers {
 			out = append(out, denmaDomainIssue{Text: "Its bounces and complaints don't reach the hub (with their headers), as " + ref.Domain + "'s do.", Fix: "notifications"})
+		} else if id.Forwarding {
+			out = append(out, denmaDomainIssue{Text: "Amazon SES also e-mails its bounces and complaints to the sender.", Fix: "notifications"})
 		}
 		if ref.ConfigSet != "" && id.ConfigSet != ref.ConfigSet {
 			out = append(out, denmaDomainIssue{Text: fmt.Sprintf("It doesn't use the configuration set %s, as %s does.", ref.ConfigSet, ref.Domain), Fix: "config_set"})
