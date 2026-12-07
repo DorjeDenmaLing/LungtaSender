@@ -3050,6 +3050,10 @@ small[data-hint]:empty {
     color: var(--muted-foreground);
 }
 
+.text-nowrap {
+    white-space: nowrap;
+}
+
 /* A status icon's link is a 24px target, in the same place. */
 a.status-icon {
     display: inline-block;
