@@ -16,7 +16,7 @@ A template tag is written between `{{` and `}}`. As each e-mail is sent, the tag
 | `{{ .Subscriber.Email }}` | Their e-mail address |
 | `{{ .Subscriber.Attribs.city }}` | One of their [[ui globals.terms.attribs]], here `city` |
 
-In the [visual builder](/docs/the-visual-builder), **Insert their name** puts in their first name or their full name.
+In the [visual builder](/docs/writing-text), **Insert their name** puts in their first name or their full name.
 
 Someone who gave no name may be named from their e-mail address, so their "first name" may be part of it, or have no name, so nothing is written. Check your contacts' names before greeting people by name.
 

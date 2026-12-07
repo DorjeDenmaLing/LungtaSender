@@ -33,7 +33,7 @@ A file's address never changes, whatever its name or folder, so e-mails already 
 
 ## Using an image
 
-- In the [visual builder](/docs/the-visual-builder), an Image block takes a file from Media.
+- In the [visual builder](/docs/images-in-the-builder), an Image block takes a file from Media.
 - In rich text, the editor's image button opens Media.
 - In a template, an image block does the same.
 
