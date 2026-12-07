@@ -8,7 +8,7 @@
 	</fieldset>
 	<div popover id="denma-filter" class="sql-editor denma-filter" data-testid="filter-builder" @toggle="onToggle($event)">
 		<div class="denma-filter-match">
-			Find {{ .Kind }} that match
+			Find {{ if eq .Kind "subscribers" }}contacts{{ else }}{{ .Kind }}{{ end }} that match
 			<select x-model="match" aria-label="Match">
 				<option value="all">all</option>
 				<option value="any">any</option>

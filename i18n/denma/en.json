@@ -56,5 +56,6 @@
   "settings.performance.cacheSlowQueriesHelp": "Only enable this on large databases that have slowed down significantly. Caches list contact counts, dashboard statistics etc.",
   "menu.allSubscribers": "All contacts",
   "import.title": "Import contacts",
-  "globals.messages.emptyState": "Nothing here yet, or nothing matches your search."
+  "globals.messages.emptyState": "Nothing here yet, or nothing matches your search.",
+  "forms.redirectURLHelp": "The page of your website people go to after signing up. Ask the hub's superadmins to add one."
 }
