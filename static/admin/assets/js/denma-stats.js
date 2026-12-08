@@ -260,7 +260,7 @@ export function health(v, bands) {
 
 const GROWTH = [
   // [label, current key, previous key, higher is good, description]
-  ['Subscribed', 'active', null, null, 'Enabled contacts with at least one list subscription, right now.'],
+  ['Subscribed', 'active', null, null, 'Enabled contacts with at least one list subscription, right now; not those still to confirm, or only sent an API campaign.'],
   ['New', 'added', 'prevAdded', true, 'Contacts added in this period (imports count on the day they were imported).'],
   ['Unsubscribed', 'unsub', 'prevUnsub', false, 'People who unsubscribed in this period (not bounce removals).'],
   ['Bounced or complained', 'removed', 'prevRemoved', false, 'People removed after a bounce or spam complaint in this period.'],

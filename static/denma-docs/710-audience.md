@@ -20,8 +20,8 @@ Audience growth over 90 days: each week's new contacts above the line, and those
 
 | Figure | What it counts |
 |---|---|
-| **Subscribed** | Contacts who get your e-mail now: enabled, and subscribed to at least one list. Someone who hasn't yet confirmed a double opt-in list isn't counted |
-| **New** | Contacts added in the period. An import counts on the day it ran |
+| **Subscribed** | Contacts who get your e-mail now: enabled, and subscribed to at least one list. Someone who hasn't yet confirmed a double opt-in list isn't counted, nor someone only sent a campaign through the sending API, who hasn't consented |
+| **New** | Contacts added in the period and subscribed to a list, counted as Subscribed is. An import counts on the day it ran |
 | **Unsubscribed** | People who unsubscribed in the period. Bounces aren't counted here |
 | **Bounced or complained** | People taken off after a bounce or a spam complaint |
 | **Net change** | New, less those who unsubscribed, bounced or complained |

@@ -15,9 +15,9 @@ import (
 	"github.com/lib/pq"
 )
 
-// Subscribed to a list, other than waiting on a double opt-in.
+// Subscribed to a list, other than waiting on a double opt-in or an API campaign's own.
 const denmaNotPendingSQL = `subscribers.id IN (SELECT sl.subscriber_id FROM subscriber_lists sl JOIN lists l ON l.id = sl.list_id
-	WHERE NOT (l.optin = 'double' AND sl.status = 'unconfirmed'))`
+	WHERE NOT (l.optin = 'double' AND sl.status = 'unconfirmed') AND ` + denmaHubListActive + `)`
 
 // denmaOwnUnsubSQL is an opt-out (denma_optouts) that's someone's own unsubscribe.
 const denmaOwnUnsubSQL = `kind = 'unsubscribed' AND source = 'unsubscribe'`
@@ -43,10 +43,10 @@ func denmaStatSQL(metric string, from, to time.Time, campaign int) (string, erro
 	}
 
 	switch metric {
-	// Enabled, with at least one list subscription, now.
+	// Enabled, with at least one list subscription, now (API campaigns' lists don't count, as in the hub's).
 	case "active":
 		return `subscribers.status = 'enabled' AND subscribers.id IN (SELECT sl.subscriber_id FROM subscriber_lists sl JOIN lists l ON l.id = sl.list_id
-			WHERE sl.status <> 'unsubscribed' AND NOT (l.optin = 'double' AND sl.status = 'unconfirmed'))`, nil
+			WHERE sl.status <> 'unsubscribed' AND NOT (l.optin = 'double' AND sl.status = 'unconfirmed') AND ` + denmaHubListActive + `)`, nil
 
 	// Added in the period (and not still waiting on an opt-in).
 	case "new":
