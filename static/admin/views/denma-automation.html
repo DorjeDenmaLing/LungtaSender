@@ -69,8 +69,8 @@
 					<input list="auto-lists" placeholder="Choose lists…" @input="triggerListAutocomplete($el)" @pointerdown="triggerListAutocomplete($el)" @focus="triggerListAutocomplete($el)" />
 					<datalist id="auto-lists"></datalist>
 				</ot-taginput>
-				<small data-hint x-show="form.trigger_type === 'confirms'">Any of these, once they've confirmed, including people added by an import or by hand.</small>
-				<small data-hint x-show="form.trigger_type === 'joins'">Any of these, as soon as they're on it, including people added by an import or by hand.</small>
+				<small data-hint x-show="form.trigger_type === 'confirms'">Any of these, once they've confirmed; added by an admin or an import, only if it says to run automations.</small>
+				<small data-hint x-show="form.trigger_type === 'joins'">Any of these, as soon as they're on it; added by an admin or an import, only if it says to run automations.</small>
 			</label>
 
 			<div x-show="form.trigger_type === 'tagged'">
