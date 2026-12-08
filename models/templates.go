@@ -40,7 +40,7 @@ type Template struct {
 // Compile compiles a template body and subject (only for tx templates) and
 // caches the templat references to be executed later.
 func (t *Template) Compile(f template.FuncMap) error {
-	tpl, err := DenmaTplGuardHTML(template.New(BaseTpl).Funcs(f).Parse(t.Body)) // denma: limits (denma_template.go)
+	tpl, err := DenmaTplGuardHTML(template.New(BaseTpl).Funcs(f).Parse(DenmaKeepMSO(t.Body))) // denma: limits (denma_template.go), Outlook (denma_mso.go)
 	if err != nil {
 		return fmt.Errorf("error compiling transactional template: %v", err)
 	}

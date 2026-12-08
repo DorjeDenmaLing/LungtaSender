@@ -26,17 +26,17 @@ func DenmaFooter(s string) string {
 	return reDenmaFooterTag.ReplaceAllLiteralString(s, DenmaFooterHTML)
 }
 
-// DenmaTemplateHTML is a campaign's template to compile: footer written out, pixel added, links tracked.
+// DenmaTemplateHTML is a campaign's template to compile: footer written out, pixel added, links tracked, Outlook's comments kept.
 func (c *Campaign) DenmaTemplateHTML(body string) string {
-	return DenmaTrackHTML(c.denmaWithTrackView(DenmaFooter(body)))
+	return DenmaKeepMSO(DenmaTrackHTML(c.denmaWithTrackView(DenmaFooter(body))))
 }
 
-// denmaContent is a campaign's body to compile: footer written out, links tracked.
+// denmaContent is a campaign's body to compile: footer written out, links tracked, Outlook's comments kept.
 func (c *Campaign) denmaContent(body string) string {
 	if c.ContentType == CampaignContentTypePlain {
 		return c.denmaTrackBody(DenmaAddressText(body))
 	}
-	return c.denmaTrackBody(DenmaFooter(body))
+	return DenmaKeepMSO(c.denmaTrackBody(DenmaFooter(body)))
 }
 
 // denmaWithTrackView is a campaign's template with the tracking pixel, unless it has it.

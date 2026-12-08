@@ -959,7 +959,7 @@ func (a *App) autoMessage(auto denmaAutomation, step int, tpl denmaAutoTemplate,
 	subject := strings.TrimSpace(b.String())
 	b.Reset()
 
-	body, err := models.DenmaTplGuardHTML(template.New(models.BaseTpl).Funcs(funcs).Parse(models.DenmaTrackHTML(models.DenmaWithTrackView(models.DenmaFooter(reDenmaTrackLink.ReplaceAllString(tpl.Body, "$1"))))))
+	body, err := models.DenmaTplGuardHTML(template.New(models.BaseTpl).Funcs(funcs).Parse(models.DenmaKeepMSO(models.DenmaTrackHTML(models.DenmaWithTrackView(models.DenmaFooter(reDenmaTrackLink.ReplaceAllString(tpl.Body, "$1")))))))
 	if err != nil {
 		return models.Message{}, fmt.Errorf("error in the template: %v", err)
 	}

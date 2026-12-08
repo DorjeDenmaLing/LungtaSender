@@ -10,13 +10,13 @@ import (
 )
 
 var (
-	reDenmaAnchor = regexp.MustCompile(`(?is)<(?:a|area)\b[^>]*>`)
+	reDenmaAnchor = regexp.MustCompile(`(?is)<(?:a|area|v:[a-z]+)\b[^>]*>`)
 	reDenmaHref   = regexp.MustCompile(`(?is)(\bhref\s*=\s*)(?:"([^"]*)"|'([^']*)')`)
 	reDenmaURL    = regexp.MustCompile(`(?i)https?://[^\s<>"'{}]+`)
 	reDenmaAction = regexp.MustCompile(`(?s)\{\{.*?\}\}`)
 )
 
-// DenmaTrackHTML tracks the href of each <a> and <area> tag.
+// DenmaTrackHTML tracks the href of each <a> and <area> tag, and of Outlook's VML shapes.
 func DenmaTrackHTML(s string) string {
 	return reDenmaAnchor.ReplaceAllStringFunc(s, func(tag string) string {
 		return reDenmaHref.ReplaceAllStringFunc(tag, func(attr string) string {

@@ -14,6 +14,7 @@ func TestDenmaTrackHTML(t *testing.T) {
 		`<a href="https://x.org/a?b=1&amp;c=2">x</a>`:          `<a href="{{ TrackLink "https://x.org/a?b=1&c=2" . }}">x</a>`,
 		`<A class="b" HREF='http://x.org'>x</A>`:               `<A class="b" HREF='{{ TrackLink "http://x.org" . }}'>x</A>`,
 		`<area href="https://x.org/map">`:                      `<area href="{{ TrackLink "https://x.org/map" . }}">`,
+		`<v:roundrect xmlns:v="urn:x" href="https://x.org/b">`: `<v:roundrect xmlns:v="urn:x" href="{{ TrackLink "https://x.org/b" . }}">`,
 		`<a href="{{ UnsubscribeURL }}">u</a>`:                 `<a href="{{ UnsubscribeURL }}">u</a>`,
 		`<a href="https://x.org/{{ .Subscriber.UUID }}">p</a>`: `<a href="https://x.org/{{ .Subscriber.UUID }}">p</a>`,
 		`<a href="https://x.org@TrackLink">t</a>`:              `<a href="https://x.org@TrackLink">t</a>`,
