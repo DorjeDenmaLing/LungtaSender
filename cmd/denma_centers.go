@@ -89,6 +89,8 @@ type denmaCenter struct {
 
 	holdScan bool // its App picks up no campaign until the one before has stopped (cmd/denma_lifecycle.go)
 
+	sharedAt time.Time // when the hub's settings its App loaded were last changed
+
 	// Settings set when the center is provisioned (by the hub).
 	initial map[string]any
 }
@@ -120,6 +122,7 @@ type denmaCenters struct {
 	propMu      sync.Mutex
 	propRunning bool
 	propAgain   bool
+	idleWait    map[string]bool // centers waiting for their campaigns to finish to reload, under propMu
 }
 
 // denmaNoExit turns errors that would stop the server while a center loads into a recoverable panic.
@@ -218,6 +221,7 @@ func initDenmaCenters(srv *echo.Echo, base *App) {
 	go d.watchSupportAutodraft() // cmd/denma_support_autodraft.go
 	go d.pruneAuditLog()         // cmd/denma_audit.go
 	go d.pruneCenters()          // expired sessions, old e-mail records (cmd/denma_prune.go)
+	go d.sweepShared()
 
 	// The hub's settings saves rebuild it in place, signalling on a channel of their own.
 	base.chReload = make(chan os.Signal, 1)
@@ -604,6 +608,10 @@ func (d *denmaCenters) load(c *denmaCenter) (err error) {
 	}
 	d.timings.add(0, &t)
 
+	if err := cdb.Get(&c.sharedAt, denmaSharedAtSQL, pq.Array(denmaCenterOwnSettings)); err != nil {
+		cdb.Close()
+		return fmt.Errorf("reading when the hub's settings changed: %v", err)
+	}
 	qMap := readQueries(queryFilePath, fs)
 	initSettings(qMap["get-settings"].Query, cdb, ck)
 	cq := prepareQueries(qMap, cdb, ck)
@@ -995,8 +1003,23 @@ func (d *denmaCenters) syncShared(db *sqlx.DB) (bool, error) {
 	return n > 0, nil
 }
 
-// propagateShared copies the hub's changed settings to every center and reloads those that changed,
-// one at a time; a center sending a campaign is reloaded once it finishes. One pass runs at a time.
+// denmaSharedAtSQL is when a center's copy of the hub's settings last changed.
+const denmaSharedAtSQL = `SELECT COALESCE(MAX(updated_at), 'epoch') FROM settings WHERE key <> ALL($1)`
+
+// denmaSweepEvery is how often the hub's settings are copied to the centers besides after a save.
+const denmaSweepEvery = 15 * time.Minute
+
+// sweepShared copies the hub's settings to the centers now and then, reloading any a pass missed or whose reload failed.
+func (d *denmaCenters) sweepShared() {
+	for {
+		time.Sleep(denmaSweepEvery)
+		d.propagateShared()
+	}
+}
+
+// propagateShared copies the hub's changed settings to every center and reloads those that changed or
+// that still run on older ones, one at a time; a center sending a campaign is reloaded once it finishes.
+// One pass runs at a time.
 func (d *denmaCenters) propagateShared() {
 	d.propMu.Lock()
 	if d.propRunning {
@@ -1006,14 +1029,18 @@ func (d *denmaCenters) propagateShared() {
 	}
 	d.propRunning = true
 	d.propMu.Unlock()
+	reloaded := false
 	for {
-		d.propagatePass()
+		if d.propagatePass() {
+			reloaded = true
+		}
 		d.propMu.Lock()
 		if !d.propAgain {
 			d.propRunning = false
 			d.propMu.Unlock()
-			// Hands the old Apps' memory back.
-			debug.FreeOSMemory()
+			if reloaded {
+				debug.FreeOSMemory() // hands the old Apps' memory back
+			}
 			return
 		}
 		d.propAgain = false
@@ -1022,46 +1049,87 @@ func (d *denmaCenters) propagateShared() {
 	}
 }
 
-// propagatePass is one pass of propagateShared.
-func (d *denmaCenters) propagatePass() {
-	for _, c := range d.loaded() {
+// propagatePass is one pass of propagateShared; it logs what it did when a center changed or failed,
+// and tells whether any center was reloaded.
+func (d *denmaCenters) propagatePass() bool {
+	centers := d.loaded()
+	var changed, reloaded, waiting, failed int
+	for _, c := range centers {
 		if c = d.get(c.Slug); c == nil {
 			continue // disabled meanwhile
 		}
-		changed, err := d.syncShared(c.app.db)
+		copied, err := d.syncShared(c.app.db)
 		if err != nil {
 			lo.Printf("denma: error copying the hub's settings to center %s: %v", c.Slug, err)
+			failed++
 			continue
 		}
-		if !changed {
-			continue
+		if !copied {
+			var at time.Time
+			if err := c.app.db.Get(&at, denmaSharedAtSQL, pq.Array(denmaCenterOwnSettings)); err != nil {
+				lo.Printf("denma: error reading center %s's settings: %v", c.Slug, err)
+				failed++
+				continue
+			}
+			if !at.After(c.sharedAt) {
+				continue
+			}
+			lo.Printf("denma: center %s runs on older hub settings than it has", c.Slug)
 		}
+		changed++
 		if c.app.denmaSending() {
+			waiting++
 			c.app.Lock()
 			c.app.needsRestart = true
 			c.app.Unlock()
-			go d.reloadWhenIdle(c)
+			d.propMu.Lock()
+			wait := !d.idleWait[c.Slug]
+			if wait {
+				if d.idleWait == nil {
+					d.idleWait = map[string]bool{}
+				}
+				d.idleWait[c.Slug] = true
+			}
+			d.propMu.Unlock()
+			if wait {
+				go d.reloadWhenIdle(c)
+			}
 			continue
 		}
 		denmaSignalReload(c.app)
-		d.awaitReload(c)
+		if d.awaitReload(c) {
+			reloaded++
+		} else {
+			failed++
+		}
 		time.Sleep(200 * time.Millisecond)
 	}
+	if changed > 0 || failed > 0 {
+		lo.Printf("denma: the hub's settings reached %d of %d centers: %d reloaded, %d reload once their campaigns finish, %d failed (tried again within %v)",
+			changed, len(centers), reloaded, waiting, failed, denmaSweepEvery)
+	}
+	return reloaded > 0
 }
 
-// awaitReload waits (a minute at most) for center c to be replaced by its reload, or disabled.
-func (d *denmaCenters) awaitReload(c *denmaCenter) {
+// awaitReload waits (a minute at most) for center c to be replaced by its reload, or disabled, and tells whether it was.
+func (d *denmaCenters) awaitReload(c *denmaCenter) bool {
 	for range 600 {
 		if d.get(c.Slug) != c {
-			return
+			return true
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
 	lo.Printf("denma: center %s hasn't reloaded within a minute; going on to the next", c.Slug)
+	return false
 }
 
 // reloadWhenIdle reloads a center once no campaign is sending, unless changed meanwhile.
 func (d *denmaCenters) reloadWhenIdle(c *denmaCenter) {
+	defer func() {
+		d.propMu.Lock()
+		delete(d.idleWait, c.Slug)
+		d.propMu.Unlock()
+	}()
 	for {
 		time.Sleep(time.Minute)
 		if cur := d.get(c.Slug); cur == nil || cur.app != c.app {
@@ -1205,6 +1273,7 @@ func (d *denmaCenters) watchBaseReload(old *App) {
 	d.reBase, d.reRouter = app, router
 	d.mu.Unlock()
 	go d.watchBaseReload(app)
+	lo.Printf("denma: the hub reloaded; copying its settings to the centers")
 	go d.propagateShared()
 
 	// main() closes the original App when the process restarts.
