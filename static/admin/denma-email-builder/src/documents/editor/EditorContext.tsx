@@ -126,6 +126,11 @@ export function resetDocument(document: TValue['document']) {
   });
 }
 
+// denma: chooses a block and leaves the settings panel as it is.
+export function setSelectedBlockIdOnly(selectedBlockId: string) {
+  return editorStateStore.setState({ selectedBlockId, selectedSidebarTab: 'block-configuration' });
+}
+
 // denma: whether the document still has a block, for a panel's late writes.
 export function hasBlock(id: string) {
   return Boolean(editorStateStore.getState().document[id]);

@@ -24,6 +24,7 @@ export default function SliderInput({ label, defaultValue, onChange, ...props }:
     <Stack spacing={1} alignItems="flex-start">
       <InputLabel shrink>{label}</InputLabel>
       <RawSliderInput
+        label={label} // denma: the slider's name
         value={value}
         setValue={(value: number) => {
           setValue(value);

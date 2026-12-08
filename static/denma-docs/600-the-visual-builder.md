@@ -12,7 +12,7 @@ The visual builder makes an e-mail from blocks, one under another: headings, tex
 | Page | What it covers |
 |---|---|
 | [Blocks](/docs/blocks) | The ten kinds of block, from text and pictures to columns and boxes. Add one anywhere, change its settings, copy it, delete it, and move it with its buttons or by dragging |
-| [The block list](/docs/the-block-list) | Every block in the e-mail, in order: find one, choose it, or drag it anywhere |
+| [The block list](/docs/the-block-list) | Every block in the e-mail, in order: find one, choose it, or move it anywhere |
 | [Writing text](/docs/writing-text) | Type in the e-mail itself: bold, italic, links, lists, quotes, colours and each person's name, with each paragraph aligned its own way, justified too |
 | [Styles and fonts](/docs/styles-and-fonts) | The whole e-mail's colours, corners and font, from 23 fonts, and how it shows in Outlook |
 | [Images](/docs/images-in-the-builder) | Pictures from your center's Media, with a description, a link and rounded corners, cropped to the same size around the part to keep |

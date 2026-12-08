@@ -49,6 +49,7 @@ export default function PaddingInput({ label, defaultValue, onChange }: Props) {
 
       <RawSliderInput
         iconLabel={<AlignVerticalTopOutlined sx={{ fontSize: 16 }} />}
+        label={`${label}: top`} // denma: the slider's name
         value={value.top}
         setValue={(num) => handleChange('top', num)}
         units="px"
@@ -60,6 +61,7 @@ export default function PaddingInput({ label, defaultValue, onChange }: Props) {
 
       <RawSliderInput
         iconLabel={<AlignVerticalBottomOutlined sx={{ fontSize: 16 }} />}
+        label={`${label}: bottom`} // denma: the slider's name
         value={value.bottom}
         setValue={(num) => handleChange('bottom', num)}
         units="px"
@@ -71,6 +73,7 @@ export default function PaddingInput({ label, defaultValue, onChange }: Props) {
 
       <RawSliderInput
         iconLabel={<AlignHorizontalLeftOutlined sx={{ fontSize: 16 }} />}
+        label={`${label}: left`} // denma: the slider's name
         value={value.left}
         setValue={(num) => handleChange('left', num)}
         units="px"
@@ -82,6 +85,7 @@ export default function PaddingInput({ label, defaultValue, onChange }: Props) {
 
       <RawSliderInput
         iconLabel={<AlignHorizontalRightOutlined sx={{ fontSize: 16 }} />}
+        label={`${label}: right`} // denma: the slider's name
         value={value.right}
         setValue={(num) => handleChange('right', num)}
         units="px"

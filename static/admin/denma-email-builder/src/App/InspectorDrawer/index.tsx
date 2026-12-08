@@ -6,6 +6,7 @@ import {
 
 import { setSidebarTab, useInspectorDrawerOpen, useSelectedSidebarTab } from '../../documents/editor/EditorContext';
 
+import { useDenmaCovered } from '../denmaPanels'; // denma: out of reach behind the phone's block list
 import ConfigurationPanel from './ConfigurationPanel';
 import StylesPanel from './StylesPanel';
 
@@ -14,6 +15,7 @@ export const INSPECTOR_DRAWER_WIDTH = 320;
 export default function InspectorDrawer() {
   const selectedSidebarTab = useSelectedSidebarTab();
   const inspectorDrawerOpen = useInspectorDrawerOpen();
+  const covered = useDenmaCovered(); // denma
 
   const renderCurrentSidebarPanel = () => {
     switch (selectedSidebarTab) {
@@ -29,6 +31,7 @@ export default function InspectorDrawer() {
       variant="persistent"
       anchor="right"
       className="sidebar"
+      {...covered} // denma: covered
       open={inspectorDrawerOpen}
       sx={{
         width: inspectorDrawerOpen ? INSPECTOR_DRAWER_WIDTH : 0,

@@ -84,6 +84,7 @@ export default function ButtonSidebarPanel({ data, setData }: ButtonSidebarPanel
       <Stack spacing={1} alignItems="flex-start">
         <InputLabel shrink>Corner radius</InputLabel>
         <RawSliderInput
+          label="Corner radius"
           iconLabel={<RoundedCornerOutlined />}
           units="px"
           step={1}

@@ -56,7 +56,7 @@ The chosen block has buttons at its left edge: **Drag to move**, **Move up**, **
 A chosen Image block, with its buttons at its left edge: Drag to move, Move up, Move down, Duplicate and Delete.
 :::
 
-To move a block further, drag it by **Drag to move**, with the mouse or a finger. A blue line shows where it will go. Press Escape to stop without moving it. A block moves within the box or column it's in: to move it anywhere, drag it in [the block list](/docs/the-block-list).
+To move a block further, drag it by **Drag to move**, with the mouse or a finger. A blue line shows where it will go. Press Escape to stop without moving it. A block moves within the box or column it's in: to move it anywhere, move it in [the block list](/docs/the-block-list).
 
 ::: warn
 Ctrl+Z (⌘Z on a Mac) undoes typing in a block, but not a deleted or moved block. To go back after saving, restore an earlier save from the [edit history](/docs/edit-history).

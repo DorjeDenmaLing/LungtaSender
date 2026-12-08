@@ -4,6 +4,7 @@ import { Box, Slider, Stack, Typography } from '@mui/material';
 
 type SliderInputProps = {
   iconLabel: JSX.Element;
+  label?: string; // denma: the slider's name for screen readers
 
   step?: number;
   marks?: boolean;
@@ -15,12 +16,13 @@ type SliderInputProps = {
   setValue: (v: number) => void;
 };
 
-export default function RawSliderInput({ iconLabel, value, setValue, units, ...props }: SliderInputProps) {
+export default function RawSliderInput({ iconLabel, label, value, setValue, units, ...props }: SliderInputProps) { // denma: label
   return (
     <Stack direction="row" alignItems="center" spacing={2} justifyContent="space-between" width="100%">
       <Box sx={{ minWidth: 24, lineHeight: 1, flexShrink: 0 }}>{iconLabel}</Box>
       <Slider
         {...props}
+        aria-label={label} // denma: its name
         value={value}
         onChange={(_, value: unknown) => {
           if (typeof value !== 'number') {

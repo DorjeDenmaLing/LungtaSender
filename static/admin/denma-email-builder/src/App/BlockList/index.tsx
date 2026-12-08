@@ -1,8 +1,8 @@
-// denma: the block list on the left: every block, those in containers and columns too; a click chooses one, a drag moves it.
+// denma: the block list on the left: every block, those in containers and columns too; a click chooses one, a drag or its Move menu moves it.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
-import { ChevronRight, CloseOutlined, ExpandMore, ViewColumnOutlined } from '@mui/icons-material';
-import { Box, Drawer, IconButton, Stack, Tooltip, Typography } from '@mui/material';
+import { ChevronRight, CloseOutlined, ExpandMore, MoreVert, ViewColumnOutlined } from '@mui/icons-material';
+import { Box, Drawer, IconButton, Menu, MenuItem, Stack, Tooltip, Typography } from '@mui/material';
 
 import { onScreen, scrollPage } from '../../documents/blocks/helpers/blockDrag';
 import { BUTTONS } from '../../documents/blocks/helpers/EditorChildrenIds/AddBlockMenu/buttons';
@@ -12,13 +12,17 @@ import {
   setDocument,
   setHoveredBlockId,
   setSelectedBlockId,
+  setSelectedBlockIdOnly,
   useBlockListOpen,
   useDocument,
   useSelectedBlockId,
   useSelectedMainTab,
 } from '../../documents/editor/EditorContext';
 
-import { getList, ListKey, moveBlock, parentOf, Row, rows, summary, within } from './tree';
+import { setMovedFromList } from '../../documents/blocks/Text/TextEditor';
+import { bothFit } from '../denmaPanels';
+
+import { childLists, getList, ListKey, moveBlock, parentOf, Row, rows, summary, within } from './tree';
 
 export const BLOCK_LIST_WIDTH = 280;
 
@@ -33,6 +37,8 @@ const TYPES: Record<string, { label: string; icon: JSX.Element }> = Object.fromE
 );
 
 type Drop = { key: ListKey; index: number; row: number; side: 'before' | 'after' | 'into' };
+type Move = { label: string; key: ListKey; index: number };
+type BlockRow = Extract<Row, { kind: 'block' }>;
 
 const isPhone = () => window.innerWidth <= PHONE;
 
@@ -52,6 +58,8 @@ export default function BlockList() {
   const endEl = useRef<HTMLElement | null>(null);
   const scroller = useRef<HTMLElement | null>(null);
   const dragged = useRef(false);
+  const [menu, setMenu] = useState<{ id: string; at: HTMLElement } | null>(null);
+  const refocus = useRef<string | null>(null);
   const docRef = useRef(doc);
   docRef.current = doc;
 
@@ -79,6 +87,16 @@ export default function BlockList() {
   useEffect(() => {
     if (!open || tab !== 'editor') setHoveredBlockId(null);
   }, [open, tab]);
+  // A block moved from its menu or the keyboard keeps the focus.
+  useEffect(() => {
+    const id = refocus.current;
+    if (!id) return;
+    refocus.current = null;
+    const i = list.findIndex((r) => r.kind === 'block' && r.id === id);
+    setFocus(id);
+    els.current[i]?.focus();
+    els.current[i]?.scrollIntoView({ block: 'nearest' });
+  }, [list]);
 
   if (!open || tab !== 'editor') return null;
 
@@ -90,9 +108,63 @@ export default function BlockList() {
 
   // choose selects a block and scrolls the e-mail to it.
   const choose = (id: string) => {
+    setMovedFromList(null);
     setSelectedBlockId(id);
     if (isPhone()) setBlockListOpen(false, false);
     requestAnimationFrame(() => blockNodes.get(id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  };
+
+  // place moves a block to index in list key, chooses it, and opens what it went into.
+  const place = (id: string, key: ListKey, index: number) => {
+    const changed = moveBlock(docRef.current, id, key, index);
+    if (!changed) return false;
+    setDocument(changed);
+    if (bothFit()) setSelectedBlockId(id);
+    else setSelectedBlockIdOnly(id);
+    const owner = key === 'root' ? null : key;
+    if (owner && (collapsed.has(owner) || collapsed.has(owner.split(':')[0]))) {
+      const next = new Set(collapsed);
+      next.delete(owner);
+      next.delete(owner.split(':')[0]);
+      setCollapsed(next);
+    }
+    return true;
+  };
+
+  // movesOf are the places a block's menu offers: up and down its list, into the block above or below, out of what it's in.
+  const movesOf = (r: BlockRow): Move[] => {
+    const ids = getList(doc, r.key);
+    const out: Move[] = [];
+    if (r.index > 0) out.push({ label: 'Up', key: r.key, index: r.index - 1 });
+    if (r.index < ids.length - 1) out.push({ label: 'Down', key: r.key, index: r.index + 2 });
+    const into = (id: string | undefined, where: string, end: boolean) => {
+      if (!id) return;
+      const lists = childLists(doc, id);
+      lists.forEach((k, n) => out.push({
+        label: lists.length > 1 ? `Into column ${n + 1} of the columns ${where}` : `Into the container ${where}`,
+        key: k,
+        index: end ? getList(doc, k).length : 0,
+      }));
+    };
+    into(ids[r.index - 1], 'above', true);
+    into(ids[r.index + 1], 'below', false);
+    if (r.key !== 'root') {
+      const [owner, col] = r.key.split(':');
+      const p = parentOf(doc, owner);
+      if (p) out.push({ label: col === undefined ? 'Out of the container' : `Out of column ${Number(col) + 1}`, key: p.key, index: p.index + 1 });
+    }
+    return out;
+  };
+
+  // moveBy moves a block from its menu or the keyboard, keeping the focus on its row.
+  const moveBy = (id: string, m: Move) => {
+    if (docRef.current !== doc) return;
+    refocus.current = id;
+    setMovedFromList(id);
+    if (!place(id, m.key, m.index)) {
+      refocus.current = null;
+      setMovedFromList(null);
+    }
   };
 
   // dropAt is where a block dragged to height y would go, or null where it can't.
@@ -184,17 +256,7 @@ export default function BlockList() {
       finish();
       // Nothing moves if the e-mail changed during the drag.
       if (!on || !target || docRef.current !== doc) return;
-      const changed = moveBlock(doc, id, target.key, target.index);
-      if (!changed) return;
-      setDocument(changed);
-      setSelectedBlockId(id);
-      const owner = target.key === 'root' ? null : target.key;
-      if (owner && (collapsed.has(owner) || collapsed.has(owner.split(':')[0]))) {
-        const next = new Set(collapsed);
-        next.delete(owner);
-        next.delete(owner.split(':')[0]);
-        setCollapsed(next);
-      }
+      place(id, target.key, target.index);
     };
     const cancel = (e: PointerEvent) => e.pointerId === pointer && finish();
     const key = (e: KeyboardEvent) => {
@@ -211,10 +273,22 @@ export default function BlockList() {
     win.addEventListener('keydown', key, true);
   };
 
-  // onKey moves through the rows with the arrow keys, opens and closes with right and left, and chooses with Enter.
+  // onKey moves through the rows with the arrow keys, opens and closes with right and left (left again goes to the row it's in),
+  // and chooses with Enter; Alt+up and Alt+down move a block, and Shift+F10 or the menu key opens its Move menu.
   const onKey = (i: number, ev: React.KeyboardEvent) => {
     const r = list[i];
     const k = rowKey(r);
+    if (r.kind === 'block' && ev.altKey && (ev.key === 'ArrowUp' || ev.key === 'ArrowDown')) {
+      const m = movesOf(r).find((x) => x.label === (ev.key === 'ArrowUp' ? 'Up' : 'Down'));
+      if (m) moveBy(r.id, m);
+      ev.preventDefault();
+      return;
+    }
+    if (r.kind === 'block' && (ev.key === 'ContextMenu' || (ev.shiftKey && ev.key === 'F10'))) {
+      setMenu({ id: r.id, at: ev.currentTarget as HTMLElement });
+      ev.preventDefault();
+      return;
+    }
     const hasKids = r.kind === 'column' || r.lists.length > 0;
     const go = (j: number) => {
       if (j < 0 || j >= list.length) return;
@@ -227,7 +301,14 @@ export default function BlockList() {
       case 'Home': go(0); break;
       case 'End': go(list.length - 1); break;
       case 'ArrowRight': if (hasKids && collapsed.has(k)) toggle(k); else go(i + 1); break;
-      case 'ArrowLeft': if (hasKids && !collapsed.has(k)) toggle(k); break;
+      case 'ArrowLeft':
+        if (hasKids && !collapsed.has(k)) toggle(k);
+        else {
+          let j = i - 1;
+          while (j >= 0 && list[j].depth >= r.depth) j -= 1;
+          go(j);
+        }
+        break;
       case 'Enter':
       case ' ':
         choose(r.kind === 'block' ? r.id : r.key.split(':')[0]);
@@ -316,6 +397,7 @@ export default function BlockList() {
                 outline: drop?.row === i && drop.side === 'into' ? '2px solid rgba(0,121,204,1)' : undefined,
                 outlineOffset: '-2px',
                 '&:hover': { bgcolor: isSel ? 'rgba(0,121,204,0.16)' : 'action.hover' },
+                '&:hover .denma-row-move, &:focus-visible .denma-row-move': { opacity: 1 },
                 '&:focus-visible': { outline: '2px solid rgba(0,121,204,1)', outlineOffset: '-2px' },
               }}
             >
@@ -343,6 +425,20 @@ export default function BlockList() {
                   {text}
                 </Typography>
               )}
+              {r.kind === 'block' && (
+                <IconButton
+                  size="small"
+                  tabIndex={-1}
+                  className="denma-row-move"
+                  aria-label="Move"
+                  aria-haspopup="menu"
+                  sx={{ p: 0.25, ml: 'auto', flexShrink: 0, opacity: isSel || menu?.id === r.id ? 1 : 0, '@media (pointer: coarse)': { opacity: 1 } }}
+                  onPointerDown={(ev) => ev.stopPropagation()}
+                  onClick={(ev) => { ev.stopPropagation(); setMenu({ id: r.id, at: ev.currentTarget }); }}
+                >
+                  <MoreVert fontSize="small" />
+                </IconButton>
+              )}
             </Box>
           );
         })}
@@ -350,6 +446,23 @@ export default function BlockList() {
           {drop?.row === list.length && line('before', 0)}
         </Box>
       </Box>
+      {menu && (() => {
+        const r = list.find((x): x is BlockRow => x.kind === 'block' && x.id === menu.id);
+        const moves = r ? movesOf(r) : [];
+        const close = () => {
+          setMenu(null);
+          const i = list.findIndex((x) => x.kind === 'block' && x.id === menu.id);
+          window.setTimeout(() => els.current[i]?.focus(), 0); // once the menu has let go of the focus
+        };
+        return (
+          <Menu anchorEl={menu.at} open onClose={close} disableRestoreFocus MenuListProps={{ 'aria-label': 'Move the block' }}>
+            {moves.length === 0 && <MenuItem disabled>It can't move</MenuItem>}
+            {moves.map((m) => (
+              <MenuItem key={m.label} onClick={() => { setMenu(null); moveBy(menu.id, m); }}>{m.label}</MenuItem>
+            ))}
+          </Menu>
+        );
+      })()}
     </Drawer>
   );
 }

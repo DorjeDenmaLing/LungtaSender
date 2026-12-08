@@ -7,7 +7,7 @@ import { getFontFamily, getFontSize, getPadding, Heading, HeadingProps, HeadingP
 import { useCurrentBlockId } from '../../editor/EditorBlock';
 import { setDocument, useDocument, useSelectedBlockId } from '../../editor/EditorContext';
 import RichBar, { Tool } from '../Text/RichBar';
-import { setLastClick, takeLastClick } from '../Text/TextEditor';
+import { focusOnCreate, setLastClick } from '../Text/TextEditor';
 import { headingContent, headingExtensions, headingText, pastedHtml, sameHtml } from '../Text/richText';
 
 const TOOLS: Tool[] = ['italic', 'strike', 'link', 'colour', 'name', 'clear'];
@@ -43,11 +43,7 @@ function RichHeading({ id, style, props }: HeadingProps & { id: string }) {
         return true;
       },
     },
-    onCreate: ({ editor: ed }) => {
-      const click = takeLastClick();
-      const pos = click && ed.view.posAtCoords(click);
-      ed.commands.focus(pos ? pos.pos : 'end');
-    },
+    onCreate: ({ editor: ed }) => focusOnCreate(ed, id),
     onUpdate: ({ editor: ed }) => {
       const block = docRef.current[id];
       if (block?.type !== 'Heading') return;

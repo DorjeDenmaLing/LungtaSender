@@ -14,6 +14,7 @@ import {
   useSelectedScreenSize,
 } from '../../documents/editor/EditorContext';
 import ToggleInspectorPanelButton from '../InspectorDrawer/ToggleInspectorPanelButton';
+import { useDenmaCovered } from '../denmaPanels'; // denma: out of reach behind the phone's block list
 
 import DownloadJson from './DownloadJson';
 import HtmlPanel from './HtmlPanel';
@@ -26,6 +27,7 @@ export default function TemplatePanel() {
   const selectedMainTab = useSelectedMainTab();
   const selectedScreenSize = useSelectedScreenSize();
   const blockListOpen = useBlockListOpen();
+  const covered = useDenmaCovered(); // denma
 
   let mainBoxSx: SxProps = {
     height: '100%',
@@ -126,7 +128,7 @@ export default function TemplatePanel() {
         </Stack>
         <ToggleInspectorPanelButton />
       </Stack>
-      <Box sx={{ height: 'calc(100vh - 49px)', overflow: 'auto', minWidth: 370 }}>{renderMainPanel()}</Box>
+      <Box sx={{ height: 'calc(100vh - 49px)', overflow: 'auto', minWidth: 370 }} {...covered}>{renderMainPanel()}</Box> {/* denma: covered */}
     </>
   );
 }

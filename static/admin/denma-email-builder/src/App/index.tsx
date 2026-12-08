@@ -5,6 +5,7 @@ import { TEditorConfiguration } from '../documents/editor/core';
 import { setDocument, subscribeDocument, useBlockListOpen, useInspectorDrawerOpen, useSelectedMainTab } from '../documents/editor/EditorContext'; // denma: the block list
 import { renderHtmlWithMeta } from '../utils';
 import BlockList, { BLOCK_LIST_WIDTH } from './BlockList'; // denma: the block list on the left
+import { useDenmaPanels } from './denmaPanels'; // denma: one panel closes when both don't fit
 import InspectorDrawer, { INSPECTOR_DRAWER_WIDTH } from './InspectorDrawer';
 import TemplatePanel from './TemplatePanel';
 
@@ -37,6 +38,7 @@ export default function App(props: AppProps) {
   const listOpen = useBlockListOpen(); // denma: the block list's margin, in the editor tab
   const mainTab = useSelectedMainTab(); // denma
   const blockListOpen = listOpen && mainTab === 'editor'; // denma
+  useDenmaPanels(); // denma
 
   const marginLeftTransition = useDrawerTransition('margin-left', blockListOpen); // denma
   const marginRightTransition = useDrawerTransition('margin-right', inspectorDrawerOpen);

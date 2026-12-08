@@ -20,6 +20,7 @@ export default function FontSizeInput({ label, defaultValue, onChange }: Props) 
     <Stack spacing={1} alignItems="flex-start">
       <InputLabel shrink>{label}</InputLabel>
       <RawSliderInput
+        label={label} // denma: the slider's name
         iconLabel={<TextFieldsOutlined sx={{ fontSize: 16 }} />}
         value={value}
         setValue={handleChange}

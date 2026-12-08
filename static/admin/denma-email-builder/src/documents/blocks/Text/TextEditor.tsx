@@ -1,7 +1,7 @@
 // denma: a Text block on the canvas: rich text is typed in place once the block is selected.
 import React, { useRef } from 'react';
 
-import { EditorContent, useEditor } from '@tiptap/react';
+import { Editor, EditorContent, useEditor } from '@tiptap/react';
 import { getFontFamily, Text, TextProps } from '@usewaypoint/block-text';
 
 import { useCurrentBlockId } from '../../editor/EditorBlock';
@@ -16,6 +16,20 @@ const TOOLS: Tool[] = ['align', 'quote', 'bold', 'italic', 'strike', 'link', 'bu
 let lastClick: { left: number; top: number } | null = null;
 export const setLastClick = (ev: React.MouseEvent) => { lastClick = { left: ev.clientX, top: ev.clientY }; };
 export const takeLastClick = () => { const c = lastClick; lastClick = null; return c; };
+
+// A block moved from the block list, whose editor leaves the focus there when it's made again.
+let movedFromList: string | null = null;
+export const setMovedFromList = (id: string | null) => { movedFromList = id; };
+
+// focusOnCreate puts the caret where the block was clicked, or at its end; a block just moved from the list leaves the focus there.
+export function focusOnCreate(ed: Editor, id: string) {
+  const click = takeLastClick();
+  const moved = movedFromList === id && !click;
+  movedFromList = null;
+  if (moved) return;
+  const pos = click && ed.view.posAtCoords(click);
+  ed.commands.focus(pos ? pos.pos : 'end');
+}
 
 export default function TextEditor(props: TextProps) {
   const id = useCurrentBlockId();
@@ -50,11 +64,7 @@ function RichText({ id, style, props }: TextProps & { id: string }) {
         return true;
       },
     },
-    onCreate: ({ editor: ed }) => {
-      const click = takeLastClick();
-      const pos = click && ed.view.posAtCoords(click);
-      ed.commands.focus(pos ? pos.pos : 'end');
-    },
+    onCreate: ({ editor: ed }) => focusOnCreate(ed, id),
     onUpdate: ({ editor: ed }) => {
       const block = docRef.current[id];
       const text = editorHtml(ed);
