@@ -45,6 +45,22 @@ func TestDenmaImportQueries(t *testing.T) {
 
 // A center's update that deadlocks is tried again: the update's errors keep
 // Postgres's, so the retry still sees the deadlock through them.
+// The features SQL contains the importer's marks (in denma_is_import), so
+// denma_is_import() is true while it runs: none of its own statements may
+// write to subscribers, or the triggers would treat them as an import.
+func TestDenmaFeaturesWriteNoSubscribers(t *testing.T) {
+	writes := func(sql string) []string {
+		outside := regexp.MustCompile(`(?s)\$\$.*?\$\$`).ReplaceAllString(sql, "")
+		return regexp.MustCompile(`(?i)\b(UPDATE|INSERT INTO|DELETE FROM)\s+(subscribers|subscriber_lists)\b`).FindAllString(outside, -1)
+	}
+	for _, m := range writes(denmaFeaturesSQL) {
+		t.Errorf("the features SQL runs %q outside a function", m)
+	}
+	if got := writes(denmaFeaturesSQL + "\nUPDATE subscribers SET attribs = attribs;"); len(got) != 1 {
+		t.Errorf("a write outside a function isn't found: %v", got)
+	}
+}
+
 func TestDenmaFeaturesDeadlockRetried(t *testing.T) {
 	calls := 0
 	err := denmaRetryDeadlock(func() error {
