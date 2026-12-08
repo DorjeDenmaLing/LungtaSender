@@ -106,15 +106,15 @@
 									{{- $counts := .SubscriberCounts -}}
 									{{- $subscribed := index $counts "subscribed" -}}
 									{{- $unsubscribed := index $counts "unsubscribed" -}}
-									{{- $blocklisted := index $counts "blocklisted" }}
+									{{- $blocklisted := index $counts "blocklisted" }}{{/* denma: subscribed and blocklisted are counted by cmd/denma_listfigures.go and filtered by status */}}
 									{{- if gt $subscribed 0 }}
-										<div><dt>{{ $.L.T "subscribers.status.subscribed" }}</dt><dd><a href="{{ URI "/admin/subscribers/lists" }}/{{ .ID }}?subscription_status=subscribed" class="unstyled" title="{{ $.L.T "globals.buttons.view" }} {{ $.L.T "subscribers.status.subscribed" }}">{{ FormatNumber $subscribed }}</a></dd></div>
+										<div><dt>{{ $.L.T "subscribers.status.subscribed" }}</dt><dd><a href="{{ URI "/admin/subscribers/lists" }}/{{ .ID }}?status=subscribed" class="unstyled" title="{{ $.L.T "globals.buttons.view" }} {{ $.L.T "subscribers.status.subscribed" }}">{{ FormatNumber $subscribed }}</a></dd></div>
 									{{- end }}
 									{{- if gt $unsubscribed 0 }}
 										<div><dt>{{ $.L.T "subscribers.status.unsubscribed" }}</dt><dd><a href="{{ URI "/admin/subscribers/lists" }}/{{ .ID }}?subscription_status=unsubscribed" class="unstyled" title="{{ $.L.T "globals.buttons.view" }} {{ $.L.T "subscribers.status.unsubscribed" }}">{{ FormatNumber $unsubscribed }}</a></dd></div>
 									{{- end }}
 									{{- if gt $blocklisted 0 }}
-										<div><dt>{{ $.L.T "subscribers.status.blocklisted" }}</dt><dd><a href="{{ URI "/admin/subscribers/lists" }}/{{ .ID }}?subscription_status=blocklisted" class="unstyled blocklisted" title="{{ $.L.T "globals.buttons.view" }} {{ $.L.T "subscribers.status.blocklisted" }}">{{ FormatNumber $blocklisted }}</a></dd></div>
+										<div><dt>{{ $.L.T "subscribers.status.blocklisted" }}</dt><dd><a href="{{ URI "/admin/subscribers/lists" }}/{{ .ID }}?status=blocklisted" class="unstyled blocklisted" title="{{ $.L.T "globals.buttons.view" }} {{ $.L.T "subscribers.status.blocklisted" }}">{{ FormatNumber $blocklisted }}</a></dd></div>
 									{{- end }}
 									{{- if eq .Optin "double" }}
 										{{- $confirmed := index $counts "confirmed" -}}

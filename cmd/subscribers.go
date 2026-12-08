@@ -320,7 +320,7 @@ func (a *App) getSubscribers(c echo.Context, listID int) ([]models.Subscriber, m
 
 	// Run the DB query.
 	pg := a.pg.NewFromURL(q)
-	status, query := denmaStatusFilter(q.Get("status"), query) // denma: cmd/denma_bulkfilter.go
+	status, query := denmaStatusFilter(q.Get("status"), query, denmaListParam(listID, params)) // denma: cmd/denma_bulkfilter.go
 	res, total, err := a.core.QuerySubscribers(
 		search, // denma
 		query,
@@ -414,7 +414,7 @@ func (a *App) QuerySubscribers(c echo.Context) error {
 		return err
 	}
 
-	subscriberStatus, query = denmaStatusFilter(subscriberStatus, query) // denma: cmd/denma_bulkfilter.go
+	subscriberStatus, query = denmaStatusFilter(subscriberStatus, query, denmaListParam(0, c.QueryParams())) // denma: cmd/denma_bulkfilter.go
 
 	// Query subscribers from the DB.
 	res, total, err := a.core.QuerySubscribers(searchStr, query, listIDs, subStatus, subscriberStatus, order, orderBy, pg.Offset, pg.Limit)
@@ -475,7 +475,7 @@ func (a *App) ExportSubscribers(c echo.Context) error {
 	if err := a.denmaSearch(user, &searchStr, &query); err != nil { // denma: cmd/denma_search.go
 		return err
 	}
-	if err := denmaWithSubStatus(c.QueryParam("status"), &query); err != nil { // denma: cmd/denma_bulkfilter.go
+	if err := denmaWithSubStatus(c.QueryParam("status"), denmaListParam(0, c.QueryParams()), &query); err != nil { // denma: cmd/denma_bulkfilter.go
 		return err
 	}
 

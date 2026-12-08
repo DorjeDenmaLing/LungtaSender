@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"net/url"
+	"strconv"
 	"strings"
 
 	"github.com/knadh/listmonk/internal/auth"
@@ -22,7 +24,7 @@ func (a *App) denmaBulkSearch(user auth.User, req *subQueryReq) error {
 		req.Query = denmaAndSQL(req.Query, "NOT EXISTS (SELECT 1 FROM subscriber_lists WHERE subscriber_id = subscribers.id)")
 		req.SubscriptionStatus = ""
 	}
-	return denmaWithSubStatus(req.SubscriberStatus, &req.Query)
+	return denmaWithSubStatus(req.SubscriberStatus, req.ListIDs, &req.Query)
 }
 
 // denmaStatusSubscribed is the status filter for those who get mail.
@@ -33,10 +35,43 @@ const denmaSubscribedSQL = `subscribers.status = 'enabled' AND EXISTS (SELECT 1 
 	WHERE sl.subscriber_id = subscribers.id AND sl.status <> 'unsubscribed' AND NOT (l.optin = 'double' AND sl.status = 'unconfirmed')
 	AND ` + denmaHubListActive + `)`
 
+// denmaSubscribedOnSQL is those who get mail from any of lists.
+func denmaSubscribedOnSQL(lists []int) string {
+	ids := make([]string, len(lists))
+	for i, id := range lists {
+		ids[i] = strconv.Itoa(id)
+	}
+	return `subscribers.status = 'enabled' AND EXISTS (SELECT 1 FROM subscriber_lists sl JOIN lists l ON l.id = sl.list_id
+	WHERE sl.subscriber_id = subscribers.id AND sl.list_id = ANY('{` + strings.Join(ids, ",") + `}'::INT[])
+	AND sl.status <> 'unsubscribed' AND NOT (l.optin = 'double' AND sl.status = 'unconfirmed'))`
+}
+
+// denmaSubscribedFilter is those who get mail: from the lists chosen, or from any list.
+func denmaSubscribedFilter(lists []int) string {
+	if len(lists) > 0 {
+		return denmaSubscribedOnSQL(lists)
+	}
+	return denmaSubscribedSQL
+}
+
+// denmaListParam is the lists a Contacts request chose: the page's list, or its list_id values.
+func denmaListParam(listID int, params url.Values) []int {
+	if listID > 0 {
+		return []int{listID}
+	}
+	var ids []int
+	for _, v := range params["list_id"] {
+		if id, err := strconv.Atoi(v); err == nil {
+			ids = append(ids, id)
+		}
+	}
+	return ids
+}
+
 // denmaStatusFilter moves the status filter for those who get mail into query.
-func denmaStatusFilter(status, query string) (string, string) {
+func denmaStatusFilter(status, query string, lists []int) (string, string) {
 	if status == denmaStatusSubscribed {
-		return "", denmaAndSQL(query, denmaSubscribedSQL)
+		return "", denmaAndSQL(query, denmaSubscribedFilter(lists))
 	}
 	return status, query
 }
@@ -52,13 +87,13 @@ func denmaSubsNav(c echo.Context) string {
 	return "subscribers.all"
 }
 
-// denmaWithSubStatus adds a subscriber status to query.
-func denmaWithSubStatus(status string, query *string) error {
+// denmaWithSubStatus adds a subscriber status to query; subscribed is to lists, if any.
+func denmaWithSubStatus(status string, lists []int, query *string) error {
 	switch status {
 	case "":
 		return nil
 	case denmaStatusSubscribed:
-		*query = denmaAndSQL(*query, denmaSubscribedSQL)
+		*query = denmaAndSQL(*query, denmaSubscribedFilter(lists))
 		return nil
 	case models.SubscriberStatusEnabled, models.SubscriberStatusDisabled, models.SubscriberStatusBlockListed:
 	default:

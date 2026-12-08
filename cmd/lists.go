@@ -69,6 +69,7 @@ func (a *App) ViewLists(c echo.Context) error {
 	if err != nil {
 		return err
 	}
+	a.denmaListFigures(lists) // denma: cmd/denma_listfigures.go
 
 	pageID := "lists.all"
 	if c.QueryParam("status") == models.ListStatusArchived {

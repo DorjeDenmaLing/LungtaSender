@@ -10,7 +10,7 @@ covers: lists.all, lists.archived
 A list is a group of contacts you e-mail together. A contact can be on several lists, and a campaign goes to the lists you choose for it.
 
 ::: figure lists-page.webp
-The Lists page: each list's type, opt-in and contacts, and how many of a double opt-in list's have confirmed.
+The Lists page: each list's type, opt-in and contacts, and how many are subscribed, unsubscribed and blocklisted.
 :::
 
 ## Making a list
@@ -57,9 +57,16 @@ An archived list isn't offered when you make a campaign or a form. [[go /admin/l
 
 ## What the counts mean
 
-The [[ui denma.contacts]] column counts everyone who has a place on the list, whatever their status. The figures beside it say how many have unsubscribed and, on a double opt-in list, how many have confirmed and how many haven't yet.
+The [[ui denma.contacts]] column counts everyone who has a place on the list, whatever their status. The figures beside it:
 
-Choose a number to see those contacts. Blocklisted contacts get no e-mail, and a campaign to a double opt-in list reaches only the confirmed.
+| Figure | Counts |
+|---|---|
+| [[ui subscribers.status.subscribed]] | Those who get the list's e-mails: not blocklisted, haven't unsubscribed from it and, on a double opt-in list, have confirmed |
+| [[ui subscribers.status.unsubscribed]] | Those who have left the list |
+| [[ui subscribers.status.blocklisted]] | Those who are blocklisted and get no e-mail. Unsubscribing blocklists someone in your center, so most are counted as unsubscribed too |
+| [[ui subscribers.status.confirmed]], [[ui subscribers.status.unconfirmed]] | On a double opt-in list, those who have confirmed and those who haven't yet |
+
+A figure of 0 isn't shown. Choose a number to see those contacts. A campaign to the list goes to its subscribed contacts.
 
 ::: note
 When the hub saves time by keeping slow counts, the Lists page and the dashboard say so with a *. Their counts are then brought up to date on a schedule, not as they change.
