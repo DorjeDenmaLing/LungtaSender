@@ -106,11 +106,11 @@ export async function campaignPeople(ids, from) {
   return out;
 }
 
-// Campaigns' bounces, complaints and unsubscribes by ID, since when unsubscribes are counted, and from when
-// e-mails have their providers recorded (feedbackFrom).
+// Campaigns' bounces, complaints and unsubscribes by ID, since when unsubscribes are counted, from when
+// e-mails have their providers recorded (feedbackFrom), and whether opens and clicks count people (individual).
 export async function campaignOutcomes(ids) {
   if (!ids.length) {
-    return { since: null, feedbackFrom: null, byId: {} };
+    return { since: null, feedbackFrom: null, individual: false, byId: {} };
   }
   const d = await getJSON(`/denma/stats/campaigns?${ids.map((id) => `id=${id}`).join('&')}`);
   const byId = {};
@@ -118,6 +118,7 @@ export async function campaignOutcomes(ids) {
   return {
     since: d && d.unsubscribes_since ? new Date(d.unsubscribes_since) : null,
     feedbackFrom: d && d.feedback_from ? new Date(d.feedback_from) : null,
+    individual: !!(d && d.individual_tracking),
     byId,
   };
 }

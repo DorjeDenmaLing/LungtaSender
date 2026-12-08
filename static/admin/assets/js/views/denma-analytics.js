@@ -194,7 +194,9 @@ function component(opts) {
         complaint: sum.count ? complaints(sum.n, sum.of, true) : complaints(tot.complaints, tot.delivered, false),
       } : null;
       const old = list.some((c) => !recorded(c));
-      this.reports.note = list.length ? 'Opens, clicks and unsubscribes are shares of delivered emails; opens and clicks count unique people per campaign. Click-to-open is the people who clicked, as a share of those who opened. '
+      this.reports.note = list.length ? (outcomes.individual
+        ? 'Opens, clicks and unsubscribes are shares of delivered emails; opens and clicks count unique people per campaign. Click-to-open is the people who clicked, as a share of those who opened. '
+        : "Opens, clicks and unsubscribes are shares of delivered emails. Individual tracking is off, so opens and clicks aren't tied to people: they're every open and click. Click-to-open is clicks as a share of opens. ")
         + "Complaints are a share of the e-mails to providers that report them to Amazon SES (Gmail doesn't)."
         + (old ? ` A complaint rate marked * is a share of everything delivered (which providers an e-mail went to is kept for 90 days), so it can't be set against Amazon SES's 0.1%.${sum.count ? ' The total counts only the campaigns without it.' : ''}` : '') : '';
     },

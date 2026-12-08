@@ -57,9 +57,11 @@ func (a *App) DenmaCampaignOutcomes(c echo.Context) error {
 	out := struct {
 		UnsubsSince *time.Time `json:"unsubscribes_since"`
 		// Campaigns started from then on have all their e-mails recorded.
-		FeedbackFrom *time.Time             `json:"feedback_from"`
-		Results      []denmaCampaignOutcome `json:"results"`
-	}{Results: []denmaCampaignOutcome{}}
+		FeedbackFrom *time.Time `json:"feedback_from"`
+		// Opens and clicks count people (DenmaCampaignPeopleStats), not every one.
+		IndividualTracking bool                   `json:"individual_tracking"`
+		Results            []denmaCampaignOutcome `json:"results"`
+	}{IndividualTracking: a.cfg.Privacy.IndividualTracking, Results: []denmaCampaignOutcome{}}
 	if err := a.db.Get(&out.UnsubsSince, `SELECT (SELECT since FROM denma_stat_starts WHERE stat = 'campaign_unsubs')`); err != nil {
 		return denmaInternal(err)
 	}
