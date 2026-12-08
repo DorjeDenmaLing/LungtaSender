@@ -106,6 +106,24 @@ export default function RichBar({ editor, tools, block }: { editor: Editor | nul
     return () => el?.removeEventListener('keydown', onKey);
   }, [editor]);
 
+  // Escape closes an open menu wherever the focus is, and the text keeps it.
+  const menuOpen = !!(colourAt || nameAt || alignAtEl);
+  useEffect(() => {
+    const doc = editor?.view.dom.ownerDocument;
+    if (!menuOpen || !doc) return undefined;
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key !== 'Escape') return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      setColourAt(null);
+      setNameAt(null);
+      setAlignAtEl(null);
+      editor?.commands.focus();
+    };
+    doc.addEventListener('keydown', onKey, true);
+    return () => doc.removeEventListener('keydown', onKey, true);
+  }, [menuOpen, editor]);
+
   const active = useEditorState({
     editor,
     selector: ({ editor: ed }) => ({
