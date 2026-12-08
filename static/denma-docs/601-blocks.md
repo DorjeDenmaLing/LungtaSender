@@ -45,7 +45,7 @@ A setting a block leaves alone comes from the e-mail's **Styles**.
 A button's **Style** is Rectangle, Rounded or Pill. **Corner radius** sets its corners from 0 to 64 px instead.
 
 ::: note
-Outlook for Windows shows an image's corners square. It shows a button's square too, unless the button's **Width** is Auto and the e-mail's **Outlook compatibility**, in [Styles](/docs/styles-and-fonts), is on. Other mail apps round them.
+Outlook for Windows shows an image's corners square. It shows a button's square too, unless the button's **Width** is Auto. Other mail apps round them.
 :::
 
 ## Copying, deleting and moving

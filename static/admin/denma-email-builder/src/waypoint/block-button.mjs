@@ -152,7 +152,6 @@ function Button({ style, props }) {
   const buttonTextColor = (_d = props == null ? void 0 : props.buttonTextColor) != null ? _d : ButtonPropsDefaults.buttonTextColor;
   const buttonBackgroundColor = (_e = props == null ? void 0 : props.buttonBackgroundColor) != null ? _e : ButtonPropsDefaults.buttonBackgroundColor;
   const padding = getButtonSizePadding(props);
-  const textRaise = padding[1] * 2 * 3 / 4;
   const wrapperStyle = {
     backgroundColor: (_f = style == null ? void 0 : style.backgroundColor) != null ? _f : void 0,
     textAlign: (_g = style == null ? void 0 : style.textAlign) != null ? _g : void 0,
@@ -173,20 +172,22 @@ function Button({ style, props }) {
     "span",
     {
       dangerouslySetInnerHTML: {
-        __html: `<!--[if mso]><i style="letter-spacing: ${padding[1]}px;mso-font-width:-100%;mso-text-raise:${textRaise}" hidden>&nbsp;</i><![endif]-->`
+        __html: "" // denma: Outlook gets its own button (../outlook.ts)
       }
     }
   ), /* @__PURE__ */ React.createElement("span", null, text), /* @__PURE__ */ React.createElement(
     "span",
     {
       dangerouslySetInnerHTML: {
-        __html: `<!--[if mso]><i style="letter-spacing: ${padding[1]}px;mso-font-width:-100%" hidden>&nbsp;</i><![endif]-->`
+        __html: "" // denma: Outlook gets its own button (../outlook.ts)
       }
     }
   )));
 }
 export {
   getRoundedCorners, // denma: the panel's corner slider
+  getButtonSizePadding, // denma: Outlook's layer
+  getFontFamily, // denma: Outlook's layer
   Button,
   ButtonPropsDefaults,
   ButtonPropsSchema

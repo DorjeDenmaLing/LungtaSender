@@ -1,10 +1,9 @@
 import { renderToStaticMarkup } from '@usewaypoint/email-builder';
 import { TEditorConfiguration } from './documents/editor/core';
 import { WEB_FONT_SHEETS } from './documents/blocks/helpers/fontFamily';
-import { postProcessForOutlook } from './outlook';
+import { outlookHead, withOutlookLayer } from './outlook';
 
 const VIEWPORT_META = '<meta name="viewport" content="width=device-width, initial-scale=1.0">';
-const MSO_DOCUMENT_SETTINGS = '<!--[if mso]><noscript><xml xmlns:o="urn:schemas-microsoft-com:office:office"><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->';
 const HTML_ATTRIBUTE_ESCAPES: Record<string, string> = {
   '&': '&amp;',
   '"': '&quot;',
@@ -87,10 +86,11 @@ export function renderHtmlWithMeta(
   options: { rootBlockId: string; outlook?: boolean }
 ): string {
   const embedURLs = collectImageEmbedURLs(document);
-  const html = renderToStaticMarkup(document, options);
-  const rendered = options.outlook ? postProcessForOutlook(html) : html;
-  const output = applyImageEmbeds(rendered, embedURLs);
-  const head = (options.outlook ? `${VIEWPORT_META}${MSO_DOCUMENT_SETTINGS}` : VIEWPORT_META) + fontLinks(document);
+  const layer = options.outlook !== false;
+  const root = document[options.rootBlockId];
+  const html = withOutlookLayer(root, () => renderToStaticMarkup(document, options), layer);
+  const output = applyImageEmbeds(html, embedURLs);
+  const head = (layer ? VIEWPORT_META + outlookHead(root) : VIEWPORT_META) + fontLinks(document);
 
   return injectHeadContents(output, head);
 }

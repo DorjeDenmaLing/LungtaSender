@@ -17,7 +17,10 @@ summary: Set the whole e-mail's colours, corners and font, choose from the build
 | **Canvas border radius** | Round corners on the e-mail, up to 48 px |
 | **Font family** | The font of all its text |
 | **Text color** | The colour of all its text |
-| **Outlook compatibility** | Writes the e-mail so Outlook for Windows keeps its images' sizes and shows its buttons as buttons, with round corners when their **Width** is Auto |
+
+## Outlook for Windows
+
+Every e-mail from the builder has a part only Outlook for Windows reads, so it keeps the e-mail's width, spacing, alignment, colours, dividers and buttons. Other mail apps never see it. Outlook still shows image and canvas corners square, and a button's too unless its **Width** is Auto.
 
 ## Fonts
 

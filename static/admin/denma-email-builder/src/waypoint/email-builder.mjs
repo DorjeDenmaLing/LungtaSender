@@ -34,6 +34,7 @@ var __objRest = (source, exclude) => {
 // src/renderers/renderToStaticMarkup.tsx
 import React5 from "react";
 import { renderToStaticMarkup as baseRenderToStaticMarkup } from "react-dom/server";
+import { denmaOutlook } from "../outlook"; // denma: Outlook's layer
 
 // src/Reader/core.tsx
 import React4, { createContext, useContext } from "react";
@@ -295,7 +296,7 @@ var ReaderDocumentSchema = z4.record(z4.string(), ReaderBlockSchema);
 var BaseReaderBlock = buildBlockComponent(READER_DICTIONARY);
 function ReaderBlock({ id }) {
   const document = useReaderDocument();
-  return /* @__PURE__ */ React4.createElement(BaseReaderBlock, __spreadValues({}, document[id]));
+  return denmaOutlook(document[id], /* @__PURE__ */ React4.createElement(BaseReaderBlock, __spreadValues({}, document[id]))); // denma: Outlook's layer
 }
 function Reader({ document, rootBlockId }) {
   return /* @__PURE__ */ React4.createElement(ReaderContext.Provider, { value: document }, /* @__PURE__ */ React4.createElement(ReaderBlock, { id: rootBlockId }));
