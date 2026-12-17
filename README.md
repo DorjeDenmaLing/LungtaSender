@@ -1,3 +1,8 @@
+### This project has been archived
+
+It has been moved to https://github.com/SDBanswers/ShambhalaLungtaSender for further development
+
+
 > **This is Listmonk Shambhala, a fork.** It runs many Shambhala centers in one process, each in its own schema, on the `ddl` branch. Its own code is in `denma_*` files. What follows is upstream listmonk's and doesn't describe the fork.
 
 <a href="https://zerodha.tech"><img src="https://zerodha.tech/static/images/github-badge.svg" align="right" /></a>
